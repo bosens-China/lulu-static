@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "vue-static-template": {
+      "commit": "20af47adcf88a5fa83329c5c1bb295637c63d74b",
+      "computedHash": "a4a1b7f3b1509d44bbcdf6a7cad3286aa28f3e1bf5e159200beb83223a1e6219",
+      "skillPath": "skills/vue-static-template/SKILL.md",
+      "source": "bosens-China/Vue-static-template",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

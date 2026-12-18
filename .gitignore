@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+dist/
+storybook-static/
+coverage/
+server.js
+
+# Caches & tool artifacts
+.vite/
+.cache/
+.playwright-cli/
+*.tsbuildinfo
+
+# Package archives & logs
+*.tgz
+*.log
+
+# Environment files
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db

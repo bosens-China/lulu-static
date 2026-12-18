@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint & Typecheck
+        run: pnpm run lint
+
+      - name: Run unit & docs tests
+        run: pnpm test
+
+      - name: Build static docs & verify 0 B JS baseline
+        run: |
+          pnpm run build
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            const html = readFileSync('dist/minimal-button.html', 'utf8');
+            const scripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=/g)];
+            if (scripts.length !== 0) {
+              console.error('Expected 0 external scripts in dist/minimal-button.html, found:', scripts.length);
+              process.exit(1);
+            }
+            console.log('Verified dist/minimal-button.html emits 0 external JS scripts.');
+          "

@@ -1,0 +1,95 @@
+# `lulu-for-vuestatic` 自举与 `vite-plugin-vue-static@0.4.3` 产物审查报告
+
+> 验证环境：`vite-plugin-vue-static@0.4.3` + `@vue-static-template/core@0.4.3` + Vite 8 + Rolldown（零原子化 CSS 框架，39 个 LuLu Edge 组件全部按文件夹组织并由 `index.md` 驱动文档自举，外加 6 篇独立使用指南，共 50 个静态 HTML 页面）。
+
+---
+
+## 一、`0.4.2` 遗留问题与核心重构在 `0.4.3` 中的复测结论（全部修复，CSS 零回归）
+
+本次升级至 **`0.4.3`** 后，实测全量 `vite build` 产物与真实浏览器交互，结果如下：
+
+| 编号 | 历史问题 / 本次上游改动 | 0.4.3 状态 | 验证证据 |
+| :--- | :--- | :--- | :--- |
+| `V042-01` | 含冒号的 `defineEmits` 事件名（如 `'update:modelValue'`）生成非法解构与标签语句 | **已修复** | 已在 `LuSegmented.vue` 恢复 `'update:modelValue'` 并在 `segmented-basic.vue` 绑定 `@update:modelValue="onPeriodChange"`；产物正确生成 `onUpdateModelValue` 参数与回调调用（同时兼容 `@update:model-value` kebab 写法），浏览器实测点击「月」实时更新为 `month` |
+| `V041-05` | 静态剪枝后的组件变体仍残留无写操作的 `ref` 与 `watch`（`lu-table-56164554.js`） | **已修复** | `dist/assets/js/components/` 中 `lu-table-56164554.js`（885 B）、`loading-empty.js` 与静态 `data-demos-9556476e.js` 全部彻底消失，组件 JS 总数从 **74 → 71**，静态表格分支严格达成 **0 B JS** |
+| 核心重构 | PostCSS + `css-select` 作用域 CSS、AST 作用域分析、`oxc-resolver` 与 `SiteCompileSession` | **无回归** | 102 份组件 CSS 产物总字节数与 `0.4.2` 完全一致（`133,982 B`），无残留 `:deep(`、无断链引用、全站桌面端与移动端浏览器控制台 **0 Error / 0 Warning** |
+
+---
+
+## 二、`0.4.3` 新发现问题与优化建议
+
+### 1. `[V043-01]`（中 · 跨页产物去重）：单页内预哈希组件脚本未剥离哈希后缀，导致字节完全相同的组件 JS 重复输出并沿依赖链级联分裂
+
+- **复现现象**：全站构建后扫描 `dist/assets/js/components/` 的 SHA-256 校验和，发现两份 **字节 100% 相同** 的文件：
+  - `assets/js/components/lu-drawer.js`（928 B，SHA-256 前缀 `b038b5944813`，被 49 个页面复用）
+  - `assets/js/components/lu-drawer-a8eef65f.js`（928 B，SHA-256 前缀 `b038b5944813`，仅被 `components/lu-drawer.html` 引用）
+- **级联放大效应**：由于 `lu-drawer-a8eef65f.js` 未能合并回主文件名 `lu-drawer.js`，导致整条上游导入链都被迫多生成一份几乎完全一致的副本（仅 `import` 路径一行不同）：
+  1. `lu-drawer-a8eef65f.js`（928 B，与 `lu-drawer.js` 字节一致）
+  2. `theme-customizer-drawer-03c640dd.js`（7.35 KB，与 `theme-customizer-drawer.js` 仅差 `import { initLuDrawer } from "./lu-drawer-a8eef65f.js"`）
+  3. `components-layout-36189bd5.js`（与 `components-layout.js` 仅差上述导入路径）
+  4. `site-layout-96f418d3.js`（与 `site-layout-42b44899.js` 仅差上述两处导入路径）
+- **根因定位**：
+  - 当单页（如 `components/lu-drawer.html`）同时存在同一组件的多个剪枝变体（有页脚 / 无页脚）时，`@vue-static-template/core` 会为单页内第二个变体预先加上内容哈希 `lu-drawer-a8eef65f.js`。
+  - 在 `packages/vite-plugin/src/assets/helpers/component-variants.ts` 中，开发模式函数 `resolveDevComponentScriptVariants`（约第 178 行）正确剥离了尾部哈希：`script.fileName.replace(/-[0-9a-f]{8}(?:-\d+)?\.js$/, '.js')`；但构建期函数 `resolvePageComponentVariants`（约第 126 行）直接记录了 `origBaseByIdx.set(idx, script.fileName)` 而未剥离尾部哈希，导致 `allocateVariantFileName` 在 `lu-drawer-a8eef65f.js` 命名空间下查找，永远无法命中已注册的 `lu-drawer.js`。
+- **上游修复建议**：
+  - 在 `resolvePageComponentVariants` 收集 `origBaseByIdx` 时统一复用剥离正则 `script.fileName.replace(/-[0-9a-f]{8}(?:-\d+)?\.js$/, '.js')`，即可一次性消除上述全部 4 份冗余产物与跨页缓存失效。
+
+### 2. `[V043-02]`（中 · 模板编译诊断）：自定义组件标签使用 `v-model="val"` 时静默丢弃且无任何编译告警
+
+- **复现输入**：
+  ```vue
+  <script setup lang="ts">
+  import { ref } from 'vue'
+  import TestSegmented from './TestSegmented.vue'
+  const val = ref('a')
+  </script>
+  <template>
+    <TestSegmented v-model="val" />
+  </template>
+  ```
+- **实际编译产物**：
+  ```js
+  import { initTestSegmented } from '../components/test-segmented.js'
+  initTestSegmented(document.querySelector('[data-c="test-segmented-1"]'))
+  ```
+  - 编译期 **0 报错、0 警告**，但 `v-model="val"` 既未展开为 `:modelValue="val"` + `@update:modelValue`，反而连同父组件中的 `val` 变量一起被静默擦除，极易造成隐蔽的双向绑定失效 Bug。
+- **本站规避**：在文档与 `AGENTS.md` 中约定自定义组件统一显式书写 `:model-value` + `@update:modelValue` / `@change`。
+- **上游修复建议**：
+  - 方案 A（推荐）：既然 `0.4.3` 已完整支持 `'update:modelValue'`，可在自定义组件渲染阶段将 `v-model="x"`（及 `v-model:foo="x"`）直接脱糖为 `:modelValue="x"` + `@update:modelValue` 赋值回调；
+  - 方案 B（若暂不支持）：在 `validate-template.ts` 中对自定义组件上的 `v-model` 抛出明确的 `VueStaticCompileError`，避免静默吞掉绑定。
+
+### 3. `[V043-03]`（低 · 构建耗时观察）：全站构建时间较 `0.4.2` 上升约 33%
+
+- **对比数据**（同机 50 页全量 `vite build`）：
+  - `0.4.2`：`43.27s`（`buildStart`: `40.3s` / `generateBundle`: `2.5s`）
+  - `0.4.3`：`57.55s`（`buildStart`: `54.7s` / `generateBundle`: `2.3s`）
+- **分析与建议**：`0.4.3` 将作用域 CSS 重写与匹配切换为标准 PostCSS + `css-select` 管线后稳定性大幅提升，但全站 50 页重复编译公共壳层组件（`SiteLayout`、`LuButton`、`LuIcon` 等）会重复触发 PostCSS 解析；建议后续在 `SiteCompileSession` 内按 `(filePath, scopeAttr)` 缓存组件 CSS 转换结果，可显著降低大型文档站构建耗时。
+
+---
+
+## 三、`0.4.3` 全量 39 组件按需与产物体积核验
+
+### 1. 纯静态组件与剪枝分支 0 B JS 核验
+
+以下组件及静态分支在 `dist/assets/js/components/` 中均 **严格产出 0 B JS**：
+- 纯静态组件：`LuButton`、`LuIcon`、`LuTag`、`LuKbd`、`LuAvatar`、`LuBadge`、`LuDivider`、`LuCard`、`LuSpace`、`LuLayout`、`LuScrollbar`、`LuConfigProvider`、`LuFormItem`、`LuBreadcrumb`、`LuEmpty`、`LuAlert`、`LuLoading`、`LuProgress`、`LuCollapse`、`LuInput`、`LuTextarea`、`LuCheckbox`、`LuRadio`、`LuTips`
+- **新增 0 B 剪枝通过**：`LuTable`（`pagination="false"` 静态表格与骨架屏/空态变体 `loading-empty.vue` 现已彻底剪枝为 0 B JS）
+- Vendor 共享块：`reactivity-DHyInRzV.js`（`1.6 KB` / gzip `0.75 KB`）、`theme-CGm9OAeX.js`（`174 B` / gzip `136 B`），无重复打包。
+
+### 2. 实测页面产物体积（Raw / Gzip · 含完整递归 ES 模块树）
+
+| 页面路径 | HTML | CSS（Raw / Gzip · 文件数） | JS（Raw / Gzip · 文件数） | 说明 |
+| :--- | ---: | ---: | ---: | :--- |
+| `minimal-button.html` | 5.6 KB | 4.3 / 1.3 KB（3） | **0.0 / 0.0 KB（0）** | 严格零 JS 按需验证页 |
+| `minimal-pagination.html` | 5.5 KB | 2.5 / 0.9 KB（3） | **5.3 / 1.7 KB（2）** | 单交互组件按需验证页 |
+| `index.html` | 82.4 KB | 44.1 / 13.2 KB（22） | 53.3 / 17.4 KB（14） | 首页（全站壳层 + 品牌概览） |
+| `guide/index.html` | 88.8 KB | 35.3 / 10.0 KB（17） | 45.5 / 14.6 KB（12） | 独立使用指南首页 |
+| `guide/custom-theme.html` | 101.0 KB | 35.3 / 10.0 KB（17） | 45.5 / 14.6 KB（12） | 新增「定制主题」指南页 |
+| `components/index.html` | 159.9 KB | 53.5 / 13.7 KB（20） | 49.5 / 15.5 KB（12） | 39 组件（7 分类）总览目录页 |
+| `components/lu-button.html` | 152.4 KB | 43.6 / 12.3 KB（22） | 51.1 / 16.5 KB（13） | 纯静态组件文档页（组件自身 0 B JS） |
+| `components/lu-divider.html` | 122.8 KB | 39.9 / 11.2 KB（19） | 50.1 / 16.4 KB（13） | 纯静态分割线文档页（组件自身 0 B JS） |
+| `components/lu-drawer.html` | 125.6 KB | 39.8 / 11.2 KB（19） | 52.4 / 17.5 KB（16） | 存在 `[V043-01]` 冗余变体（修复后可减约 4 文件） |
+| `components/lu-popover.html` | 140.7 KB | 47.4 / 13.3 KB（22） | 56.4 / 18.7 KB（17） | 原生 Top Layer 气泡卡片与 Popconfirm |
+| `components/lu-segmented.html` | 144.9 KB | 41.8 / 11.8 KB（20） | 61.3 / 19.6 KB（18） | 已恢复 `@update:modelValue` 实测通过 |
+| `components/lu-table.html` | 155.3 KB | 44.4 / 12.3 KB（20） | 57.7 / 18.8 KB（16） | 静态表 0 B JS + 分页表交互正常 |
+| `components/lu-form.html` | 140.0 KB | 46.4 / 13.4 KB（22） | 64.0 / 21.1 KB（17） | 全量原生校验表单交互 |
