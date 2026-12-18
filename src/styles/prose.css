@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
   font-size: 14.5px;
   line-height: 1.72;
   color: var(--ui-dark, #4c5161);
@@ -71,6 +73,8 @@
 
 .md-prose .md-code-wrap {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .md-prose .md-code-copy {

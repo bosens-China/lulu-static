@@ -279,7 +279,7 @@ pre {
   font-weight: 600;
 }
 
-.site-main { flex: 1 1 auto; }
+.site-main { flex: 1 1 auto; width: 100%; max-width: 100%; min-width: 0; }
 
 .site-footer-inner {
   max-width: 1440px;

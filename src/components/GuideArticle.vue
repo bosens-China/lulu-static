@@ -59,11 +59,14 @@ const {
   display: flex;
   align-items: flex-start;
   gap: 40px;
+  width: 100%;
   max-width: 1060px;
+  min-width: 0;
 }
 
 .guide-article {
   flex: 1 1 auto;
+  width: 100%;
   min-width: 0;
   max-width: 820px;
   display: flex;
@@ -75,6 +78,7 @@ const {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--ui-light-border, #ededef);
 }

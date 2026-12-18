@@ -137,6 +137,8 @@ const rootClasses = [
 
 .lu-layout-main {
   flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 

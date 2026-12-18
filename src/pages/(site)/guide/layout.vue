@@ -214,6 +214,8 @@ function handleMdCopy(event: Event) {
 }
 
 .guide-content {
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   padding: 36px 40px 64px;
 }

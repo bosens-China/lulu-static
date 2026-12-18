@@ -65,10 +65,13 @@ async function handleCopy() {
   border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: var(--ui-radius, 4px);
   background-color: var(--ui-code-bg, var(--ui-light, #f7f9fa));
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
 }
 
 .import-bar-code {
+  flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
   white-space: nowrap;
@@ -83,11 +86,13 @@ async function handleCopy() {
 }
 
 .import-id {
+  margin: 0 0.5ch;
   font-weight: 600;
   color: var(--ui-heading, #1e2433);
 }
 
 .import-str {
+  margin-left: 0.5ch;
   color: var(--ui-green, #1cad70);
 }
 
