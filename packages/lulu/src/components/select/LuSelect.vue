@@ -1,0 +1,206 @@
+<script setup lang="ts">
+import { ref, useId } from 'vue'
+
+export interface LuSelectOption {
+  value: string
+  label: string
+  disabled?: boolean
+}
+
+const {
+  label = '',
+  name = '',
+  size = 'md',
+  options = [],
+  value = '',
+  placeholder = '',
+  disabled = false,
+  required = false,
+  error = '',
+  hint = '',
+} = defineProps<{
+  label?: string
+  name?: string
+  size?: 'sm' | 'md' | 'lg'
+  options?: readonly LuSelectOption[]
+  value?: string
+  placeholder?: string
+  disabled?: boolean
+  required?: boolean
+  error?: string
+  hint?: string
+}>()
+
+const emit = defineEmits<{
+  change: [value: string]
+}>()
+
+const selectId = useId()
+const descId = useId()
+const currentValue = ref(value)
+const wrapClass = [
+  'lu-select-wrap',
+  `lu-select-wrap--${size}`,
+  error ? 'lu-select-wrap--error' : '',
+]
+  .filter(Boolean)
+  .join(' ')
+
+function handleChange(event: Event) {
+  const target = event.target as HTMLSelectElement | null
+  if (!target) {
+    return
+  }
+  currentValue.value = target.value
+  emit('change', target.value)
+}
+</script>
+
+<template>
+  <div class="lu-select-field">
+    <label v-if="label" :for="selectId" class="lu-select-label">
+      <span>{{ label }}</span>
+      <span v-if="required" class="lu-select-required" aria-hidden="true">*</span>
+    </label>
+    <div :class="wrapClass">
+      <select
+        :id="selectId"
+        class="lu-select"
+        :name="name || undefined"
+        :disabled="disabled"
+        :required="required"
+        :data-lu-label="label || name || undefined"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error || hint ? descId : undefined"
+        @change="handleChange"
+      >
+        <option v-if="placeholder" value="" :selected="currentValue === ''">{{ placeholder }}</option>
+        <option
+          v-for="opt in options"
+          :value="opt.value"
+          :disabled="opt.disabled"
+          :selected="opt.value === currentValue"
+        >
+          {{ opt.label }}
+        </option>
+      </select>
+      <span class="lu-select-arrow" aria-hidden="true"></span>
+    </div>
+    <p v-if="error" :id="descId" class="lu-select-error" role="alert">{{ error }}</p>
+    <p v-else-if="hint" :id="descId" class="lu-select-hint">{{ hint }}</p>
+  </div>
+</template>
+
+<style scoped>
+.lu-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.lu-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ui-dark, #4c5161);
+}
+
+.lu-select-required {
+  color: var(--ui-red, #eb4646);
+}
+
+.lu-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.lu-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: var(--lu-select-height, var(--ui-component-height, 40px));
+  padding: 0 36px 0 12px;
+  border: 1px solid var(--ui-border, #d0d0d5);
+  border-radius: var(--lu-select-radius, var(--ui-radius, 4px));
+  background-color: var(--ui-white, #ffffff);
+  color: var(--ui-dark, #4c5161);
+  font-family: inherit;
+  font-size: var(--ui-font, 14px);
+  line-height: var(--ui-line-height, 20px);
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+  transition:
+    border-color var(--ui-animate-time, 0.2s) ease,
+    box-shadow var(--ui-animate-time, 0.2s) ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--ui-dark-border, #ababaf);
+  }
+
+  &:focus:not(:disabled) {
+    border-color: var(--ui-blue, #2a80eb);
+    box-shadow: 0 0 0 3px var(--ui-focus-ring, rgba(42, 128, 235, 0.16));
+  }
+
+  &:disabled {
+    background-color: var(--ui-disabled-bg, #f5f7fa);
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.lu-select-wrap--sm .lu-select {
+  height: var(--lu-select-height, calc(var(--ui-component-height, 40px) - 6px));
+  padding: 0 30px 0 9px;
+  font-size: calc(var(--ui-font, 14px) - 1px);
+}
+
+.lu-select-wrap--sm .lu-select-arrow {
+  right: 10px;
+  width: 7px;
+  height: 7px;
+}
+
+.lu-select-wrap--lg .lu-select {
+  height: var(--lu-select-height, calc(var(--ui-component-height, 40px) + 6px));
+  padding: 0 38px 0 14px;
+  font-size: calc(var(--ui-font, 14px) + 1px);
+}
+
+.lu-select-wrap--lg .lu-select-arrow {
+  right: 14px;
+}
+
+.lu-select-wrap--error .lu-select {
+  border-color: var(--ui-red, #eb4646);
+}
+
+.lu-select-arrow {
+  position: absolute;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.75px solid var(--ui-gray, #767f90);
+  border-bottom: 1.75px solid var(--ui-gray, #767f90);
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+
+.lu-select-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ui-gray, #767f90);
+}
+
+.lu-select-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ui-red, #eb4646);
+}
+</style>

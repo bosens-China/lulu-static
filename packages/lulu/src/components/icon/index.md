@@ -1,0 +1,62 @@
+---
+name: LuIcon
+slug: lu-icon
+title: 图标
+category: 基础
+order: 2
+tier: 纯静态 · 0 B JS
+importPath: lulu-for-vuestatic/LuIcon.vue
+usageCode: "<LuIcon name=\"palette\" :size=\"20\" />"
+summary: "内置 35+ 高频精选 SVG 图标，编译期按需静态内联，同时支持 defineIcon、paths、默认插槽自定义与 TypeScript 模块扩充类型提示。"
+---
+
+内置常用线性 SVG 图标集，在构建期按需静态内联为 `<svg><path>`，未使用的图标不进入最终产物（0 B JS）。支持 `defineIcon()`、`paths` 与默认插槽三种自定义方式。
+
+## 代码演示
+
+:::demo gallery
+title: 内置常用图标集
+description: 覆盖导航、主题切换、代码操作、反馈状态与表单筛选等全站高频图标，全部跟随 currentColor 继承文字颜色。
+:::
+
+:::demo sizes-tones
+title: 尺寸档位、自定义像素与语义色
+description: 支持 sm / md / lg 预设或精确数字像素，配合 stroke-width 微调粗细。
+:::
+
+:::demo icon-custom
+title: 自定义图标扩展（defineIcon / paths / 默认插槽）
+description: 无需引入全量图标包，可按需定义独立图标对象、直接传 SVG path 数据，或用默认插槽嵌入任意多元素 SVG。
+:::
+
+## Props
+
+| 名称 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `name` | `LuIconName` | `'info'` | 内置图标名称或通过 `LuCustomIconRegistry` 扩充的自定义名称 |
+| `icon` | `LuIconDefinition` | `undefined` | 通过 `defineIcon(paths, viewBox)` 创建的按需自定义图标对象（优先级最高） |
+| `paths` | `string \| readonly string[]` | `undefined` | 直接传入自定义 SVG `<path d="...">` 字符串或数组 |
+| `viewBox` | `string` | `'0 0 24 24'` | 自定义 SVG `viewBox` 坐标系 |
+| `size` | `number \| 'sm' \| 'md' \| 'lg'` | `18` | 图标宽高（`sm` = `15`、`md` = `18`、`lg` = `22`） |
+| `strokeWidth` | `number` | `1.8` | SVG 描边粗细 |
+| `fill` | `string` | `'none'` | SVG 填充色（线性图标默认 `'none'`，实心图标可传 `'currentColor'`） |
+| `label` | `string` | `''` | 有独立语义时传入 `aria-label`，留空自动标记 `aria-hidden="true"` |
+
+## Slots
+
+| 插槽名 | 说明 |
+| :--- | :--- |
+| `#default` | 自定义 SVG 内部图形元素（如 `<path>`、`<circle>`、`<rect>`），传入时覆盖 `name` / `icon` / `paths` |
+
+## TypeScript 自定义图标类型扩展
+
+通过模块扩充 `LuCustomIconRegistry`，可为自定义图标名提供完整的编辑器自动补全与类型检查：
+
+```ts
+// env.d.ts — 扩展后 <LuIcon name="brand-rocket" /> 即可获得完整 TS 自动补全
+declare module 'lulu-for-vuestatic/utils/icons' {
+  interface LuCustomIconRegistry {
+    'brand-rocket': true
+  }
+}
+```
