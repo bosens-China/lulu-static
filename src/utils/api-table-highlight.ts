@@ -82,7 +82,9 @@ function renderApiDefaultCode(rawCode: string): string {
   return `<code class="api-default">${escapeHtml(trimmed)}</code>`
 }
 
-function detectApiTableKind(tableInnerHtml: string): { kind: ApiTableKind; hasParamsCol: boolean } | null {
+function detectApiTableKind(
+  tableInnerHtml: string,
+): { kind: ApiTableKind; hasParamsCol: boolean; headers: readonly string[] } | null {
   const headMatch = tableInnerHtml.match(/<thead>([\s\S]*?)<\/thead>/)
   if (!headMatch) {
     return null
@@ -90,18 +92,47 @@ function detectApiTableKind(tableInnerHtml: string): { kind: ApiTableKind; hasPa
   const headers = [...headMatch[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].trim())
   const first = headers[0] ?? ''
   if (first === '名称' || first === '属性名' || first === '属性') {
-    return { kind: 'props', hasParamsCol: headers[1] === '类型' }
+    return { kind: 'props', hasParamsCol: headers[1] === '类型', headers }
   }
   if (first === '事件名') {
-    return { kind: 'events', hasParamsCol: headers[1] === '参数' || headers[1] === '类型' }
+    return { kind: 'events', hasParamsCol: headers[1] === '参数' || headers[1] === '类型', headers }
   }
   if (first === '插槽名') {
-    return { kind: 'slots', hasParamsCol: headers[1] === '参数' }
+    return { kind: 'slots', hasParamsCol: headers[1] === '参数', headers }
   }
   if (first === 'Token') {
-    return { kind: 'tokens', hasParamsCol: false }
+    return { kind: 'tokens', hasParamsCol: false, headers }
   }
   return null
+}
+
+function resolveApiColRole(
+  kind: ApiTableKind,
+  colIdx: number,
+  hasParamsCol: boolean,
+): 'name' | 'type' | 'default' | 'desc' {
+  if (colIdx === 0) {
+    return 'name'
+  }
+  if (kind === 'props') {
+    if (colIdx === 1) {
+      return 'type'
+    }
+    if (colIdx === 2) {
+      return 'default'
+    }
+    return 'desc'
+  }
+  if (kind === 'events' || kind === 'slots') {
+    if (colIdx === 1 && hasParamsCol) {
+      return 'type'
+    }
+    return 'desc'
+  }
+  if (colIdx === 1) {
+    return 'default'
+  }
+  return 'desc'
 }
 
 export function highlightApiTables(html: string, highlighter: Highlighter): string {
@@ -112,7 +143,7 @@ export function highlightApiTables(html: string, highlighter: Highlighter): stri
       if (!detected) {
         return tableMatch
       }
-      const { kind, hasParamsCol } = detected
+      const { kind, hasParamsCol, headers } = detected
       const enhanced = inner.replace(
         /<tbody>([\s\S]*?)<\/tbody>/,
         (_bodyMatch, bodyHtml: string) => {
@@ -122,12 +153,21 @@ export function highlightApiTables(html: string, highlighter: Highlighter): stri
               let colIdx = 0
               const nextRow = rowHtml.replace(
                 /<td([^>]*)>([\s\S]*?)<\/td>/g,
-                (cellMatch, attrs: string, cellContent: string) => {
+                (_cellMatch, attrs: string, cellContent: string) => {
                   const currentCol = colIdx
                   colIdx += 1
-                  const codeOnly = cellContent.trim().match(/^<code>([\s\S]*?)<\/code>$/)
+                  const role = resolveApiColRole(kind, currentCol, hasParamsCol)
+                  const labelAttr = headers[currentCol]
+                    ? ` data-label="${escapeHtml(headers[currentCol])}"`
+                    : ''
+                  const cellAttrs = `${attrs} data-api-col="${role}"${labelAttr}`
+                  const trimmedContent = cellContent.trim()
+                  if (trimmedContent === '—') {
+                    return `<td${cellAttrs}><span class="api-empty">—</span></td>`
+                  }
+                  const codeOnly = trimmedContent.match(/^<code>([\s\S]*?)<\/code>$/)
                   if (!codeOnly) {
-                    return cellMatch
+                    return `<td${cellAttrs}>${cellContent}</td>`
                   }
                   const raw = decodeHtmlEntities(codeOnly[1])
                   if (currentCol === 0) {
@@ -139,29 +179,15 @@ export function highlightApiTables(html: string, highlighter: Highlighter): stri
                           : kind === 'tokens'
                             ? 'token'
                             : undefined
-                    return `<td${attrs}>${renderApiNameBadges(raw, defaultBadge)}</td>`
+                    return `<td${cellAttrs}>${renderApiNameBadges(raw, defaultBadge)}</td>`
                   }
-                  if (kind === 'props') {
-                    if (currentCol === 1) {
-                      return `<td${attrs}>${renderApiTypeCode(raw, highlighter)}</td>`
-                    }
-                    if (currentCol === 2) {
-                      return `<td${attrs}>${renderApiDefaultCode(raw)}</td>`
-                    }
-                  } else if (kind === 'events') {
-                    if (currentCol === 1 && hasParamsCol) {
-                      return `<td${attrs}>${renderApiTypeCode(raw, highlighter)}</td>`
-                    }
-                  } else if (kind === 'slots') {
-                    if (currentCol === 1 && hasParamsCol) {
-                      return `<td${attrs}>${renderApiTypeCode(raw, highlighter)}</td>`
-                    }
-                  } else if (kind === 'tokens') {
-                    if (currentCol === 1) {
-                      return `<td${attrs}>${renderApiDefaultCode(raw)}</td>`
-                    }
+                  if (role === 'type') {
+                    return `<td${cellAttrs}>${renderApiTypeCode(raw, highlighter)}</td>`
                   }
-                  return cellMatch
+                  if (role === 'default') {
+                    return `<td${cellAttrs}>${renderApiDefaultCode(raw)}</td>`
+                  }
+                  return `<td${cellAttrs}>${cellContent}</td>`
                 },
               )
               return `<tr>${nextRow}</tr>`
@@ -170,7 +196,7 @@ export function highlightApiTables(html: string, highlighter: Highlighter): stri
           return `<tbody>${nextBody}</tbody>`
         },
       )
-      return `<table class="md-table">${enhanced}</table>`
+      return `<table class="md-table md-table--api md-table--${kind}">${enhanced}</table>`
     },
   )
 }

@@ -117,7 +117,12 @@ test('all 39 component folders have valid index.md, SFC, stories, runnable demos
       }
     }
     const allMdHtml = mdBlocks.map((b) => (b.kind === 'markdown' ? b.html : '')).join('\n')
-    assert.ok(allMdHtml.includes('<table class="md-table">'), `${meta.dir}/index.md should render Markdown API tables`)
+    assert.ok(
+      /<table class="md-table(?:\s+md-table--api[^"]*)?">/.test(allMdHtml),
+      `${meta.dir}/index.md should render Markdown API tables`,
+    )
+    assert.ok(allMdHtml.includes('md-table--api'), `${meta.dir}/index.md should mark API tables for H5 card layout`)
+    assert.ok(allMdHtml.includes('data-api-col="name"'), `${meta.dir}/index.md should annotate API table column roles`)
     assert.ok(/<h2[^>]*\sid="/.test(allMdHtml), `${meta.dir}/index.md should assign id anchors to h2 headings`)
   }
 })
