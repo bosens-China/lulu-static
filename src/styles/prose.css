@@ -1,0 +1,249 @@
+/* Shared Markdown prose, API tables, and code copy button styles */
+.md-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ui-dark, #4c5161);
+}
+
+.md-prose h2 {
+  margin: 14px 0 2px;
+  padding-top: 8px;
+  font-family: var(--ui-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ui-heading, #1e2433);
+  scroll-margin-top: calc(var(--site-header-height, 60px) + 20px);
+}
+
+.md-prose h3 {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ui-heading, #1e2433);
+  scroll-margin-top: calc(var(--site-header-height, 60px) + 20px);
+}
+
+.md-prose p {
+  margin: 0;
+}
+
+.md-prose ul,
+.md-prose ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.md-prose blockquote {
+  margin: 2px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ui-blue, #2a80eb);
+  border-radius: 0 var(--ui-radius, 4px) var(--ui-radius, 4px) 0;
+  background-color: var(--ui-light, #f7f9fa);
+  color: var(--ui-dark, #4c5161);
+  font-size: 14px;
+}
+
+.md-prose code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--ui-light, #f7f9fa);
+  border: 1px solid var(--ui-light-border, #ededef);
+  font-family: var(--ui-font-mono);
+  font-size: 12.5px;
+  color: var(--ui-heading, #1e2433);
+}
+
+.md-prose pre code {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font-size: inherit;
+  color: inherit;
+}
+
+.md-prose .md-code-wrap {
+  position: relative;
+}
+
+.md-prose .md-code-copy {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--ui-border, #d0d0d5);
+  border-radius: var(--ui-radius, 4px);
+  background-color: color-mix(in srgb, var(--ui-white, #ffffff) 90%, transparent);
+  color: var(--ui-gray, #767f90);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.78;
+  transition:
+    opacity var(--ui-animate-time, 0.2s) ease,
+    border-color var(--ui-animate-time, 0.2s) ease,
+    color var(--ui-animate-time, 0.2s) ease,
+    background-color var(--ui-animate-time, 0.2s) ease;
+}
+
+.md-prose .md-code-wrap:hover .md-code-copy,
+.md-prose .md-code-copy:focus-visible,
+.md-prose .md-code-copy[data-copied='true'] {
+  opacity: 1;
+}
+
+.md-prose .md-code-copy:hover {
+  border-color: var(--ui-blue, #2a80eb);
+  color: var(--ui-heading, #1e2433);
+}
+
+.md-prose .md-code-copy:focus-visible {
+  outline: 2px solid var(--ui-blue, #2a80eb);
+  outline-offset: 1px;
+}
+
+.md-prose .md-code-copy[data-copied='true'] {
+  border-color: color-mix(in srgb, var(--ui-green, #1cad70) 45%, transparent);
+  color: var(--ui-green, #1cad70);
+}
+
+.md-prose pre.shiki {
+  margin: 0;
+  padding: 14px 68px 14px 18px;
+  border: 1px solid var(--ui-border, #d0d0d5);
+  border-radius: calc(var(--ui-radius, 4px) + 2px);
+  background-color: var(--ui-code-bg, var(--ui-light, #f7f9fa)) !important;
+  font-family: var(--ui-font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.md-prose .md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ui-border, #d0d0d5);
+  border-radius: var(--ui-radius, 4px);
+  background-color: var(--ui-white, #ffffff);
+}
+
+.md-prose .md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ui-dark, #4c5161);
+}
+
+.md-prose .md-table th {
+  padding: 10px 14px;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-heading, #1e2433);
+  background-color: var(--ui-light, #f7f9fa);
+  border-bottom: 1px solid var(--ui-border, #d0d0d5);
+}
+
+.md-prose .md-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ui-light-border, #ededef);
+  vertical-align: top;
+}
+
+.md-prose .md-table tbody tr:nth-child(even) td {
+  background-color: color-mix(in srgb, var(--ui-light, #f7f9fa) 60%, transparent);
+}
+
+.md-prose .md-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.md-prose .md-table td code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--ui-light-border, #ededef);
+  background-color: var(--ui-light, #f7f9fa);
+  font-size: 12.5px;
+  color: var(--ui-heading, #1e2433);
+}
+
+.md-prose .api-badge-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.md-prose .md-table td code.api-badge {
+  display: inline-block;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.md-prose .md-table td code.api-badge--prop {
+  border-color: color-mix(in srgb, var(--ui-blue, #2a80eb) 28%, transparent);
+  background-color: color-mix(in srgb, var(--ui-blue, #2a80eb) 12%, transparent);
+  color: var(--ui-blue, #2a80eb);
+}
+
+.md-prose .md-table td code.api-badge--event {
+  border-color: color-mix(in srgb, var(--ui-orange, #f59b00) 32%, transparent);
+  background-color: color-mix(in srgb, var(--ui-orange, #f59b00) 13%, transparent);
+  color: var(--ui-orange, #f59b00);
+}
+
+.md-prose .md-table td code.api-badge--slot {
+  border-color: color-mix(in srgb, var(--ui-green, #1cad70) 30%, transparent);
+  background-color: color-mix(in srgb, var(--ui-green, #1cad70) 12%, transparent);
+  color: var(--ui-green, #1cad70);
+}
+
+.md-prose .md-table td code.api-badge--token {
+  border-color: var(--ui-border, #d0d0d5);
+  background-color: var(--ui-light, #f7f9fa);
+  color: var(--ui-heading, #1e2433);
+}
+
+.md-prose .md-table td code.api-type {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--ui-light-border, #ededef);
+  background-color: var(--ui-code-bg, var(--ui-light, #f7f9fa));
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.md-prose .md-table td code.api-type-kind {
+  border-color: var(--ui-border, #d0d0d5);
+  background-color: transparent;
+  color: var(--ui-gray, #767f90);
+  font-weight: 500;
+}
+
+.md-prose .md-table td code.api-default {
+  color: var(--ui-dark, #4c5161);
+  background-color: var(--ui-light, #f7f9fa);
+  border-color: var(--ui-light-border, #ededef);
+  font-size: 12px;
+}
+
+.md-prose .api-empty {
+  color: var(--ui-gray, #767f90);
+  opacity: 0.65;
+}
