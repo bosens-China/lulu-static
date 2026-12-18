@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import LuPopover from '../LuPopover.vue'
-import LuButton from '../../button/LuButton.vue'
-import LuSpace from '../../space/LuSpace.vue'
-import LuTag from '../../tag/LuTag.vue'
+import LuPopover from 'lulu-for-vuestatic/LuPopover.vue'
+import LuButton from 'lulu-for-vuestatic/LuButton.vue'
+import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
+import LuTag from 'lulu-for-vuestatic/LuTag.vue'
 
 const statusText = ref('等待交互')
 

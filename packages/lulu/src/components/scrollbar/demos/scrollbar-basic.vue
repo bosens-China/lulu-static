@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuScrollbar from '../LuScrollbar.vue'
+import LuScrollbar from 'lulu-for-vuestatic/LuScrollbar.vue'
 
 const rows = Array.from({ length: 12 }, (_, idx) => ({
   id: idx + 1,

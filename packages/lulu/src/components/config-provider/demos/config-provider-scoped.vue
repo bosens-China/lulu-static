@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import LuConfigProvider from '../LuConfigProvider.vue'
-import LuButton from '../../button/LuButton.vue'
-import LuInput from '../../input/LuInput.vue'
-import LuSwitch from '../../switch/LuSwitch.vue'
+import LuConfigProvider from 'lulu-for-vuestatic/LuConfigProvider.vue'
+import LuButton from 'lulu-for-vuestatic/LuButton.vue'
+import LuInput from 'lulu-for-vuestatic/LuInput.vue'
+import LuSwitch from 'lulu-for-vuestatic/LuSwitch.vue'
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuScrollbar from '../LuScrollbar.vue'
+import LuScrollbar from 'lulu-for-vuestatic/LuScrollbar.vue'
 
 const cards = [
   { code: '--ui-page-bg', desc: '页面主画布底色' },

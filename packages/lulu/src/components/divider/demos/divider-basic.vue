@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuDivider from '../LuDivider.vue'
-import LuSpace from '../../space/LuSpace.vue'
+import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
+import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
 </script>
 
 <template>

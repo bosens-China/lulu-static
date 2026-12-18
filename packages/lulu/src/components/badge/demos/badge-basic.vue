@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import LuBadge from '../LuBadge.vue'
-import LuButton from '../../button/LuButton.vue'
-import LuAvatar from '../../avatar/LuAvatar.vue'
-import LuSpace from '../../space/LuSpace.vue'
+import LuBadge from 'lulu-for-vuestatic/LuBadge.vue'
+import LuButton from 'lulu-for-vuestatic/LuButton.vue'
+import LuAvatar from 'lulu-for-vuestatic/LuAvatar.vue'
+import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
 </script>
 
 <template>
