@@ -23,12 +23,13 @@ test('LuConfigProvider resolves density presets, brand/semantic colors, space, m
   assert.equal(vars['--ui-component-height'], '32px')
   assert.equal(vars['--ui-font'], '13px')
   assert.equal(vars['--ui-space'], '16px')
+  assert.equal(vars['--ui-space-md'], '16px')
   assert.equal(vars['--ui-animate-time'], '0.1s')
   assert.equal(vars['--ui-blue'], '#109966')
   assert.equal(vars['--ui-green'], '#16a34a')
   assert.equal(vars['--ui-orange'], '#d97706')
   assert.equal(vars['--ui-red'], '#dc2626')
-  assert.match(vars['--ui-dark-blue'], /color-mix/)
+  assert.equal(vars['--ui-dark-blue'], 'color-mix(in srgb, #109966 84%, #000000)')
   assert.equal(vars['--ui-focus-ring'], 'color-mix(in srgb, #109966 28%, transparent)')
   assert.equal(vars['--ui-list-selected'], 'color-mix(in srgb, #109966 14%, var(--ui-white, #ffffff))')
   assert.equal(vars['--ui-radius'], '8px')
@@ -36,6 +37,24 @@ test('LuConfigProvider resolves density presets, brand/semantic colors, space, m
   assert.equal(vars['--ui-z-index'], '300')
   assert.equal(vars['--ui-border'], '#27272a')
   assert.equal(vars['--custom-gap'], '12px')
+})
+
+test('LuConfigProvider derives lightened --ui-dark-blue in dark theme and syncs --ui-space-md with density/space', () => {
+  const darkVars = buildConfigTokenVars({
+    theme: 'dark',
+    size: 'sm',
+    primaryColor: '#3b82f6',
+  })
+  assert.equal(darkVars['--ui-dark-blue'], 'color-mix(in srgb, #3b82f6 82%, #ffffff)')
+  assert.equal(darkVars['--ui-space'], '8px')
+  assert.equal(darkVars['--ui-space-md'], '8px')
+
+  const overriddenSpaceMd = buildConfigTokenVars({
+    space: 20,
+    tokens: { 'space-md': '14px' },
+  })
+  assert.equal(overriddenSpaceMd['--ui-space'], '20px')
+  assert.equal(overriddenSpaceMd['--ui-space-md'], '14px')
 })
 
 test('LuConfigProvider explicit tokens override derived focus-ring and list-selected variables', () => {

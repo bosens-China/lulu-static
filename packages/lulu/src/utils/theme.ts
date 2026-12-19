@@ -105,3 +105,57 @@ export function buildThemeCssSnippet(config: ThemeConfig): string {
     '}',
   ].join('\n')
 }
+
+/**
+ * Build a self-contained anti-FOUC inline `<script>` body for `<head>`.
+ * Resolves `auto`/`light`/`dark` polarity, dynamically derives light/dark
+ * `--ui-blue`/`--ui-dark-blue` from `lulu-theme-preset`, and restores non-color
+ * `--ui-*` overrides (`--ui-radius`, `--ui-component-height`, `--ui-font`) before first paint.
+ */
+export function buildThemeInitScript(): string {
+  const presetMap: Record<string, [string, string, string, string]> = {}
+  for (const preset of LU_THEME_PRESETS) {
+    if (preset.id !== 'lulu-blue') {
+      presetMap[preset.id] = [
+        preset.lightBlue,
+        preset.lightDarkBlue,
+        preset.darkBlue,
+        preset.darkDarkBlue,
+      ]
+    }
+  }
+  const serializedPresets = JSON.stringify(presetMap)
+
+  return [
+    ';(function () {',
+    '  try {',
+    '    var root = document.documentElement',
+    "    var saved = localStorage.getItem('lulu-theme-mode')",
+    "    var mode = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : 'auto'",
+    "    var prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)",
+    "    var isDark = mode === 'dark' || (mode === 'auto' && prefersDark)",
+    "    var effective = isDark ? 'dark' : 'light'",
+    '    root.dataset.themeMode = mode',
+    "    root.classList.toggle('dark', isDark)",
+    '    root.dataset.theme = effective',
+    '    root.dataset.luTheme = effective',
+    `    var presets = ${serializedPresets}`,
+    "    var presetId = localStorage.getItem('lulu-theme-preset')",
+    '    if (presetId && presets[presetId]) {',
+    '      var palette = presets[presetId]',
+    "      root.style.setProperty('--ui-blue', isDark ? palette[2] : palette[0])",
+    "      root.style.setProperty('--ui-dark-blue', isDark ? palette[3] : palette[1])",
+    '    }',
+    "    var savedVars = localStorage.getItem('lulu-theme-vars') || localStorage.getItem('lulu-vst-custom-vars')",
+    '    if (savedVars) {',
+    '      var parsed = JSON.parse(savedVars)',
+    '      Object.keys(parsed).forEach(function (key) {',
+    "        if (key.indexOf('--ui-') === 0 && key !== '--ui-blue' && key !== '--ui-dark-blue') {",
+    '          root.style.setProperty(key, parsed[key])',
+    '        }',
+    '      })',
+    '    }',
+    '  } catch (e) {}',
+    '})()',
+  ].join('\n')
+}

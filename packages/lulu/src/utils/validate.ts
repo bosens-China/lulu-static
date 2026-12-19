@@ -16,6 +16,8 @@ export interface FieldValidationRule {
   /** Minimum checked count for checkbox groups */
   minChecked?: number
   maxChecked?: number
+  /** Preserve leading/trailing whitespace instead of trimming before validation (e.g. password inputs or textareas) */
+  preserveWhitespace?: boolean
   /** Optional custom predicate returning an error string or empty string when valid */
   validator?: (value: FormFieldValue, allValues: Record<string, FormFieldValue>) => string
 }
@@ -38,6 +40,48 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const URL_RE = /^https?:\/\/[^\s/$.?#].[^\s]*$/i
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const PHONE_RE = /^1[3-9]\d{9}$/
+
+function compileSafePattern(pattern: RegExp | string): RegExp | null {
+  try {
+    if (pattern instanceof RegExp) {
+      const safeFlags = pattern.flags.replace(/[gy]/g, '')
+      return new RegExp(pattern.source, safeFlags)
+    }
+    return new RegExp(pattern)
+  } catch {
+    return null
+  }
+}
+
+function shouldPreserveWhitespace(rule: FieldValidationRule): boolean {
+  return rule.type === 'password' || rule.preserveWhitespace === true
+}
+
+function validateMatchAndCustom(
+  str: string,
+  rule: FieldValidationRule,
+  allValues: Record<string, FormFieldValue>,
+): FieldValidationResult | null {
+  if (rule.matchField) {
+    const targetRaw = String(allValues[rule.matchField] ?? '')
+    const targetVal = shouldPreserveWhitespace(rule) ? targetRaw : targetRaw.trim()
+    if (str !== targetVal) {
+      return {
+        valid: false,
+        message: rule.matchMessage ?? `${rule.label}与目标字段不一致`,
+      }
+    }
+  }
+
+  if (rule.validator) {
+    const msg = rule.validator(str, allValues)
+    if (msg) {
+      return { valid: false, message: msg }
+    }
+  }
+
+  return null
+}
 
 export function validateFieldValue(
   rawValue: FormFieldValue,
@@ -80,7 +124,8 @@ export function validateFieldValue(
     return { valid: true, message: '' }
   }
 
-  const str = String(rawValue ?? '').trim()
+  const rawStr = String(rawValue ?? '')
+  const str = shouldPreserveWhitespace(rule) ? rawStr : rawStr.trim()
 
   if (rule.required && str.length === 0) {
     return {
@@ -90,7 +135,7 @@ export function validateFieldValue(
   }
 
   if (str.length === 0) {
-    return { valid: true, message: '' }
+    return validateMatchAndCustom(str, rule, allValues) ?? { valid: true, message: '' }
   }
 
   if (rule.minLength !== undefined && str.length < rule.minLength) {
@@ -141,8 +186,8 @@ export function validateFieldValue(
   }
 
   if (rule.pattern) {
-    const regex = typeof rule.pattern === 'string' ? new RegExp(rule.pattern) : rule.pattern
-    if (!regex.test(str)) {
+    const regex = compileSafePattern(rule.pattern)
+    if (regex && !regex.test(str)) {
       return {
         valid: false,
         message: rule.patternMessage ?? `${rule.label}格式不正确`,
@@ -150,24 +195,7 @@ export function validateFieldValue(
     }
   }
 
-  if (rule.matchField) {
-    const targetVal = String(allValues[rule.matchField] ?? '').trim()
-    if (str !== targetVal) {
-      return {
-        valid: false,
-        message: rule.matchMessage ?? `${rule.label}与目标字段不一致`,
-      }
-    }
-  }
-
-  if (rule.validator) {
-    const msg = rule.validator(str, allValues)
-    if (msg) {
-      return { valid: false, message: msg }
-    }
-  }
-
-  return { valid: true, message: '' }
+  return validateMatchAndCustom(str, rule, allValues) ?? { valid: true, message: '' }
 }
 
 export function validateFormRecord(

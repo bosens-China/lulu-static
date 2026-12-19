@@ -4,7 +4,16 @@ import { buildPaginationModel, clampPage } from './pagination'
 import { validateFieldValue, validateFormRecord } from './validate'
 import { clampRangeValue, computeRangePercent } from './range'
 import { filterAndSortRows, paginateRows } from './table'
-import { buildThemeCssSnippet, cycleThemeMode, getThemePreset, LU_THEME_PRESETS, resolveEffectiveTheme } from './theme'
+import {
+  buildThemeCssSnippet,
+  buildThemeInitScript,
+  cycleThemeMode,
+  getThemePreset,
+  LU_THEME_PRESETS,
+  resolveEffectiveTheme,
+} from './theme'
+import { hideLightTip, showLightTip } from './light-tip'
+import { useLightTip } from '../composables/useLightTip'
 import { buildConfigTokenVars } from './config'
 import { getLuIconElements, LU_ICON_NAMES } from './icons'
 
@@ -193,5 +202,170 @@ test('icon registry provides valid SVG primitives for every registered icon incl
   for (const name of LU_ICON_NAMES) {
     const els = getLuIconElements(name)
     assert.ok(els.length > 0, `icon ${name} must have at least one SVG primitive`)
+  }
+})
+
+function createMockDomEnv(prefersDark: boolean, initialStorage: Record<string, string> = {}) {
+  const storage = new Map<string, string>(Object.entries(initialStorage))
+  const styleProps = new Map<string, string>()
+  const classes = new Set<string>()
+  const dataset: Record<string, string> = {}
+  const mqlListeners: Array<(e: { matches: boolean }) => void> = []
+  let currentDark = prefersDark
+
+  const localStorage = {
+    getItem: (k: string) => (storage.has(k) ? storage.get(k)! : null),
+    setItem: (k: string, v: string) => storage.set(k, String(v)),
+    removeItem: (k: string) => storage.delete(k),
+  }
+  const documentElement = {
+    dataset,
+    classList: {
+      toggle: (cls: string, force?: boolean) => (force ? classes.add(cls) : classes.delete(cls), classes.has(cls)),
+      contains: (cls: string) => classes.has(cls),
+    },
+    style: {
+      setProperty: (k: string, v: string) => styleProps.set(k, v),
+      removeProperty: (k: string) => styleProps.delete(k),
+      getPropertyValue: (k: string) => styleProps.get(k) ?? '',
+    },
+  }
+  const win = {
+    localStorage,
+    matchMedia: () => ({
+      get matches() { return currentDark },
+      addEventListener: (_t: string, fn: (e: { matches: boolean }) => void) => mqlListeners.push(fn),
+    }),
+    addEventListener: () => {},
+    dispatchEvent: () => true,
+    setTimeout: globalThis.setTimeout.bind(globalThis),
+    clearTimeout: globalThis.clearTimeout.bind(globalThis),
+  }
+  return {
+    win, doc: { documentElement }, localStorage, storage, styleProps, classes, dataset,
+    setSystemDark(next: boolean) {
+      currentDark = next
+      for (const fn of mqlListeners) fn({ matches: next })
+    },
+  }
+}
+
+test('buildThemeInitScript derives polarity-aware preset colors and ignores stale color hexes in vars', () => {
+  const run = new Function('window', 'document', 'localStorage', buildThemeInitScript())
+  const darkEnv = createMockDomEnv(true, {
+    'lulu-theme-mode': 'auto',
+    'lulu-theme-preset': 'emerald',
+    'lulu-theme-vars': JSON.stringify({ '--ui-blue': '#109966', '--ui-dark-blue': '#0a754d', '--ui-radius': '8px' }),
+  })
+  run(darkEnv.win, darkEnv.doc, darkEnv.localStorage)
+  assert.equal(darkEnv.classes.has('dark'), true)
+  assert.equal(darkEnv.dataset.luTheme, 'dark')
+  assert.equal(darkEnv.styleProps.get('--ui-blue'), '#34d399')
+  assert.equal(darkEnv.styleProps.get('--ui-dark-blue'), '#10b981')
+  assert.equal(darkEnv.styleProps.get('--ui-radius'), '8px')
+
+  const lightEnv = createMockDomEnv(false, {
+    'lulu-theme-mode': 'auto',
+    'lulu-theme-preset': 'emerald',
+    'lulu-theme-vars': JSON.stringify({ '--ui-radius': '10px' }),
+  })
+  run(lightEnv.win, lightEnv.doc, lightEnv.localStorage)
+  assert.equal(lightEnv.classes.has('dark'), false)
+  assert.equal(lightEnv.dataset.luTheme, 'light')
+  assert.equal(lightEnv.styleProps.get('--ui-blue'), '#109966')
+  assert.equal(lightEnv.styleProps.get('--ui-dark-blue'), '#0a754d')
+  assert.equal(lightEnv.styleProps.get('--ui-radius'), '10px')
+})
+
+test('useTheme hydrates DOM immediately on init and switches auto preset polarity cleanly', async () => {
+  const g = globalThis as Record<string, unknown>
+  const [prevWin, prevDoc] = [g.window, g.document]
+  const env = createMockDomEnv(true, {
+    'lulu-theme-mode': 'auto',
+    'lulu-theme-preset': 'indigo',
+    'lulu-theme-vars': JSON.stringify({ '--ui-blue': '#4f46e5', '--ui-radius': '10px' }),
+  })
+  g.window = env.win
+  g.document = env.doc
+  try {
+    const { useTheme } = await import('../composables/useTheme')
+    const store = useTheme()
+    assert.equal(env.classes.has('dark'), true)
+    assert.equal(env.dataset.luTheme, 'dark')
+    assert.equal(env.styleProps.get('--ui-blue'), '#818cf8')
+    assert.equal(env.styleProps.get('--ui-dark-blue'), '#6366f1')
+    assert.equal(env.styleProps.get('--ui-radius'), '10px')
+
+    env.setSystemDark(false)
+    assert.equal(env.classes.has('dark'), false)
+    assert.equal(env.dataset.luTheme, 'light')
+    assert.equal(env.styleProps.get('--ui-blue'), '#4f46e5')
+    assert.equal(env.styleProps.get('--ui-dark-blue'), '#3730a3')
+
+    store.setRadius(12)
+    await Promise.resolve()
+    const savedVars = JSON.parse(env.storage.get('lulu-theme-vars') ?? '{}') as Record<string, string>
+    assert.equal(savedVars['--ui-radius'], '12px')
+    assert.equal(savedVars['--ui-blue'], undefined)
+    assert.equal(savedVars['--ui-dark-blue'], undefined)
+  } finally {
+    g.window = prevWin
+    g.document = prevDoc
+  }
+})
+
+test('showLightTip / hideLightTip & useLightTip use popover="manual" with ARIA roles and fallback', () => {
+  const g = globalThis as Record<string, unknown>
+  const prevDoc = g.document
+  let showCalls = 0
+  let hideCalls = 0
+  const attrs = new Map<string, string>()
+  const listeners = new Map<string, () => void>()
+  let createdPortal: Record<string, unknown> | null = null
+
+  const mockPortal: Record<string, unknown> = {
+    id: '',
+    style: {} as Record<string, string>,
+    textContent: '',
+    setAttribute: (k: string, v: string) => attrs.set(k, v),
+    addEventListener: (ev: string, fn: () => void) => listeners.set(ev, fn),
+    showPopover: () => { showCalls += 1 },
+    hidePopover: () => { hideCalls += 1 },
+  }
+  g.document = {
+    getElementById: (id: string) => (createdPortal && createdPortal.id === id ? createdPortal : null),
+    createElement: () => (createdPortal = mockPortal),
+    body: { appendChild: () => {} },
+  }
+
+  try {
+    let dismissed = 0
+    showLightTip('操作失败', 'danger', 0, () => { dismissed += 1 })
+    assert.equal(attrs.get('popover'), 'manual')
+    assert.equal(attrs.get('role'), 'alert')
+    assert.equal(attrs.get('aria-live'), 'assertive')
+    assert.equal((mockPortal.style as Record<string, string>).margin, '0')
+    assert.equal((mockPortal.style as Record<string, string>).display, 'inline-flex')
+    assert.equal(showCalls, 1)
+
+    listeners.get('click')?.()
+    assert.equal(dismissed, 1)
+    assert.equal((mockPortal.style as Record<string, string>).display, 'none')
+    assert.ok(hideCalls >= 1)
+
+    // Graceful fallback when showPopover/hidePopover are absent
+    delete mockPortal.showPopover
+    delete mockPortal.hidePopover
+    const tip = useLightTip()
+    tip.success('保存成功', 0)
+    assert.equal(tip.visible.value, true)
+    assert.equal(tip.lastMessage.value, '保存成功')
+    assert.equal(attrs.get('role'), 'status')
+    assert.equal(attrs.get('aria-live'), 'polite')
+    assert.equal((mockPortal.style as Record<string, string>).zIndex, 'calc(var(--ui-z-index, 100) + 1100)')
+    hideLightTip()
+    assert.equal(tip.visible.value, false)
+  } finally {
+    g.document = prevDoc
   }
 })

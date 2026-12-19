@@ -24,7 +24,11 @@
     "README.md"
   ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
+    "./package.json": "./package.json",
     "./tokens.css": "./packages/lulu/src/tokens.css",
     "./types": "./packages/lulu/src/types.ts",
     "./LuButton.vue": "./packages/lulu/src/components/button/LuButton.vue",
@@ -72,6 +76,7 @@
     "./utils/config": "./packages/lulu/src/utils/config.ts",
     "./utils/display": "./packages/lulu/src/utils/display.ts",
     "./utils/icons": "./packages/lulu/src/utils/icons.ts",
+    "./utils/light-tip": "./packages/lulu/src/utils/light-tip.ts",
     "./utils/pagination": "./packages/lulu/src/utils/pagination.ts",
     "./utils/validate": "./packages/lulu/src/utils/validate.ts",
     "./utils/range": "./packages/lulu/src/utils/range.ts",

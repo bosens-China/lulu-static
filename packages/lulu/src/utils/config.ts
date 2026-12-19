@@ -55,13 +55,16 @@ export function buildConfigTokenVars(options: LuConfigOptions): Record<string, s
     vars['--ui-component-height'] = preset.height
     vars['--ui-font'] = preset.font
     vars['--ui-space'] = preset.space
+    vars['--ui-space-md'] = preset.space
   }
 
   if (options.primaryColor) {
     vars['--ui-blue'] = options.primaryColor
     vars['--ui-dark-blue'] = options.primaryHoverColor
       ? options.primaryHoverColor
-      : `color-mix(in srgb, ${options.primaryColor} 84%, #000000)`
+      : options.theme === 'dark'
+        ? `color-mix(in srgb, ${options.primaryColor} 82%, #ffffff)`
+        : `color-mix(in srgb, ${options.primaryColor} 84%, #000000)`
     vars['--ui-focus-ring'] = `color-mix(in srgb, ${options.primaryColor} 28%, transparent)`
     vars['--ui-list-selected'] = `color-mix(in srgb, ${options.primaryColor} 14%, var(--ui-white, #ffffff))`
   } else if (options.primaryHoverColor) {
@@ -96,6 +99,7 @@ export function buildConfigTokenVars(options: LuConfigOptions): Record<string, s
   const space = formatCssLength(options.space)
   if (space) {
     vars['--ui-space'] = space
+    vars['--ui-space-md'] = space
   }
 
   if (options.motion && options.motion in MOTION_PRESETS) {

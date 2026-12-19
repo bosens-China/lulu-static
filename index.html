@@ -29,21 +29,34 @@
     <script>
       ;(function () {
         try {
+          var root = document.documentElement
           var saved = localStorage.getItem('lulu-theme-mode')
           var mode = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : 'auto'
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          var prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
           var isDark = mode === 'dark' || (mode === 'auto' && prefersDark)
           var effective = isDark ? 'dark' : 'light'
-          document.documentElement.dataset.themeMode = mode
-          document.documentElement.classList.toggle('dark', isDark)
-          document.documentElement.dataset.theme = effective
-          document.documentElement.dataset.luTheme = effective
+          root.dataset.themeMode = mode
+          root.classList.toggle('dark', isDark)
+          root.dataset.theme = effective
+          root.dataset.luTheme = effective
+          var presets = {
+            emerald: ['#109966', '#0a754d', '#34d399', '#10b981'],
+            indigo: ['#4f46e5', '#3730a3', '#818cf8', '#6366f1'],
+            amber: ['#d97706', '#b45309', '#fbbf24', '#f59e0b'],
+            crimson: ['#dc2626', '#b91c1c', '#f87171', '#ef4444'],
+          }
+          var presetId = localStorage.getItem('lulu-theme-preset')
+          if (presetId && presets[presetId]) {
+            var palette = presets[presetId]
+            root.style.setProperty('--ui-blue', isDark ? palette[2] : palette[0])
+            root.style.setProperty('--ui-dark-blue', isDark ? palette[3] : palette[1])
+          }
           var savedVars = localStorage.getItem('lulu-theme-vars') || localStorage.getItem('lulu-vst-custom-vars')
           if (savedVars) {
             var parsed = JSON.parse(savedVars)
             Object.keys(parsed).forEach(function (key) {
-              if (key.indexOf('--ui-') === 0) {
-                document.documentElement.style.setProperty(key, parsed[key])
+              if (key.indexOf('--ui-') === 0 && key !== '--ui-blue' && key !== '--ui-dark-blue') {
+                root.style.setProperty(key, parsed[key])
               }
             })
           }

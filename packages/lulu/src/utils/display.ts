@@ -3,16 +3,18 @@ export function getAvatarInitials(name: string): string {
   if (!trimmed) {
     return ''
   }
-  const hasCjk = /[\u4e00-\u9fff]/.test(trimmed)
+  const hasCjk = /\p{Script=Han}/u.test(trimmed)
   if (hasCjk) {
-    const clean = trimmed.replace(/\s+/g, '')
-    return clean.length <= 2 ? clean : clean.slice(-2)
+    const chars = Array.from(trimmed.replace(/\s+/g, ''))
+    return chars.length <= 2 ? chars.join('') : chars.slice(-2).join('')
   }
   const words = trimmed.split(/[\s._-]+/).filter(Boolean)
   if (words.length >= 2) {
-    return `${words[0][0]}${words[1][0]}`.toUpperCase()
+    const first = Array.from(words[0])[0] ?? ''
+    const second = Array.from(words[1])[0] ?? ''
+    return `${first}${second}`.toUpperCase()
   }
-  return trimmed.slice(0, 2).toUpperCase()
+  return Array.from(trimmed).slice(0, 2).join('').toUpperCase()
 }
 
 export function formatBadgeCount(
@@ -20,14 +22,15 @@ export function formatBadgeCount(
   max = 99,
   showZero = false,
 ): string {
-  if (count === undefined || Number.isNaN(count)) {
+  if (count === undefined || !Number.isFinite(count)) {
     return ''
   }
-  if (count <= 0 && !showZero) {
-    return ''
+  const n = Math.floor(count)
+  if (n <= 0) {
+    return showZero ? '0' : ''
   }
-  if (count > max) {
+  if (n > max) {
     return `${max}+`
   }
-  return String(Math.floor(count))
+  return String(n)
 }

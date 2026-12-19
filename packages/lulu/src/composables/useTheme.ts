@@ -22,7 +22,6 @@ const DEFAULT_PRESET_ID = 'lulu-blue'
 const DEFAULT_RADIUS = 4
 const DEFAULT_COMPONENT_HEIGHT = 40
 const DEFAULT_FONT_SIZE = 14
-const CUSTOM_VAR_KEYS = ['--ui-blue', '--ui-dark-blue', '--ui-radius', '--ui-component-height', '--ui-font'] as const
 
 interface ThemeSyncDetail {
   mode?: LuThemeMode
@@ -30,15 +29,6 @@ interface ThemeSyncDetail {
   radius?: number
   componentHeight?: number
   fontSize?: number
-}
-
-function isDefaultCustomization(presetId: string, radius: number, height: number, fontSize: number): boolean {
-  return (
-    presetId === DEFAULT_PRESET_ID &&
-    radius === DEFAULT_RADIUS &&
-    height === DEFAULT_COMPONENT_HEIGHT &&
-    fontSize === DEFAULT_FONT_SIZE
-  )
 }
 
 function getSystemPrefersDark(): boolean {
@@ -58,7 +48,9 @@ function readStoredMode(): LuThemeMode {
 function readStoredPreset(): string {
   if (typeof window === 'undefined') return DEFAULT_PRESET_ID
   try {
-    return window.localStorage.getItem(PRESET_STORAGE_KEY) ?? DEFAULT_PRESET_ID
+    const saved = window.localStorage.getItem(PRESET_STORAGE_KEY)
+    if (!saved) return DEFAULT_PRESET_ID
+    return LU_THEME_PRESETS.some((item) => item.id === saved) ? saved : DEFAULT_PRESET_ID
   } catch {
     return DEFAULT_PRESET_ID
   }
@@ -67,7 +59,9 @@ function readStoredPreset(): string {
 function readStoredNumber(varName: string, fallback: number): number {
   if (typeof window === 'undefined') return fallback
   try {
-    const raw = window.localStorage.getItem(VARS_STORAGE_KEY)
+    const raw =
+      window.localStorage.getItem(VARS_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_VARS_STORAGE_KEY)
     if (!raw) return fallback
     const val = (JSON.parse(raw) as Record<string, string>)[varName]
     if (!val) return fallback
@@ -110,8 +104,22 @@ function createThemeStore() {
   let lastAppliedSignature = getStateSignature()
   let syncingFromExternal = false
 
-  function applyDom(hasCustomVars: boolean): Record<string, string> | null {
-    if (typeof window === 'undefined') return null
+  function applyDom(): Record<string, string> {
+    const nonColorVars: Record<string, string> = {}
+    if (radius.value !== DEFAULT_RADIUS) {
+      nonColorVars['--ui-radius'] = `${radius.value}px`
+    }
+    if (componentHeight.value !== DEFAULT_COMPONENT_HEIGHT) {
+      nonColorVars['--ui-component-height'] = `${componentHeight.value}px`
+    }
+    if (fontSize.value !== DEFAULT_FONT_SIZE) {
+      nonColorVars['--ui-font'] = `${fontSize.value}px`
+    }
+
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return nonColorVars
+    }
+
     const root = document.documentElement
     const effective = resolveEffectiveTheme(mode.value, systemDark.value)
     const dark = effective === 'dark'
@@ -120,47 +128,45 @@ function createThemeStore() {
     root.dataset.luTheme = effective
     root.dataset.themeMode = mode.value
 
-    if (hasCustomVars) {
+    if (presetId.value !== DEFAULT_PRESET_ID) {
       const preset = getThemePreset(presetId.value)
-      const vars: Record<string, string> = {
-        '--ui-blue': dark ? preset.darkBlue : preset.lightBlue,
-        '--ui-dark-blue': dark ? preset.darkDarkBlue : preset.lightDarkBlue,
-        '--ui-radius': `${radius.value}px`,
-        '--ui-component-height': `${componentHeight.value}px`,
-        '--ui-font': `${fontSize.value}px`,
-      }
-      for (const [key, val] of Object.entries(vars)) {
-        root.style.setProperty(key, val)
-      }
-      return vars
+      root.style.setProperty('--ui-blue', dark ? preset.darkBlue : preset.lightBlue)
+      root.style.setProperty('--ui-dark-blue', dark ? preset.darkDarkBlue : preset.lightDarkBlue)
+    } else {
+      root.style.removeProperty('--ui-blue')
+      root.style.removeProperty('--ui-dark-blue')
     }
 
-    for (const key of CUSTOM_VAR_KEYS) {
-      root.style.removeProperty(key)
+    for (const key of ['--ui-radius', '--ui-component-height', '--ui-font'] as const) {
+      const val = nonColorVars[key]
+      if (val) {
+        root.style.setProperty(key, val)
+      } else {
+        root.style.removeProperty(key)
+      }
     }
-    return null
+
+    return nonColorVars
   }
 
   function applyToDocument(broadcast = true, persist = true) {
     lastAppliedSignature = getStateSignature()
     if (typeof window === 'undefined') return
 
-    const hasCustomVars = !isDefaultCustomization(
-      presetId.value,
-      radius.value,
-      componentHeight.value,
-      fontSize.value,
-    )
-    const vars = applyDom(hasCustomVars)
+    const nonColorVars = applyDom()
 
     if (persist) {
       try {
         window.localStorage.setItem(MODE_STORAGE_KEY, mode.value)
-        if (hasCustomVars && vars) {
+        if (presetId.value !== DEFAULT_PRESET_ID) {
           window.localStorage.setItem(PRESET_STORAGE_KEY, presetId.value)
-          window.localStorage.setItem(VARS_STORAGE_KEY, JSON.stringify(vars))
         } else {
           window.localStorage.removeItem(PRESET_STORAGE_KEY)
+        }
+        if (Object.keys(nonColorVars).length > 0) {
+          window.localStorage.setItem(VARS_STORAGE_KEY, JSON.stringify(nonColorVars))
+          window.localStorage.removeItem(LEGACY_VARS_STORAGE_KEY)
+        } else {
           window.localStorage.removeItem(VARS_STORAGE_KEY)
           window.localStorage.removeItem(LEGACY_VARS_STORAGE_KEY)
         }
@@ -182,6 +188,12 @@ function createThemeStore() {
         }),
       )
     }
+  }
+
+  // Immediately hydrate DOM on browser initialization so external npm consumers
+  // without an inline `<head>` anti-FOUC script get accurate theme & preset polarity.
+  if (typeof window !== 'undefined') {
+    applyToDocument(false, false)
   }
 
   function applyExternalState(detail: ThemeSyncDetail) {
