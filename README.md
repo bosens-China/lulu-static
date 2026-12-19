@@ -31,7 +31,7 @@
 
 ### 1. 安装
 
-需要 `vue >= 3.5.0` 与 `vite-plugin-vue-static >= 0.6.0`：
+需要 `vite >= 8.0.0` 与 `vite-plugin-vue-static >= 0.7.0`（推荐 `0.9.0+`，无需额外安装 `vue` 包）：
 
 ```bash
 pnpm add @vue-static-template/lulu
