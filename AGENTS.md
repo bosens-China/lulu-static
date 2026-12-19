@@ -16,20 +16,22 @@
 
 ```text
 packages/lulu/src/
-  tokens.css                       # 语义化 --ui-* 亮暗双色设计令牌（现代纯黑暗黑）
+  tokens.css                       # 三层设计令牌：Global / Semantic (--ui-*) -> Component (--lu-*)
+  types.ts                         # 零运行时纯 TypeScript 公开类型汇总入口（lulu-for-vuestatic/types）
   composables/                     # useTheme（默认 auto 三态）、useLightTip
-  utils/                           # 纯逻辑工具（config / icons / validate / table / pagination / range / theme）
+  utils/                           # 纯逻辑/命令式工具（config / display / icons / light-tip / pagination / range / table / theme / validate）
   components/<name>/               # 按文件夹组织每个组件
-    Lu<Name>.vue                   # 组件实现（样式中所有 var(--ui-*, fallback) 必须带兜底值）
-    index.md                       # 组件文档与 frontmatter（驱动目录、搜索、API 表与 demo 渲染）
-    demos/*.vue                    # 可交互演示 SFC（源码在构建期自动读取并高亮）
-    *.stories.ts                   # Storybook 11 用例
+    Lu<Name>.vue                   # 组件实现（样式中所有 var(--lu-*, var(--ui-*, fallback)) 必须带兜底值）
+    index.md                       # 组件文档与 frontmatter（驱动目录、搜索、ImportBar、API/Token 表与 demo 渲染）
+    demos/*.vue                    # 可交互演示 SFC（统一使用 lulu-for-vuestatic/... 包名导入）
+    *.stories.ts                   # Storybook 11 用例（统一中文分类 + autodocs）
     *.test.ts                      # 可选单元测试
 
 src/
-  content/guide/*.md               # 独立「使用指南」章节（frontmatter 控制 group/order/slug）
-  components/                      # 文档站壳层组件（SiteSearch ⌘K、ThemeCustomizerDrawer、DemoBlock 等）
-  utils/                           # Markdown 解析、Shiki 高亮、组件/指南索引、demo 注册表
+  content/guide/*.md               # 6 篇独立「使用指南」（01..06 编号，归为「快速开始」「主题与架构」2 组）
+  styles/prose.css                 # 指南与组件文档共享 Prose / API 表格（含 H5 属性卡片）/ 代码复制样式
+  components/                      # 文档站壳层组件（SiteSearch ⌘K、ThemeCustomizerDrawer、DemoBlock、DocToc、ImportBar 等）
+  utils/                           # Markdown 解析、Shiki 与 API 表语义高亮、代码复制委托、组件/指南索引、demo 注册表
   pages/
     (site)/                        # 文档站主路由组（layout.vue + index.vue + guide/* + components/*）
     minimal-button.vue             # 0 B JS 严格基准验证页（禁止引入任何交互脚本）
@@ -49,16 +51,27 @@ src/
 5. **自举实测避坑清单**：
    - `definePageMeta({ description })` 等字段必须是**静态字符串字面量**，禁止拼接动态表达式（否则触发 `[INVALID_PAGE_META]`）。
    - 静态模板表达式不可直接调用 `<script setup>` 内定义的本地辅助函数，应先在 `<script setup>` 预计算为常量（否则触发 `[STATIC_EVAL_ERROR]`）。
-   - 自定义组件上**避免使用 `v-model="val"` 语法糖**（`0.4.3` 下会静默丢弃绑定，详见 `DOGFOODING_REPORT.md` `[V043-02]`），请统一显式书写 `:model-value="val"` + `@update:modelValue` / `@change`。
+   - 自定义组件上**避免使用 `v-model="val"` 语法糖**（待上游 P0 支持，详见 `DOGFOODING_REPORT.md` `[V043-02]`），请统一显式书写 `:model-value="val"` + `@update:modelValue` / `@change`。
+   - **内联空白折叠**：`vite-plugin-vue-static` 会裁剪相邻内联标签（如 `<span>`）间及插值首尾的空白，行内分段文本须用 CSS `margin` / `gap` 控制间距，不要依赖源码空格。
+   - **双运行时（SSG + Storybook 11）一致**：组件 class/style 派生优先写在 `<template :class="[...]">`（而非 `<script setup>` 顶层普通 `const`），既保持 SSG 0 B JS，又让 Storybook 11 Controls 实时响应。
+   - **原生表单与重置**：表单控件不要用动态 `:value`/`:checked`/`:selected` 覆写 HTML 初始属性（会破坏 `form.reset()` 的 `defaultValue`/`defaultChecked`/`defaultSelected`）；有状态表单控件须监听所属 `form` 的 `reset` 事件恢复初值，并暴露 `id?: string` 对接 `LuFormItem`。
+   - **原生 Top Layer 与禁用穿透**：弹窗/抽屉/气泡/下拉/轻提示统一采用原生 `<dialog>` 或 Popover API 进入 Top Layer（`popover="auto"` 触发器须用 `@pointerdown` 记录 `wasOpenOnPress` 防止 light-dismiss 后点击瞬间重开）；禁止对 `:disabled` 按钮写 `pointer-events: none`，并在浮层 `#trigger` 显式拦截 `[disabled], [aria-disabled="true"]`。
+   - **空插槽与作用域样式**：含可选插槽的头部/页脚容器优先用 CSS `:empty` / `:has(...:empty)` 折叠，避免 `v-if="title"` 误裁剪 `#header`/`#extra`；`<style scoped>` 中为插槽内容（如 `LuTable` `#body`/`#tbody`）写的样式必须加 `:deep(...)`。
+   - **0 B JS 剪枝防泄漏**：纯命令式 DOM 工具（如 `utils/light-tip.ts`）保持无 `ref` 且不以 `use*` 命名，避免顶层调用阻断调用方（如无 header 的 `LuCodeBlock`）的 0 B JS 静态剪枝。
    - 优先利用原生 HTML / CSS 能力保持组件 **0 B JS**（如 `<details name="...">` 原生手风琴、`<dialog>` + Top Layer、Popover API、`input[type=radio/checkbox]`、`LuConfigProvider` CSS 变量穿透）。
 
 ---
 
 ## 4. 组件库与文档站设计约定
 
+- **包管理与发包约束**：唯一包管理器为 **`pnpm`**（禁止混入 `bun.lock` / `package-lock.json`）；`package.json` 仅保留 `peerDependencies`（`vue` / `vite-plugin-vue-static`），开发/文档/测试依赖全放 `devDependencies`；`files` 显式排除 `demos/**`、`*.stories.ts`、`*.test.ts` 与组件 `*.md`；暂不引入运行时 i18n（多语言延后考虑）。
 - **单文件行数红线**：`src/` 与 `packages/lulu/src/` 下任意源码文件不得超过 **400 行**；超限时按职责拆分工具函数、样式或子组件。
-- **文档自举优先**：文档站所有布局、导航、搜索、抽屉、标签、分割线、面包屑、代码块均须优先使用本组件库自身组件；若缺少通用能力，先沉淀到 `packages/lulu/src/components/` 再回灌文档站。
-- **按需引入示例规范**：组件 `index.md` 中的「按需引入」代码块必须使用标准 HTML/Vue SFC 书写格式，导入路径统一使用包名 `lulu-for-vuestatic/LuXxx.vue`。
+- **文档自举优先**：文档站所有布局、导航、搜索、抽屉、标签、分割线、代码块均须优先使用本组件库自身组件；若缺少通用能力，先沉淀到 `packages/lulu/src/components/` 再回灌文档站。
+- **三层 CSS Token 与对比度约定**：遵循 `Global (--ui-*) -> Semantic (--ui-*) -> Component (--lu-*)` 三层体系；在 `:root` 预求值的派生变量（`--ui-focus-ring`、`--ui-list-selected`）须在 `LuConfigProvider`（`utils/config.ts`）覆盖主色时同步派生（暗黑悬停应提亮而非压暗）；`warning` 实心变体（`LuButton`/`LuTag`/`LuBadge`）前景字统一为 `#18181b` 以满足 WCAG AA。
+- **组件文档与 Demo 规范**：
+  - 组件页标题下方由 `importPath` 自动渲染 1 行可复制 `ImportBar`，`index.md` 首屏直达 `:::demo` 交互演示；所有 `demos/*.vue` 统一使用 `lulu-for-vuestatic/...` 包名子路径导入（严禁相对路径）。
+  - API 表每行仅写单个属性（严禁 `/` 合并破坏 Shiki 高亮），并独立分节为 `## Props`、`## Events`、`## Slots`、`## CSS Tokens`（无内容直接省略，不造 `—` 假行）。
+  - 构建期自动为 API 表注入 `.md-table--api` 与 `data-api-col`/`data-label`，在 H5（`<= 768px`）纯 CSS 转为纵向属性卡片（0 B JS）；普通数据对照表在 H5 保持表格形态并采用 `min-width` + 首列 `sticky` 横滑。
 - **新增组件 Checklist**：
   1. 在 `packages/lulu/src/components/<name>/` 下创建 `Lu<Name>.vue`、`index.md`、`demos/*.vue`；
   2. 在 `package.json` 的 `exports` 中添加 `./Lu<Name>.vue` 子路径导出；
@@ -83,8 +96,10 @@ pnpm run storybook        # 启动 Storybook 11 组件交互测试
 
 ### 每次升级 `vite-plugin-vue-static` 或重大改动后的标准审查流
 
-1. **同步技能与依赖**：核对 `vite-plugin-vue-static` 版本与 `.agents/skills/vue-static-template/SKILL.md` 是否同步更新。
-2. **单测与类型检查**：运行 `pnpm test` 与 `pnpm run lint`，确认 0 报错。
+> 详细 8 维 `dist/` 产物扫描与无头浏览器 CLI 截屏验收步骤见 `.agents/skills/lulu-release-verify/SKILL.md`。
+
+1. **同步技能与依赖**：核对 `vite-plugin-vue-static` 版本与 `.agents/skills/vue-static-template/SKILL.md` 是否同步更新；若升级刚发布的上游版本，同步更新 `pnpm-workspace.yaml` 中的 `minimumReleaseAgeExclude` 并重建 `pnpm-lock.yaml`。
+2. **单测、类型与打包检查**：运行 `pnpm test`、`pnpm run lint` 与 `pnpm pack --dry-run`，确认 0 报错且无测试/演示/文档泄漏。
 3. **产物深度审查（`pnpm run build`）**：
    - 验证 `dist/minimal-button.html` 严格包含 **0 个外部 `<script>` 标签**（0 B JS 底线）；
    - 检查 `dist/assets/js/components/` 是否存在纯静态组件泄漏 JS 或 SHA-256 字节完全一致的重复脚本变体；
