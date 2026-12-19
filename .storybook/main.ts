@@ -61,19 +61,23 @@ const config: StorybookConfig = {
     viteConfig.resolve = viteConfig.resolve ?? {}
     viteConfig.resolve.alias = [
       {
-        find: 'lulu-for-vuestatic/tokens.css',
+        find: '@vue-static-template/lulu/tokens.css',
         replacement: path.resolve(rootDir, 'packages/lulu/src/tokens.css'),
       },
       {
-        find: /^lulu-for-vuestatic\/composables\/(.+)$/,
+        find: '@vue-static-template/lulu/types',
+        replacement: path.resolve(rootDir, 'packages/lulu/src/types.ts'),
+      },
+      {
+        find: /^@vue-static-template\/lulu\/composables\/(.+)$/,
         replacement: path.resolve(rootDir, 'packages/lulu/src/composables/$1'),
       },
       {
-        find: /^lulu-for-vuestatic\/utils\/(.+)$/,
+        find: /^@vue-static-template\/lulu\/utils\/(.+)$/,
         replacement: path.resolve(rootDir, 'packages/lulu/src/utils/$1'),
       },
       {
-        find: /^lulu-for-vuestatic\/(Lu[A-Za-z]+\.vue)$/,
+        find: /^@vue-static-template\/lulu\/(Lu[A-Za-z]+\.vue)$/,
         replacement: path.resolve(rootDir, 'packages/lulu/src/components/$1'),
         customResolver(source) {
           const fileName = path.basename(source)

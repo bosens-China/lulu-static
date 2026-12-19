@@ -56,7 +56,7 @@ test('parseComponentFrontmatter extracts metadata and body cleanly', () => {
     'category: 基础',
     'order: 5',
     'tier: 纯静态 · 0 B JS',
-    'importPath: lulu-for-vuestatic/LuSample.vue',
+    'importPath: "@vue-static-template/lulu/LuSample.vue"',
     'usageCode: "<LuSample />"',
     'summary: "用于单测的示例组件"',
     '---',
