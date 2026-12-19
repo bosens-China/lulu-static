@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
-import { useLightTip } from '../../composables/useLightTip'
+import { showLightTip } from '../../utils/light-tip'
 
 const {
   title = '',
@@ -18,27 +18,43 @@ const {
 }>()
 
 const copied = ref(false)
-const tip = useLightTip()
 let resetTimer: number | undefined
 
 async function handleCopy() {
   if (!code) {
     return
   }
+  let ok = false
   try {
-    await navigator.clipboard.writeText(code)
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(code)
+      ok = true
+    }
   } catch {
+    ok = false
+  }
+  if (!ok) {
     const area = document.createElement('textarea')
     area.value = code
+    area.setAttribute('readonly', '')
     area.style.position = 'fixed'
     area.style.opacity = '0'
     document.body.appendChild(area)
     area.select()
-    document.execCommand('copy')
-    document.body.removeChild(area)
+    try {
+      ok = document.execCommand('copy')
+    } catch {
+      ok = false
+    } finally {
+      document.body.removeChild(area)
+    }
+  }
+  if (!ok) {
+    showLightTip('复制失败，请手动复制', 'danger')
+    return
   }
   copied.value = true
-  tip.success(title ? `已复制「${title}」代码` : '代码已复制到剪贴板')
+  showLightTip(title ? `已复制「${title}」代码` : '代码已复制到剪贴板', 'success')
   if (resetTimer !== undefined) {
     window.clearTimeout(resetTimer)
   }
@@ -58,6 +74,7 @@ async function handleCopy() {
         <span v-if="lang" class="lu-code-lang">{{ lang }}</span>
       </div>
       <button
+        v-if="code"
         type="button"
         class="lu-code-copy"
         :aria-label="copied ? '已复制代码' : '复制代码'"

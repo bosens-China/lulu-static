@@ -34,42 +34,47 @@ defineSlots<{
   icon?: () => unknown
   default?: () => unknown
 }>()
-
-const btnClass = [
-  'lu-button',
-  `lu-button--${variant}`,
-  `lu-button--${size}`,
-  iconOnly ? 'lu-button--icon-only' : '',
-  circle ? 'lu-button--circle' : '',
-  block ? 'lu-button--block' : '',
-  loading ? 'lu-button--loading' : '',
-]
-  .filter(Boolean)
-  .join(' ')
 </script>
 
 <template>
   <a
     v-if="href"
-    :href="disabled ? undefined : href"
+    :href="disabled || loading ? undefined : href"
     :target="target || undefined"
     :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
-    :class="btnClass"
+    class="lu-button"
+    :class="[
+      `lu-button--${variant}`,
+      `lu-button--${size}`,
+      iconOnly ? 'lu-button--icon-only' : '',
+      circle ? 'lu-button--circle' : '',
+      block ? 'lu-button--block' : '',
+      loading ? 'lu-button--loading' : '',
+    ]"
     :aria-label="ariaLabel || undefined"
-    :aria-disabled="disabled ? 'true' : undefined"
+    :aria-disabled="disabled || loading ? 'true' : undefined"
+    :tabindex="disabled || loading ? -1 : undefined"
     :aria-busy="loading ? 'true' : undefined"
   >
     <span v-if="loading" class="lu-button-spinner" aria-hidden="true"></span>
     <span v-else-if="icon" class="lu-button-icon" aria-hidden="true">
       <LuIcon :name="icon" />
     </span>
-    <slot name="icon" />
+    <slot v-if="!loading" name="icon" />
     <span v-if="!iconOnly" class="lu-button-label"><slot /></span>
   </a>
   <button
     v-else
     :type="nativeType"
-    :class="btnClass"
+    class="lu-button"
+    :class="[
+      `lu-button--${variant}`,
+      `lu-button--${size}`,
+      iconOnly ? 'lu-button--icon-only' : '',
+      circle ? 'lu-button--circle' : '',
+      block ? 'lu-button--block' : '',
+      loading ? 'lu-button--loading' : '',
+    ]"
     :disabled="disabled || loading"
     :aria-label="ariaLabel || undefined"
     :aria-busy="loading ? 'true' : undefined"
@@ -78,7 +83,7 @@ const btnClass = [
     <span v-else-if="icon" class="lu-button-icon" aria-hidden="true">
       <LuIcon :name="icon" />
     </span>
-    <slot name="icon" />
+    <slot v-if="!loading" name="icon" />
     <span v-if="!iconOnly" class="lu-button-label"><slot /></span>
   </button>
 </template>
@@ -134,7 +139,6 @@ const btnClass = [
   &[aria-disabled='true'] {
     opacity: var(--ui-opacity, 0.45);
     cursor: not-allowed;
-    pointer-events: none;
   }
 }
 
@@ -192,11 +196,11 @@ const btnClass = [
 .lu-button--warning {
   border-color: var(--ui-orange, #f59b00);
   background-color: var(--ui-orange, #f59b00);
-  color: #ffffff;
+  color: #18181b;
 
   &:hover:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.92);
-    color: #ffffff;
+    color: #18181b;
   }
 }
 

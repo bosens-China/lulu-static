@@ -35,49 +35,41 @@ const SIZE_MAP: Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number> = {
   xl: 58,
 }
 
-const pixelSize = typeof size === 'number' ? size : SIZE_MAP[size]
-const iconPixelSize = Math.max(12, Math.round(pixelSize * 0.48))
-const initials = getAvatarInitials(name)
-const ariaText = alt || name || '用户头像'
-
-const rootClasses = [
-  'lu-avatar',
-  `lu-avatar--${shape}`,
-  `lu-avatar--${variant}`,
-].join(' ')
-
-const rootStyle = [
-  `--_avatar-size: ${pixelSize}px`,
-  `--_avatar-font: ${Math.max(11, Math.round(pixelSize * 0.36))}px`,
-].join('; ')
+const STATUS_LABEL_MAP: Record<'online' | 'busy' | 'away' | 'offline', string> = {
+  online: '在线',
+  busy: '忙碌',
+  away: '离开',
+  offline: '离线',
+}
 </script>
 
 <template>
   <span
-    :class="rootClasses"
-    :style="rootStyle"
-    role="img"
-    :aria-label="ariaText"
+    class="lu-avatar"
+    :class="[`lu-avatar--${shape}`, `lu-avatar--${variant}`]"
+    :style="`--_avatar-size: ${typeof size === 'number' ? size : SIZE_MAP[size]}px; --_avatar-font: ${Math.max(11, Math.round((typeof size === 'number' ? size : SIZE_MAP[size]) * 0.36))}px`"
+    :role="src ? undefined : 'img'"
+    :aria-label="src ? undefined : (status ? `${alt || name || '用户头像'}（${STATUS_LABEL_MAP[status]}）` : (alt || name || '用户头像'))"
   >
     <img
       v-if="src"
       class="lu-avatar-img"
       :src="src"
-      :alt="ariaText"
+      :alt="status ? `${alt || name || '用户头像'}（${STATUS_LABEL_MAP[status]}）` : (alt || name || '用户头像')"
       referrerpolicy="no-referrer"
     />
     <span v-else class="lu-avatar-fallback">
       <slot>
-        <LuIcon v-if="icon" :name="icon" :size="iconPixelSize" />
-        <span v-else-if="initials" class="lu-avatar-initials">{{ initials }}</span>
-        <LuIcon v-else name="user" :size="iconPixelSize" />
+        <LuIcon v-if="icon" :name="icon" :size="Math.max(12, Math.round((typeof size === 'number' ? size : SIZE_MAP[size]) * 0.48))" />
+        <span v-else-if="getAvatarInitials(name)" class="lu-avatar-initials">{{ getAvatarInitials(name) }}</span>
+        <LuIcon v-else name="user" :size="Math.max(12, Math.round((typeof size === 'number' ? size : SIZE_MAP[size]) * 0.48))" />
       </slot>
     </span>
     <span
       v-if="status"
       class="lu-avatar-status"
       :class="`lu-avatar-status--${status}`"
-      :title="status"
+      :title="STATUS_LABEL_MAP[status]"
       aria-hidden="true"
     ></span>
   </span>

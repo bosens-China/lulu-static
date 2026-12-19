@@ -16,14 +16,6 @@ const {
 defineSlots<{
   default?: () => unknown
 }>()
-
-const rootClasses = [
-  'lu-divider',
-  `lu-divider--${orientation}`,
-  `lu-divider--${variant}`,
-  `lu-divider--align-${align}`,
-  `lu-divider--space-${spacing}`,
-].join(' ')
 </script>
 
 <template>
@@ -31,16 +23,28 @@ const rootClasses = [
     v-if="orientation === 'vertical'"
     role="separator"
     aria-orientation="vertical"
-    :class="rootClasses"
+    class="lu-divider"
+    :class="[
+      `lu-divider--${orientation}`,
+      `lu-divider--${variant}`,
+      `lu-divider--align-${align}`,
+      `lu-divider--space-${spacing}`,
+    ]"
   ></span>
   <div
     v-else
     role="separator"
     aria-orientation="horizontal"
-    :class="rootClasses"
+    class="lu-divider"
+    :class="[
+      `lu-divider--${orientation}`,
+      `lu-divider--${variant}`,
+      `lu-divider--align-${align}`,
+      `lu-divider--space-${spacing}`,
+    ]"
   >
     <span class="lu-divider-line lu-divider-line--start" aria-hidden="true"></span>
-    <span class="lu-divider-label"><slot>{{ label }}</slot></span>
+    <span class="lu-divider-label"><slot><template v-if="label">{{ label }}</template></slot></span>
     <span class="lu-divider-line lu-divider-line--end" aria-hidden="true"></span>
   </div>
 </template>
@@ -93,8 +97,16 @@ const rootClasses = [
   display: none;
 }
 
+.lu-divider-label:empty + .lu-divider-line--end {
+  display: none;
+}
+
 .lu-divider--align-left .lu-divider-line--start {
   flex: 0 0 20px;
+}
+
+.lu-divider--align-left:has(.lu-divider-label:empty) .lu-divider-line--start {
+  flex: 1 1 auto;
 }
 
 .lu-divider--align-right .lu-divider-line--end {

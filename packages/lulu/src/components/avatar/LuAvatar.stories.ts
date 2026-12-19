@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuAvatar from './LuAvatar.vue'
 
 const meta: Meta<typeof LuAvatar> = {
-  title: 'Basic/LuAvatar',
+  title: '基础/LuAvatar',
   component: LuAvatar,
+  tags: ['autodocs'],
   argTypes: {
     size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'] },
     shape: { control: 'select', options: ['circle', 'square'] },

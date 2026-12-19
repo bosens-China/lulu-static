@@ -34,17 +34,14 @@ const sizeMap: Record<'sm' | 'md' | 'lg', number> = {
   md: 18,
   lg: 22,
 }
-
-const resolvedSize = typeof size === 'number' ? size : sizeMap[size]
-const resolvedIcon = resolveIconMeta({ name, icon, paths, viewBox })
 </script>
 
 <template>
   <svg
     class="lu-icon"
-    :viewBox="resolvedIcon.viewBox"
-    :width="resolvedSize"
-    :height="resolvedSize"
+    :viewBox="resolveIconMeta({ name, icon, paths, viewBox }).viewBox"
+    :width="typeof size === 'number' ? size : sizeMap[size]"
+    :height="typeof size === 'number' ? size : sizeMap[size]"
     :fill="fill"
     stroke="currentColor"
     :stroke-width="strokeWidth"
@@ -55,7 +52,7 @@ const resolvedIcon = resolveIconMeta({ name, icon, paths, viewBox })
     :aria-hidden="label ? undefined : 'true'"
   >
     <slot>
-      <path v-for="d in resolvedIcon.paths" :d="d" />
+      <path v-for="d in resolveIconMeta({ name, icon, paths, viewBox }).paths" :d="d" />
     </slot>
   </svg>
 </template>

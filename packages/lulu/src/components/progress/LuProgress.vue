@@ -12,20 +12,20 @@ const {
   label?: string
   showValue?: boolean
 }>()
-
-const safeMax = max > 0 ? max : 100
-const clamped = Math.min(safeMax, Math.max(0, value))
-const percent = Math.round((clamped / safeMax) * 100)
-const barClass = `lu-progress-bar lu-progress-bar--${variant}`
 </script>
 
 <template>
   <div class="lu-progress">
     <div v-if="label || showValue" class="lu-progress-header">
       <span v-if="label" class="lu-progress-label">{{ label }}</span>
-      <span v-if="showValue" class="lu-progress-value">{{ percent }}%</span>
+      <span v-if="showValue" class="lu-progress-value">{{ Math.round((Math.min(max > 0 ? max : 100, Math.max(0, value)) / (max > 0 ? max : 100)) * 100) }}%</span>
     </div>
-    <progress :class="barClass" :value="clamped" :max="safeMax">{{ percent }}%</progress>
+    <progress
+      class="lu-progress-bar"
+      :class="`lu-progress-bar--${variant}`"
+      :value="Math.min(max > 0 ? max : 100, Math.max(0, value))"
+      :max="max > 0 ? max : 100"
+    >{{ Math.round((Math.min(max > 0 ? max : 100, Math.max(0, value)) / (max > 0 ? max : 100)) * 100) }}%</progress>
   </div>
 </template>
 

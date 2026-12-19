@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuBadge from './LuBadge.vue'
 
 const meta: Meta<typeof LuBadge> = {
-  title: 'Basic/LuBadge',
+  title: '基础/LuBadge',
   component: LuBadge,
+  tags: ['autodocs'],
   argTypes: {
     variant: { control: 'select', options: ['danger', 'primary', 'success', 'warning', 'default'] },
   },

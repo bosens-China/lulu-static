@@ -30,16 +30,9 @@ defineSlots<{
       `lu-card--pad-${padding}`,
     ]"
   >
-    <header v-if="title || subtitle" class="lu-card-header">
-      <div class="lu-card-head-main">
-        <slot name="header">
-          <h3 v-if="title" class="lu-card-title">{{ title }}</h3>
-          <p v-if="subtitle" class="lu-card-subtitle">{{ subtitle }}</p>
-        </slot>
-      </div>
-      <div class="lu-card-extra">
-        <slot name="extra" />
-      </div>
+    <header class="lu-card-header">
+      <div class="lu-card-head-main"><slot name="header"><h3 v-if="title" class="lu-card-title">{{ title }}</h3><p v-if="subtitle" class="lu-card-subtitle">{{ subtitle }}</p></slot></div>
+      <div class="lu-card-extra"><slot name="extra" /></div>
     </header>
 
     <div class="lu-card-body">
@@ -86,10 +79,18 @@ defineSlots<{
   gap: 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--ui-light-border, #ededef);
+
+  &:has(> .lu-card-head-main:empty):has(> .lu-card-extra:empty) {
+    display: none;
+  }
 }
 
 .lu-card-head-main {
   min-width: 0;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .lu-card-title {
@@ -107,8 +108,12 @@ defineSlots<{
   color: var(--ui-gray, #767f90);
 }
 
-.lu-card-extra:empty {
-  display: none;
+.lu-card-extra {
+  margin-left: auto;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .lu-card-body {

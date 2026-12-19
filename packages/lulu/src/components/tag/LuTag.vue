@@ -75,6 +75,7 @@ defineSlots<{
 
 .lu-tag--warning {
   --_tag-color: var(--ui-orange, #f59b00);
+  --_tag-solid-text: #18181b;
 }
 
 .lu-tag--danger {

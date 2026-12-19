@@ -22,35 +22,63 @@ const {
 defineSlots<{
   default?: () => unknown
 }>()
-
-const inlineStyle =
-  [
-    height ? `height: ${height}` : '',
-    maxHeight ? `max-height: ${maxHeight}` : '',
-  ]
-    .filter(Boolean)
-    .join('; ') || undefined
-
-const rootClasses = [
-  'lu-scrollbar',
-  `lu-scrollbar--${axis}`,
-  `lu-scrollbar--${size}`,
-  always ? 'lu-scrollbar--always' : '',
-  overscroll === 'contain' ? 'lu-scrollbar--contain' : '',
-].filter(Boolean).join(' ')
 </script>
 
 <template>
-  <nav v-if="tag === 'nav'" :class="rootClasses" :style="inlineStyle" :aria-label="ariaLabel || undefined">
+  <nav
+    v-if="tag === 'nav'"
+    class="lu-scrollbar"
+    :class="[
+      `lu-scrollbar--${axis}`,
+      `lu-scrollbar--${size}`,
+      always ? 'lu-scrollbar--always' : '',
+      overscroll === 'contain' ? 'lu-scrollbar--contain' : '',
+    ]"
+    :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
+    :aria-label="ariaLabel || undefined"
+  >
     <slot />
   </nav>
-  <section v-else-if="tag === 'section'" :class="rootClasses" :style="inlineStyle" :aria-label="ariaLabel || undefined">
+  <section
+    v-else-if="tag === 'section'"
+    class="lu-scrollbar"
+    :class="[
+      `lu-scrollbar--${axis}`,
+      `lu-scrollbar--${size}`,
+      always ? 'lu-scrollbar--always' : '',
+      overscroll === 'contain' ? 'lu-scrollbar--contain' : '',
+    ]"
+    :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
+    :aria-label="ariaLabel || undefined"
+  >
     <slot />
   </section>
-  <aside v-else-if="tag === 'aside'" :class="rootClasses" :style="inlineStyle" :aria-label="ariaLabel || undefined">
+  <aside
+    v-else-if="tag === 'aside'"
+    class="lu-scrollbar"
+    :class="[
+      `lu-scrollbar--${axis}`,
+      `lu-scrollbar--${size}`,
+      always ? 'lu-scrollbar--always' : '',
+      overscroll === 'contain' ? 'lu-scrollbar--contain' : '',
+    ]"
+    :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
+    :aria-label="ariaLabel || undefined"
+  >
     <slot />
   </aside>
-  <div v-else :class="rootClasses" :style="inlineStyle" :aria-label="ariaLabel || undefined">
+  <div
+    v-else
+    class="lu-scrollbar"
+    :class="[
+      `lu-scrollbar--${axis}`,
+      `lu-scrollbar--${size}`,
+      always ? 'lu-scrollbar--always' : '',
+      overscroll === 'contain' ? 'lu-scrollbar--contain' : '',
+    ]"
+    :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
+    :aria-label="ariaLabel || undefined"
+  >
     <slot />
   </div>
 </template>
@@ -63,15 +91,20 @@ const rootClasses = [
   --_sb-track: var(--ui-scrollbar-track, transparent);
   min-width: 0;
   min-height: 0;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  transition: scrollbar-color var(--ui-animate-time, 0.2s) ease;
 }
 
-.lu-scrollbar:hover,
-.lu-scrollbar:focus-within,
-.lu-scrollbar--always {
-  scrollbar-color: var(--_sb-thumb) var(--_sb-track);
+@supports not selector(::-webkit-scrollbar) {
+  .lu-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color var(--ui-animate-time, 0.2s) ease;
+  }
+
+  .lu-scrollbar:hover,
+  .lu-scrollbar:focus-within,
+  .lu-scrollbar--always {
+    scrollbar-color: var(--_sb-thumb) var(--_sb-track);
+  }
 }
 
 .lu-scrollbar--y {

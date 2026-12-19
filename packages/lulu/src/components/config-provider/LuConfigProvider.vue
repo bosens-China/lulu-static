@@ -47,45 +47,60 @@ const {
 defineSlots<{
   default?: () => unknown
 }>()
-
-const dataTheme = theme === 'inherit' ? undefined : theme
-const inlineStyle = serializeConfigStyle({
-  theme,
-  size,
-  primaryColor: primaryColor || undefined,
-  primaryHoverColor: primaryHoverColor || undefined,
-  successColor: successColor || undefined,
-  warningColor: warningColor || undefined,
-  dangerColor: dangerColor || undefined,
-  radius,
-  componentHeight,
-  fontSize,
-  space,
-  motion,
-  scrollbarSize,
-  zIndex,
-  tokens,
-})
-const rootClass =
-  surface || theme !== 'inherit'
-    ? 'lu-config-provider lu-config-provider--surface'
-    : 'lu-config-provider'
 </script>
 
 <template>
   <section
     v-if="tag === 'section'"
-    :class="rootClass"
-    :data-lu-theme="dataTheme"
-    :style="inlineStyle"
+    class="lu-config-provider"
+    :class="surface || theme !== 'inherit' ? 'lu-config-provider--surface' : undefined"
+    :data-lu-theme="theme === 'inherit' ? undefined : theme"
+    :style="
+      serializeConfigStyle({
+        theme,
+        size,
+        primaryColor: primaryColor || undefined,
+        primaryHoverColor: primaryHoverColor || undefined,
+        successColor: successColor || undefined,
+        warningColor: warningColor || undefined,
+        dangerColor: dangerColor || undefined,
+        radius,
+        componentHeight,
+        fontSize,
+        space,
+        motion,
+        scrollbarSize,
+        zIndex,
+        tokens,
+      })
+    "
   >
     <slot />
   </section>
   <div
     v-else
-    :class="rootClass"
-    :data-lu-theme="dataTheme"
-    :style="inlineStyle"
+    class="lu-config-provider"
+    :class="surface || theme !== 'inherit' ? 'lu-config-provider--surface' : undefined"
+    :data-lu-theme="theme === 'inherit' ? undefined : theme"
+    :style="
+      serializeConfigStyle({
+        theme,
+        size,
+        primaryColor: primaryColor || undefined,
+        primaryHoverColor: primaryHoverColor || undefined,
+        successColor: successColor || undefined,
+        warningColor: warningColor || undefined,
+        dangerColor: dangerColor || undefined,
+        radius,
+        componentHeight,
+        fontSize,
+        space,
+        motion,
+        scrollbarSize,
+        zIndex,
+        tokens,
+      })
+    "
   >
     <slot />
   </div>

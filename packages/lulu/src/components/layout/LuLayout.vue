@@ -29,29 +29,26 @@ defineSlots<{
   default?: () => unknown
   footer?: () => unknown
 }>()
-
-const rootStyle = [
-  `--_layout-sider-width: ${siderWidth}`,
-  `--_layout-header-offset: ${headerOffset}`,
-  maxWidth ? `--_layout-max-width: ${maxWidth}` : '',
-  minHeight ? `min-height: ${minHeight}` : '',
-]
-  .filter(Boolean)
-  .join('; ')
-
-const rootClasses = [
-  'lu-layout',
-  bordered ? 'lu-layout--bordered' : '',
-  siderPosition === 'right' ? 'lu-layout--sider-right' : '',
-  stickyHeader ? 'lu-layout--sticky-header' : '',
-  stickySider ? 'lu-layout--sticky-sider' : '',
-  maxWidth ? 'lu-layout--boxed' : '',
-  hideSiderOnMobile ? 'lu-layout--hide-sider-mobile' : '',
-].filter(Boolean).join(' ')
 </script>
 
 <template>
-  <div :class="rootClasses" :style="rootStyle">
+  <div
+    class="lu-layout"
+    :class="[
+      bordered ? 'lu-layout--bordered' : '',
+      siderPosition === 'right' ? 'lu-layout--sider-right' : '',
+      stickyHeader ? 'lu-layout--sticky-header' : '',
+      stickySider ? 'lu-layout--sticky-sider' : '',
+      maxWidth ? 'lu-layout--boxed' : '',
+      hideSiderOnMobile ? 'lu-layout--hide-sider-mobile' : '',
+    ]"
+    :style="[
+      `--_layout-sider-width: ${siderWidth}`,
+      `--_layout-header-offset: ${headerOffset}`,
+      maxWidth ? `--_layout-max-width: ${maxWidth}` : '',
+      minHeight ? `min-height: ${minHeight}` : '',
+    ].filter(Boolean).join('; ')"
+  >
     <header class="lu-layout-header"><slot name="header" /></header>
 
     <div class="lu-layout-body">

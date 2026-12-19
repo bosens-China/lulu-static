@@ -3,39 +3,56 @@ const {
   size = 'md',
   label = '加载中...',
   overlay = false,
+  loading = true,
   primary = true,
 } = defineProps<{
   size?: 'sm' | 'md' | 'lg'
   label?: string
   overlay?: boolean
+  loading?: boolean
   primary?: boolean
 }>()
 
 defineSlots<{
   default?: () => unknown
 }>()
-
-const rootClass = [
-  'lu-loading',
-  `lu-loading--${size}`,
-  overlay ? 'lu-loading--overlay' : '',
-  primary ? 'lu-loading--primary' : '',
-]
-  .filter(Boolean)
-  .join(' ')
 </script>
 
 <template>
   <div v-if="overlay" class="lu-loading-host">
-    <div class="lu-loading-content">
+    <div
+      class="lu-loading-content"
+      :class="loading ? 'lu-loading-content--inert' : undefined"
+      :inert="loading || undefined"
+    >
       <slot />
     </div>
-    <div :class="rootClass" role="status" aria-live="polite">
+    <div
+      v-if="loading"
+      class="lu-loading lu-loading--overlay"
+      :class="[
+        `lu-loading--${size}`,
+        primary ? 'lu-loading--primary' : '',
+      ]"
+      role="status"
+      aria-live="polite"
+      :aria-label="label ? undefined : '加载中'"
+    >
       <span class="lu-loading-ring" aria-hidden="true"></span>
       <span v-if="label" class="lu-loading-text">{{ label }}</span>
     </div>
   </div>
-  <span v-else :class="rootClass" role="status" aria-live="polite">
+  <span
+    v-else-if="loading"
+    class="lu-loading"
+    :class="[
+      `lu-loading--${size}`,
+      primary ? 'lu-loading--primary' : '',
+    ]"
+    role="status"
+    aria-live="polite"
+    :aria-label="label ? undefined : '加载中'"
+  >
     <span class="lu-loading-ring" aria-hidden="true"></span>
     <span v-if="label" class="lu-loading-text">{{ label }}</span>
   </span>
@@ -48,7 +65,7 @@ const rootClass = [
   overflow: hidden;
 }
 
-.lu-loading-content {
+.lu-loading-content--inert {
   opacity: 0.45;
   pointer-events: none;
   user-select: none;

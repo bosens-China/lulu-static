@@ -26,34 +26,30 @@ const SIZE_TOKENS: Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', string> = {
   lg: 'var(--ui-space-lg, 18px)',
   xl: 'var(--ui-space-xl, 24px)',
 }
-
-const resolvedGap =
-  size === undefined
-    ? undefined
-    : typeof size === 'number'
-      ? `${size}px`
-      : size in SIZE_TOKENS
-        ? SIZE_TOKENS[size as keyof typeof SIZE_TOKENS]
-        : size
-
-const resolvedAlign = align ?? (direction === 'vertical' ? 'stretch' : 'center')
-const resolvedWrap = wrap ?? direction === 'horizontal'
-const resolvedBlock = block ?? direction === 'vertical'
-
-const rootClasses = [
-  'lu-space',
-  `lu-space--${direction}`,
-  `lu-space--align-${resolvedAlign}`,
-  `lu-space--justify-${justify}`,
-  resolvedWrap ? 'lu-space--wrap' : '',
-  resolvedBlock ? 'lu-space--block' : '',
-].filter(Boolean).join(' ')
-
-const rootStyle = resolvedGap ? `gap: ${resolvedGap}` : undefined
 </script>
 
 <template>
-  <div :class="rootClasses" :style="rootStyle">
+  <div
+    class="lu-space"
+    :class="[
+      `lu-space--${direction}`,
+      `lu-space--align-${align ?? (direction === 'vertical' ? 'stretch' : 'center')}`,
+      `lu-space--justify-${justify}`,
+      (wrap ?? direction === 'horizontal') ? 'lu-space--wrap' : '',
+      (block ?? direction === 'vertical') ? 'lu-space--block' : '',
+    ]"
+    :style="
+      size === undefined
+        ? undefined
+        : `gap: ${
+            typeof size === 'number'
+              ? `${size}px`
+              : size === 'xs' || size === 'sm' || size === 'md' || size === 'lg' || size === 'xl'
+                ? SIZE_TOKENS[size]
+                : size
+          }`
+    "
+  >
     <slot />
   </div>
 </template>

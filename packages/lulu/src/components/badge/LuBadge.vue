@@ -26,27 +26,21 @@ const {
 defineSlots<{
   default?: () => unknown
 }>()
-
-const label = text || formatBadgeCount(count, max, showZero)
-const isVisible = !hidden && (dot || label.length > 0)
-
-const supClasses = [
-  'lu-badge-sup',
-  `lu-badge-sup--${variant}`,
-  dot ? 'lu-badge-sup--dot' : '',
-].filter(Boolean).join(' ')
-
-const supStyle =
-  offsetX !== 0 || offsetY !== 0
-    ? `--_badge-ox: ${offsetX}px; --_badge-oy: ${offsetY}px`
-    : undefined
 </script>
 
 <template>
   <span class="lu-badge">
     <span class="lu-badge-anchor"><slot /></span>
-    <sup v-if="isVisible" :class="supClasses" :style="supStyle">
-      <template v-if="!dot">{{ label }}</template>
+    <sup
+      v-if="!hidden && (dot || Boolean(text || formatBadgeCount(count, max, showZero)))"
+      class="lu-badge-sup"
+      :class="[
+        `lu-badge-sup--${variant}`,
+        dot ? 'lu-badge-sup--dot' : '',
+      ]"
+      :style="offsetX !== 0 || offsetY !== 0 ? `--_badge-ox: ${offsetX}px; --_badge-oy: ${offsetY}px` : undefined"
+    >
+      <template v-if="!dot">{{ text || formatBadgeCount(count, max, showZero) }}</template>
     </sup>
   </span>
 </template>
@@ -117,6 +111,7 @@ const supStyle =
 
 .lu-badge-sup--warning {
   background-color: var(--ui-orange, #f59b00);
+  color: #18181b;
 }
 
 .lu-badge-sup--default {

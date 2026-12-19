@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuDivider from './LuDivider.vue'
 
 const meta: Meta<typeof LuDivider> = {
-  title: 'Layout/LuDivider',
+  title: '布局/LuDivider',
   component: LuDivider,
+  tags: ['autodocs'],
   args: {
     orientation: 'horizontal',
     variant: 'solid',
