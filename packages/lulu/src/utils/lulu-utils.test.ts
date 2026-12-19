@@ -196,9 +196,23 @@ test('config helper derives --ui-focus-ring and --ui-list-selected from primaryC
   assert.equal(overridden['--ui-list-selected'], '#fef3c7')
 })
 
-test('icon registry provides valid SVG primitives for every registered icon including monitor', () => {
-  assert.ok(LU_ICON_NAMES.length >= 30)
-  assert.ok(LU_ICON_NAMES.includes('monitor'))
+test('icon registry provides valid SVG primitives for every registered icon including blog/content icons', () => {
+  assert.ok(LU_ICON_NAMES.length >= 55)
+  for (const required of [
+    'monitor',
+    'star',
+    'bookmark',
+    'rss',
+    'external-link',
+    'calendar',
+    'clock',
+    'arrow-left',
+    'arrow-right',
+    'tag',
+    'filter',
+  ] as const) {
+    assert.ok(LU_ICON_NAMES.includes(required), `missing built-in icon: ${required}`)
+  }
   for (const name of LU_ICON_NAMES) {
     const els = getLuIconElements(name)
     assert.ok(els.length > 0, `icon ${name} must have at least one SVG primitive`)

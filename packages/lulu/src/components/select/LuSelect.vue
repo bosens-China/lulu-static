@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { useId, useTemplateRef, watch } from 'vue'
-import type { LuSize } from '../../types'
+import type { LuSelectOption, LuSize } from '../../../dist/types.js'
 
-export interface LuSelectOption {
-  value: string
-  label: string
-  disabled?: boolean
-}
+export type { LuSelectOption }
 
 const {
   id = '',
@@ -19,6 +15,8 @@ const {
   placeholder = '',
   disabled = false,
   required = false,
+  block = false,
+  width = '',
   error = '',
   hint = '',
   ariaLabel = '',
@@ -33,6 +31,8 @@ const {
   placeholder?: string
   disabled?: boolean
   required?: boolean
+  block?: boolean
+  width?: string
   error?: string
   hint?: string
   ariaLabel?: string
@@ -58,6 +58,7 @@ watch(
       selectEl.value.value = nextVal
     }
   },
+  { immediate: true, flush: 'post' },
 )
 
 function handleChange(event: Event) {
@@ -71,7 +72,11 @@ function handleChange(event: Event) {
 </script>
 
 <template>
-  <div class="lu-select-field">
+  <div
+    class="lu-select-field"
+    :class="block ? 'lu-select-field--block' : undefined"
+    :style="width ? `width: ${width}` : undefined"
+  >
     <label v-if="label" :for="id || fallbackId" class="lu-select-label">
       <span>{{ label }}</span>
       <span v-if="required" class="lu-select-required" aria-hidden="true">*</span>
@@ -112,9 +117,14 @@ function handleChange(event: Event) {
 
 <style scoped>
 .lu-select-field {
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   gap: 6px;
+  max-width: 100%;
+}
+
+.lu-select-field--block {
+  display: flex;
   width: 100%;
 }
 

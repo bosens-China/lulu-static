@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
-import type { LuIconName } from '@vue-static-template/lulu/utils/icons'
+import { LU_ICON_NAMES } from '@vue-static-template/lulu/utils/icons'
 
-const icons: readonly LuIconName[] = [
-  'sun', 'moon', 'palette', 'search', 'copy', 'check', 'code', 'panel-right',
-  'menu', 'x', 'settings', 'zap', 'layers', 'terminal', 'shield-check', 'layout-grid',
-  'plus', 'download', 'refresh-cw', 'external-link', 'info', 'check-circle', 'alert-triangle', 'alert-circle',
-]
+const icons = LU_ICON_NAMES
 </script>
 
 <template>

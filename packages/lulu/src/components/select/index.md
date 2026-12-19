@@ -32,6 +32,8 @@ description: 支持 sm / md / lg 尺寸与 options 数组声明，支持占位�
 | `placeholder` | `string` | `''` | 未选择时的空值占位提示文案 |
 | `disabled` | `boolean` | `false` | 禁用下拉选择 |
 | `required` | `boolean` | `false` | 必选约束 |
+| `block` | `boolean` | `false` | 是否强制占满父容器宽度（默认在横向 Flex 筛选栏内保持紧凑宽度，在纵向表单列内自动拉满） |
+| `width` | `string` | `''` | 自定义外层容器宽度（如 `'220px'`） |
 | `error` | `string` | `''` | 独立字段模式下的错误提示文案 |
 | `hint` | `string` | `''` | 独立字段模式下的辅助说明文案 |
 

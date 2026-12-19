@@ -2,49 +2,39 @@
 import { ref, useId, useTemplateRef, watch } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
 import LuKbd from '../kbd/LuKbd.vue'
+import {
+  fetchCommandIndex,
+  isSafeCommandHref,
+  registerCommandShortcut,
+  renderRemoteCommandItems,
+} from '../../../dist/utils/command.js'
+import type { LuCommandItem } from '../../../dist/types.js'
 
-export interface LuCommandItem {
-  id: string
-  title: string
-  subtitle?: string
-  group: string
-  href?: string
-  keywords?: string
-}
-
-interface CommandShortcutEntry {
-  key: string
-  isConnected: () => boolean
-  isOpen: () => boolean
-  toggle: () => void
-}
-
-interface CommandShortcutStore {
-  entries: CommandShortcutEntry[]
-  bound: boolean
-}
-
-const SHORTCUT_STORE_KEY = '__luCommandShortcuts__'
+export type { LuCommandItem }
 
 const {
   open,
   showTrigger = true,
   items = [],
+  indexUrl = '',
   triggerLabel = '搜索组件...',
   placeholder = '输入组件名、中文名或场景关键词...',
   shortcut = '⌘K',
   shortcutKey,
   emptyText = '没有找到匹配的组件或内容',
+  loadingText = '正在加载搜索索引...',
   enableGlobalShortcut = true,
 } = defineProps<{
   open?: boolean
   showTrigger?: boolean
   items?: readonly LuCommandItem[]
+  indexUrl?: string
   triggerLabel?: string
   placeholder?: string
   shortcut?: string
   shortcutKey?: string
   emptyText?: string
+  loadingText?: string
   enableGlobalShortcut?: boolean
 }>()
 
@@ -67,21 +57,15 @@ const isOpen = ref(false)
 const activeIdx = ref(0)
 const activeOptionId = ref('')
 const matchCount = ref(items.length)
+const isLoading = ref(false)
+const loadError = ref('')
+let remoteItems: readonly LuCommandItem[] | null = null
+let loadedUrl = ''
 let backdropPressStarted = false
 let handledClose = false
 
-function isSafeHref(raw: string): boolean {
-  const trimmed = raw.trim()
-  if (!trimmed || trimmed.startsWith('//')) return false
-  if (trimmed.startsWith('./') || trimmed.startsWith('../') || trimmed.startsWith('/') || trimmed.startsWith('#')) {
-    return true
-  }
-  try {
-    const parsed = new URL(trimmed)
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
+function activeItemsList(): readonly LuCommandItem[] {
+  return remoteItems ?? items
 }
 
 function visibleButtons(): HTMLButtonElement[] {
@@ -121,6 +105,33 @@ function applyFilter(raw: string) {
   highlightActive(0)
 }
 
+async function ensureRemoteIndex() {
+  const url = indexUrl.trim()
+  if (!url || loadedUrl === url || isLoading.value) return
+  isLoading.value = true
+  loadError.value = ''
+  try {
+    const fetched = await fetchCommandIndex(url)
+    if (url !== indexUrl.trim()) return
+    loadedUrl = url
+    remoteItems = fetched
+    if (listEl.value) {
+      renderRemoteCommandItems(listEl.value, fetched, listEl.value.id || 'lu-cmd')
+    }
+    if (dialogEl.value?.open) {
+      applyFilter(inputEl.value?.value ?? '')
+    } else {
+      matchCount.value = fetched.length
+    }
+  } catch {
+    if (url !== indexUrl.trim()) return
+    loadError.value = '搜索索引加载失败，请稍后重试'
+    matchCount.value = 0
+  } finally {
+    isLoading.value = false
+  }
+}
+
 function showDialog(): boolean {
   const dlg = dialogEl.value
   if (!dlg || dlg.open) return false
@@ -131,7 +142,11 @@ function showDialog(): boolean {
     inputEl.value.value = ''
     inputEl.value.focus()
   }
-  applyFilter('')
+  if (indexUrl.trim() && loadedUrl !== indexUrl.trim()) {
+    void ensureRemoteIndex()
+  } else {
+    applyFilter('')
+  }
   return true
 }
 
@@ -188,11 +203,11 @@ function onInput(event: Event) {
 }
 
 function selectByIndex(idx: number) {
-  const item = items[idx]
+  const item = activeItemsList()[idx]
   if (!item) return
   emit('select', item)
   closePalette()
-  if (item.href && typeof window !== 'undefined' && isSafeHref(item.href)) {
+  if (item.href && typeof window !== 'undefined' && isSafeCommandHref(item.href)) {
     window.location.href = item.href
   }
 }
@@ -216,50 +231,21 @@ function onInputKeydown(event: KeyboardEvent) {
     const chosen = visibleButtons()[activeIdx.value]
     if (chosen) {
       const idx = Number(chosen.dataset.idx)
-      if (Number.isFinite(idx)) {
-        selectByIndex(idx)
-      }
+      if (Number.isFinite(idx)) selectByIndex(idx)
     }
   }
 }
 
 if (typeof window !== 'undefined' && allowGlobal) {
-  const host = window as unknown as Record<string, CommandShortcutStore | undefined>
-  const store: CommandShortcutStore = host[SHORTCUT_STORE_KEY] ?? { entries: [], bound: false }
-  host[SHORTCUT_STORE_KEY] = store
-
-  store.entries.push({
+  registerCommandShortcut({
     key: activeKey,
     isConnected: () => Boolean(dialogEl.value?.isConnected),
     isOpen: () => Boolean(dialogEl.value?.open),
     toggle: () => {
-      if (dialogEl.value?.open) {
-        closePalette()
-      } else {
-        openPalette()
-      }
+      if (dialogEl.value?.open) closePalette()
+      else openPalette()
     },
   })
-
-  if (!store.bound) {
-    store.bound = true
-    window.addEventListener('keydown', (event: KeyboardEvent) => {
-      if ((!event.metaKey && !event.ctrlKey) || event.shiftKey || event.altKey) return
-      const pressed = event.key.toLowerCase()
-      store.entries = store.entries.filter((entry) => entry.isConnected())
-      const matches = store.entries.filter((entry) => entry.key === pressed)
-      if (matches.length === 0) return
-      const openEntry = matches.find((entry) => entry.isOpen())
-      if (openEntry) {
-        event.preventDefault()
-        openEntry.toggle()
-        return
-      }
-      if (typeof document !== 'undefined' && document.querySelector('dialog[open]')) return
-      event.preventDefault()
-      matches[matches.length - 1]?.toggle()
-    })
-  }
 }
 </script>
 
@@ -268,7 +254,7 @@ if (typeof window !== 'undefined' && allowGlobal) {
     <button v-if="showTrigger" type="button" class="lu-cmd-trigger" aria-label="打开全局搜索" @click="openPalette">
       <LuIcon name="search" :size="15" />
       <span class="lu-cmd-trigger-text">{{ triggerLabel }}</span>
-      <LuKbd v-if="resolvedShortcut" size="sm">{{ resolvedShortcut }}</LuKbd>
+      <span v-if="resolvedShortcut" class="lu-cmd-trigger-kbd"><LuKbd size="sm">{{ resolvedShortcut }}</LuKbd></span>
     </button>
 
     <dialog
@@ -323,7 +309,15 @@ if (typeof window !== 'undefined' && allowGlobal) {
             <span class="lu-cmd-item-group">{{ item.group }}</span>
           </button>
 
-          <div v-show="matchCount === 0" class="lu-cmd-empty">
+          <div v-show="isLoading" class="lu-cmd-empty" role="status" aria-live="polite">
+            <LuIcon name="refresh-cw" :size="20" />
+            <p class="lu-cmd-empty-text">{{ loadingText }}</p>
+          </div>
+          <div v-show="!isLoading && Boolean(loadError)" class="lu-cmd-empty" role="alert">
+            <LuIcon name="alert-circle" :size="20" />
+            <p class="lu-cmd-empty-text">{{ loadError }}</p>
+          </div>
+          <div v-show="!isLoading && !loadError && matchCount === 0" class="lu-cmd-empty">
             <LuIcon name="search" :size="22" />
             <p class="lu-cmd-empty-text">{{ emptyText }}</p>
           </div>
@@ -351,6 +345,7 @@ if (typeof window !== 'undefined' && allowGlobal) {
   &:hover { border-color: var(--ui-blue, #2a80eb); color: var(--ui-heading, #1e2433); }
 }
 .lu-cmd-trigger-text { min-width: 106px; text-align: left; }
+.lu-cmd-trigger-kbd { display: inline-flex; align-items: center; }
 .lu-cmd-dialog {
   width: min(580px, calc(100vw - 32px)); max-width: none; margin: 10vh auto auto; padding: 0;
   border: 1px solid var(--ui-border, #d0d0d5); border-radius: calc(var(--ui-radius, 4px) + 4px);
@@ -393,5 +388,8 @@ if (typeof window !== 'undefined' && allowGlobal) {
 }
 .lu-cmd-hint { display: inline-flex; align-items: center; gap: 4px; }
 .lu-cmd-count { margin-left: auto; font-family: var(--ui-font-mono, monospace); font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) { .lu-cmd-trigger-text { display: none; } }
+@media (max-width: 640px) {
+  .lu-cmd-trigger { width: 34px; padding: 0; justify-content: center; }
+  .lu-cmd-trigger-text, .lu-cmd-trigger-kbd { display: none; }
+}
 </style>

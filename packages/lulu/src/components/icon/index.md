@@ -7,7 +7,7 @@ order: 2
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuIcon.vue"
 usageCode: "<LuIcon name=\"palette\" :size=\"20\" />"
-summary: "内置 35+ 高频精选 SVG 图标，编译期按需静态内联，同时支持 defineIcon、paths、默认插槽自定义与 TypeScript 模块扩充类型提示。"
+summary: "内置 55+ 高频精选 SVG 图标，覆盖导航、博客内容、筛选与交互反馈，编译期按需静态内联，同时支持 defineIcon、paths、默认插槽自定义与 TypeScript 模块扩充类型提示。"
 ---
 
 内置常用线性 SVG 图标集，在构建期按需静态内联为 `<svg><path>`，未使用的图标不进入最终产物（0 B JS）。支持 `defineIcon()`、`paths` 与默认插槽三种自定义方式。

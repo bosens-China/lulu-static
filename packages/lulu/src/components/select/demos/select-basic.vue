@@ -11,13 +11,18 @@ const envOptions = [
 
 <template>
   <div class="demo-stack demo-narrow">
-    <LuSelect size="sm" label="紧凑尺寸 (sm)" name="demoEnvSm" :options="envOptions" value="preview" />
-    <LuSelect label="目标部署环境 (md)" name="demoEnv" :options="envOptions" value="prod" hint="默认仅构建变更页面" />
-    <LuSelect size="lg" label="大号尺寸 (lg)" name="demoEnvLg" :options="envOptions" value="staging" />
+    <div class="demo-filter-bar">
+      <LuSelect size="sm" name="demoFilterEnv" aria-label="环境筛选" :options="envOptions" value="prod" />
+      <LuSelect size="sm" name="demoFilterSize" aria-label="定宽筛选" :options="envOptions" value="staging" width="180px" />
+    </div>
+    <LuSelect size="sm" label="紧凑尺寸 (sm)" name="demoEnvSm" :options="envOptions" value="preview" :block="true" />
+    <LuSelect label="目标部署环境 (md)" name="demoEnv" :options="envOptions" value="prod" hint="默认仅构建变更页面" :block="true" />
+    <LuSelect size="lg" label="大号尺寸 (lg)" name="demoEnvLg" :options="envOptions" value="staging" :block="true" />
   </div>
 </template>
 
 <style scoped>
 .demo-stack { display: flex; flex-direction: column; gap: 14px; }
 .demo-narrow { max-width: 520px; }
+.demo-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 </style>
