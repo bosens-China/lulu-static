@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
-import type { LuSize } from '../../types'
+import type { LuSize } from '../../../dist/types.js'
 
 const {
   id = '',

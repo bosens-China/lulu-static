@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LuIcon from '../icon/LuIcon.vue'
-import type { LuIconName } from '../../utils/icons'
-import { getAvatarInitials } from '../../utils/display'
+import type { LuIconName } from '../../../dist/utils/icons.js'
+import { getAvatarInitials } from '../../../dist/utils/display.js'
 
 const {
   src = '',

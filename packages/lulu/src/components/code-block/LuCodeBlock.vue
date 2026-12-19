@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
 import LuScrollbar from '../scrollbar/LuScrollbar.vue'
-import { showLightTip } from '../../utils/light-tip'
+import { showLightTip } from '../../../dist/utils/light-tip.js'
 
 const {
   title = '',

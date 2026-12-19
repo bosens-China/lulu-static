@@ -27,6 +27,7 @@
   ],
   "packageManager": "pnpm@12.26.0",
   "files": [
+    "packages/lulu/dist",
     "packages/lulu/src",
     "!packages/lulu/src/**/demos/**",
     "!packages/lulu/src/**/*.stories.ts",
@@ -43,7 +44,10 @@
   "exports": {
     "./package.json": "./package.json",
     "./tokens.css": "./packages/lulu/src/tokens.css",
-    "./types": "./packages/lulu/src/types.ts",
+    "./types": {
+      "types": "./packages/lulu/dist/types.d.ts",
+      "default": "./packages/lulu/dist/types.js"
+    },
     "./LuButton.vue": "./packages/lulu/src/components/button/LuButton.vue",
     "./LuIcon.vue": "./packages/lulu/src/components/icon/LuIcon.vue",
     "./LuTag.vue": "./packages/lulu/src/components/tag/LuTag.vue",
@@ -84,28 +88,67 @@
     "./LuFormItem.vue": "./packages/lulu/src/components/form-item/LuFormItem.vue",
     "./LuSegmented.vue": "./packages/lulu/src/components/segmented/LuSegmented.vue",
     "./LuConfigProvider.vue": "./packages/lulu/src/components/config-provider/LuConfigProvider.vue",
-    "./composables/useTheme": "./packages/lulu/src/composables/useTheme.ts",
-    "./composables/useLightTip": "./packages/lulu/src/composables/useLightTip.ts",
-    "./utils/config": "./packages/lulu/src/utils/config.ts",
-    "./utils/display": "./packages/lulu/src/utils/display.ts",
-    "./utils/icons": "./packages/lulu/src/utils/icons.ts",
-    "./utils/light-tip": "./packages/lulu/src/utils/light-tip.ts",
-    "./utils/pagination": "./packages/lulu/src/utils/pagination.ts",
-    "./utils/validate": "./packages/lulu/src/utils/validate.ts",
-    "./utils/range": "./packages/lulu/src/utils/range.ts",
-    "./utils/table": "./packages/lulu/src/utils/table.ts",
-    "./utils/theme": "./packages/lulu/src/utils/theme.ts"
+    "./composables/useTheme": {
+      "types": "./packages/lulu/dist/composables/useTheme.d.ts",
+      "default": "./packages/lulu/dist/composables/useTheme.js"
+    },
+    "./composables/useLightTip": {
+      "types": "./packages/lulu/dist/composables/useLightTip.d.ts",
+      "default": "./packages/lulu/dist/composables/useLightTip.js"
+    },
+    "./utils/command": {
+      "types": "./packages/lulu/dist/utils/command.d.ts",
+      "default": "./packages/lulu/dist/utils/command.js"
+    },
+    "./utils/config": {
+      "types": "./packages/lulu/dist/utils/config.d.ts",
+      "default": "./packages/lulu/dist/utils/config.js"
+    },
+    "./utils/display": {
+      "types": "./packages/lulu/dist/utils/display.d.ts",
+      "default": "./packages/lulu/dist/utils/display.js"
+    },
+    "./utils/icons": {
+      "types": "./packages/lulu/dist/utils/icons.d.ts",
+      "default": "./packages/lulu/dist/utils/icons.js"
+    },
+    "./utils/light-tip": {
+      "types": "./packages/lulu/dist/utils/light-tip.d.ts",
+      "default": "./packages/lulu/dist/utils/light-tip.js"
+    },
+    "./utils/pagination": {
+      "types": "./packages/lulu/dist/utils/pagination.d.ts",
+      "default": "./packages/lulu/dist/utils/pagination.js"
+    },
+    "./utils/validate": {
+      "types": "./packages/lulu/dist/utils/validate.d.ts",
+      "default": "./packages/lulu/dist/utils/validate.js"
+    },
+    "./utils/range": {
+      "types": "./packages/lulu/dist/utils/range.d.ts",
+      "default": "./packages/lulu/dist/utils/range.js"
+    },
+    "./utils/table": {
+      "types": "./packages/lulu/dist/utils/table.d.ts",
+      "default": "./packages/lulu/dist/utils/table.js"
+    },
+    "./utils/theme": {
+      "types": "./packages/lulu/dist/utils/theme.d.ts",
+      "default": "./packages/lulu/dist/utils/theme.js"
+    }
   },
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build:lib": "node -e \"import('node:fs').then(f=>f.rmSync('packages/lulu/dist',{recursive:true,force:true}))\" && tsc -p tsconfig.lib.json",
+    "prepack": "node -e \"import('node:fs').then(f=>f.rmSync('packages/lulu/dist',{recursive:true,force:true}))\" && tsc -p tsconfig.lib.json",
+    "dev": "pnpm run build:lib && vite --port=3000 --host=0.0.0.0",
+    "build": "pnpm run build:lib && vite build",
     "preview": "vite preview",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build -o storybook-static",
-    "clean": "rm -rf dist server.js storybook-static",
-    "typecheck": "vue-tsc --noEmit",
-    "test": "tsx --test src/utils/*.test.ts packages/lulu/src/components/*/*.test.ts packages/lulu/src/utils/lulu-utils.test.ts",
-    "lint": "eslint . && vue-tsc --noEmit"
+    "storybook": "pnpm run build:lib && storybook dev -p 6006",
+    "build-storybook": "pnpm run build:lib && storybook build -o storybook-static",
+    "clean": "rm -rf dist packages/lulu/dist server.js storybook-static",
+    "typecheck": "pnpm run build:lib && vue-tsc --noEmit",
+    "test": "pnpm run build:lib && tsx --test src/utils/*.test.ts packages/lulu/src/components/*/*.test.ts packages/lulu/src/utils/*.test.ts",
+    "lint": "pnpm run build:lib && eslint . && vue-tsc --noEmit"
   },
   "peerDependencies": {
     "vite-plugin-vue-static": "^0.6.0",

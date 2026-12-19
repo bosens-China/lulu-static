@@ -3,7 +3,7 @@ import {
   resolveIconMeta,
   type LuIconDefinition,
   type LuIconName,
-} from '../../utils/icons'
+} from '../../../dist/utils/icons.js'
 
 const {
   name = 'info',

@@ -7,7 +7,7 @@ import {
   resolveEffectiveTheme,
   type LuThemeMode,
   type LuThemePreset,
-} from '../utils/theme'
+} from '../utils/theme.js'
 
 export { LU_THEME_PRESETS }
 export type { LuThemeMode, LuThemePreset }

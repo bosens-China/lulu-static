@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
-import { clampRangeValue, computeRangePercent } from '../../utils/range'
+import { clampRangeValue, computeRangePercent } from '../../../dist/utils/range.js'
 
 const {
   id = '',

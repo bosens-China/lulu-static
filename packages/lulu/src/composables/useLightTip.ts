@@ -4,7 +4,7 @@ import {
   showLightTip,
   type LightTipType,
   type LuLightTipVariant,
-} from '../utils/light-tip'
+} from '../utils/light-tip.js'
 
 export type { LightTipType, LuLightTipVariant }
 

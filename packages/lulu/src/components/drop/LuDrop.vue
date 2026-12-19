@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
-import type { LuSize } from '../../types'
+import type { LuDropItem, LuSize } from '../../../dist/types.js'
 
-export interface LuDropItem {
-  value: string
-  label: string
-  hint?: string
-  disabled?: boolean
-}
+export type { LuDropItem }
 
 const {
   open,

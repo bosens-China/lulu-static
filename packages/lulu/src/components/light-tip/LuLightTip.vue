@@ -2,7 +2,7 @@
 import { ref, useTemplateRef } from 'vue'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
-import type { LuIconName } from '../../utils/icons'
+import type { LuIconName } from '../../../dist/utils/icons.js'
 
 const {
   triggerLabel = '显示轻提示',

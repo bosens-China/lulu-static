@@ -2,7 +2,7 @@
 import { useTemplateRef, watch } from 'vue'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
-import type { LuSize } from '../../types'
+import type { LuSize } from '../../../dist/types.js'
 
 const {
   open,

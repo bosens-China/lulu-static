@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import type { LuSize } from '../../types'
+import type { LuCheckboxOption, LuSize } from '../../../dist/types.js'
 
-export interface LuCheckboxOption {
-  readonly value: string
-  readonly label: string
-  readonly disabled?: boolean
-}
+export type { LuCheckboxOption }
 
 const {
   id = '',

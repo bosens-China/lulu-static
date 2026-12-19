@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { ref, useId, useTemplateRef, watch } from 'vue'
+import type { LuTabItem } from '../../../dist/types.js'
 
-export interface LuTabItem {
-  key: string
-  label: string
-  disabled?: boolean
-}
+export type { LuTabItem }
 
 const {
   items = [

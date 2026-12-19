@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatBadgeCount } from '../../utils/display'
+import { formatBadgeCount } from '../../../dist/utils/display.js'
 
 const {
   count,

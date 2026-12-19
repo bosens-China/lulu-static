@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "declaration": true,
+    "declarationMap": false,
+    "noEmit": false,
+    "outDir": "./packages/lulu/dist",
+    "rootDir": "./packages/lulu/src",
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "types": []
+  },
+  "include": [
+    "packages/lulu/src/types.ts",
+    "packages/lulu/src/composables/**/*.ts",
+    "packages/lulu/src/utils/**/*.ts"
+  ],
+  "exclude": [
+    "packages/lulu/src/**/*.test.ts"
+  ]
+}

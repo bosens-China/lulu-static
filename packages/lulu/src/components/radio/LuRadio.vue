@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import type { LuSize } from '../../types'
+import type { LuRadioOption, LuSize } from '../../../dist/types.js'
 
-export interface LuRadioOption {
-  readonly value: string
-  readonly label: string
-  readonly disabled?: boolean
-}
+export type { LuRadioOption }
 
 const {
   id = '',

@@ -4,7 +4,7 @@ import {
   type LuConfigDensity,
   type LuConfigMotion,
   type LuConfigTheme,
-} from '../../utils/config'
+} from '../../../dist/utils/config.js'
 
 const {
   theme = 'inherit',

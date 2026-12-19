@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
-import { buildPaginationModel, clampPage } from '../../utils/pagination'
-import type { LuTableColumn } from '../../utils/table'
+import { buildPaginationModel, clampPage } from '../../../dist/utils/pagination.js'
+import type { LuTableColumn } from '../../../dist/utils/table.js'
 
 const {
   columns = [],

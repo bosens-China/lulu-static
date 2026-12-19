@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import LuIcon from '../icon/LuIcon.vue'
+import type { LuBreadcrumbItem } from '../../../dist/types.js'
 
-export interface LuBreadcrumbItem {
-  label: string
-  href?: string
-}
+export type { LuBreadcrumbItem }
 
 const {
   items = [],

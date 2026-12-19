@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LuIcon from '../icon/LuIcon.vue'
-import type { LuIconName } from '../../utils/icons'
+import type { LuIconName } from '../../../dist/utils/icons.js'
 
 const {
   title = '暂无数据',

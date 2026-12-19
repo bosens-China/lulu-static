@@ -6,7 +6,7 @@ import {
   type FieldValidationResult,
   type FieldValidationRule,
   type FormFieldValue,
-} from '../../utils/validate'
+} from '../../../dist/utils/validate.js'
 
 const {
   validateOn = 'blur',
