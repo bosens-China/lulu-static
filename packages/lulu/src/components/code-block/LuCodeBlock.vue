@@ -75,7 +75,7 @@ async function handleCopy() {
         <span v-if="lang" class="lu-code-lang">{{ lang }}</span>
       </div>
       <button
-        v-if="code"
+        v-show="Boolean(code)"
         type="button"
         class="lu-code-copy"
         :aria-label="copied ? '已复制代码' : '复制代码'"
