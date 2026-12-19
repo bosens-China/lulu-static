@@ -4,10 +4,10 @@ slug: lu-input
 title: 输入框
 category: 表单
 order: 10
-tier: 纯静态 · 0 B JS
+tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuInput.vue"
-usageCode: "<LuInput label=\"联系邮箱\" name=\"email\" type=\"email\" prefix-icon=\"search\" required />"
-summary: "支持三档尺寸、内置图标前缀/后缀、错误与提示文案及 LuForm 声明式校验钩子的全能单行输入框。"
+usageCode: "<LuInput v-model=\"keyword\" type=\"search\" prefix-icon=\"search\" clearable placeholder=\"搜索内容...\" />"
+summary: "支持 v-model 双向绑定、@input 实时检索、一键清空（clearable）、三档尺寸、图标前后缀及 LuForm 声明式校验的单行输入框。"
 ---
 
 支持独立字段与原子控件两种模式：快速单页表单可直接传入 `label`、`hint`、`error`；复杂对齐布局建议配合 `<LuFormItem>` 使用并省略组件自身的标签与提示属性。放入 `<LuForm>` 后可通过 `required`、`minlength`、`lu-type`、`match-field` 触发实时校验。
@@ -33,7 +33,9 @@ description: 支持 sm / md / lg 尺寸及无障碍 aria-invalid 错误提示。
 | `type` | `'text' \| 'email' \| 'password' \| 'search' \| 'url' \| 'number' \| 'tel'` | `'text'` | 原生 `<input>` 类型 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 输入框高度尺寸 |
 | `placeholder` | `string` | `''` | 占位提示文案 |
-| `value` | `string` | `''` | 初始输入值 |
+| `modelValue` | `string` | `undefined` | 受控输入值（支持标准 `v-model` 双向绑定与父级响应式同步） |
+| `value` | `string` | `''` | 非受控初始输入值（保留原生 `form.reset()` 恢复语义） |
+| `clearable` | `boolean` | `false` | 有内容时显示一键清空按钮（清空后自动重新聚焦） |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `readonly` | `boolean` | `false` | 只读状态 |
 | `required` | `boolean` | `false` | 必填约束 |
@@ -46,6 +48,15 @@ description: 支持 sm / md / lg 尺寸及无障碍 aria-invalid 错误提示。
 | `error` | `string` | `''` | 独立字段模式下的错误提示文案 |
 | `hint` | `string` | `''` | 独立字段模式下的底部说明文案 |
 | `width` | `string` | `''` | 自定义外层容器宽度 |
+
+## Events
+
+| 事件名 | 参数 | 说明 |
+| :--- | :--- | :--- |
+| `@update:modelValue` | `(value: string) => void` | 输入内容或点击清空时同步派发（用于 `v-model`） |
+| `@input` | `(value: string) => void` | 每次输入或清空时实时触发 |
+| `@change` | `(value: string) => void` | 失焦提交值变化或清空时触发 |
+| `@clear` | `() => void` | 点击一键清空按钮时触发 |
 
 ## Slots
 

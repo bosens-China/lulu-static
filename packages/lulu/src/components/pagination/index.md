@@ -23,8 +23,8 @@ description: 点击页码或上下页按钮可即时观察页码窗口重算，�
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `total` | `number` | `120` | 数据总条数 |
-| `pageSize` | `number` | `10` | 每页显示条数 |
+| `total` | `number` | `120` | 数据总条数（响应式变化时自动重算总页数并钳制越界页码） |
+| `pageSize` | `number` | `10` | 每页显示条数（支持响应式动态切换） |
 | `modelValue` | `number` | `undefined` | 受控激活页码（从 `1` 开始，支持标准 `v-model` 双向绑定） |
 | `currentPage` | `number` | `1` | 非受控初始激活页码（从 `1` 开始） |
 | `siblingCount` | `number` | `1` | 当前页左右保留的相邻页码数量 |

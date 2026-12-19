@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { buildPaginationModel, clampPage } from '../../utils/pagination'
-import type { LuSize } from '../../types'
+import { buildPaginationModel, clampPage } from '../../../dist/utils/pagination.js'
+import type { LuSize } from '../../../dist/types.js'
 
 const {
   total = 120,
@@ -24,15 +24,20 @@ const emit = defineEmits<{
   change: [page: number]
 }>()
 
-const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0
-const totalPages = Math.max(
-  1,
-  Math.ceil(safeTotal / (Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10)),
+const safeTotal = computed(() =>
+  Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0,
 )
-const page = ref(clampPage(modelValue ?? currentPage, totalPages))
-const model = computed(() => buildPaginationModel(page.value, totalPages, siblingCount))
+const safePageSize = computed(() =>
+  Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10,
+)
+const totalPages = computed(() => Math.max(1, Math.ceil(safeTotal.value / safePageSize.value)))
+const initialTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0
+const initialPageSize = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10
+const initialPages = Math.max(1, Math.ceil(initialTotal / initialPageSize))
+const page = ref(clampPage(modelValue ?? currentPage, initialPages))
+const model = computed(() => buildPaginationModel(page.value, totalPages.value, siblingCount))
 const summaryText = computed(
-  () => `第 ${model.value.currentPage} / ${model.value.totalPages} 页 · 共 ${safeTotal} 条`,
+  () => `第 ${model.value.currentPage} / ${model.value.totalPages} 页 · 共 ${safeTotal.value} 条`,
 )
 
 watch(
@@ -41,15 +46,25 @@ watch(
     if (nextPage === undefined) {
       return
     }
-    const clamped = clampPage(nextPage, totalPages)
+    const clamped = clampPage(nextPage, totalPages.value)
     if (clamped !== page.value) {
       page.value = clamped
     }
   },
+  { immediate: true },
 )
 
+watch(totalPages, (nextTotalPages) => {
+  const clamped = clampPage(page.value, nextTotalPages)
+  if (clamped !== page.value) {
+    page.value = clamped
+    emit('update:modelValue', clamped)
+    emit('change', clamped)
+  }
+})
+
 function goToPage(nextPage: number) {
-  const clamped = clampPage(nextPage, totalPages)
+  const clamped = clampPage(nextPage, totalPages.value)
   if (clamped === page.value) {
     return
   }

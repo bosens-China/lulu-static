@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
-import type { LuSize } from '../../types'
+import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import LuIcon from '../icon/LuIcon.vue'
+import type { LuSize } from '../../../dist/types.js'
 
 const {
   id = '',
@@ -8,7 +9,9 @@ const {
   name = '',
   size = 'md',
   placeholder = '',
+  modelValue,
   value = '',
+  clearable = false,
   rows = 4,
   maxlength,
   disabled = false,
@@ -16,6 +19,7 @@ const {
   required = false,
   error = '',
   hint = '',
+  width = '',
   ariaLabel = '',
 } = defineProps<{
   id?: string
@@ -23,7 +27,9 @@ const {
   name?: string
   size?: LuSize
   placeholder?: string
+  modelValue?: string
   value?: string
+  clearable?: boolean
   rows?: number
   maxlength?: number
   disabled?: boolean
@@ -31,15 +37,110 @@ const {
   required?: boolean
   error?: string
   hint?: string
+  width?: string
   ariaLabel?: string
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  input: [value: string]
+  change: [value: string]
+  clear: []
 }>()
 
 const fallbackId = useId()
 const descId = useId()
+const textareaEl = useTemplateRef<HTMLTextAreaElement>('textareaEl')
+const initialValue = modelValue ?? value
+const currentValue = ref(initialValue)
+const showClear = computed(
+  () => clearable && !disabled && !readonly && currentValue.value.length > 0,
+)
+let suppressDomEvents = false
+
+watch(
+  () => modelValue,
+  (nextVal) => {
+    if (nextVal === undefined) {
+      return
+    }
+    if (nextVal !== currentValue.value) {
+      currentValue.value = nextVal
+    }
+    if (textareaEl.value && textareaEl.value.value !== nextVal) {
+      textareaEl.value.value = nextVal
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
+
+watchEffect((onCleanup) => {
+  const form = textareaEl.value?.form
+  if (!form) {
+    return
+  }
+  const onFormReset = () => {
+    currentValue.value = initialValue
+    if (modelValue !== undefined && modelValue !== initialValue) {
+      emit('update:modelValue', initialValue)
+    }
+  }
+  form.addEventListener('reset', onFormReset)
+  onCleanup(() => {
+    form.removeEventListener('reset', onFormReset)
+  })
+})
+
+function handleInput(event: Event) {
+  if (suppressDomEvents) {
+    return
+  }
+  const target = event.target as HTMLTextAreaElement | null
+  if (!target) {
+    return
+  }
+  currentValue.value = target.value
+  emit('update:modelValue', target.value)
+  emit('input', target.value)
+}
+
+function handleChange(event: Event) {
+  if (suppressDomEvents) {
+    return
+  }
+  const target = event.target as HTMLTextAreaElement | null
+  if (!target) {
+    return
+  }
+  currentValue.value = target.value
+  emit('change', target.value)
+}
+
+function handleClear() {
+  if (disabled || readonly) {
+    return
+  }
+  currentValue.value = ''
+  if (textareaEl.value) {
+    textareaEl.value.value = ''
+    suppressDomEvents = true
+    try {
+      textareaEl.value.dispatchEvent(new Event('input', { bubbles: true }))
+      textareaEl.value.dispatchEvent(new Event('change', { bubbles: true }))
+    } finally {
+      suppressDomEvents = false
+    }
+    textareaEl.value.focus()
+  }
+  emit('update:modelValue', '')
+  emit('input', '')
+  emit('change', '')
+  emit('clear')
+}
 </script>
 
 <template>
-  <div class="lu-textarea-field">
+  <div class="lu-textarea-field" :style="width ? `width: ${width}` : undefined">
     <div v-if="label || maxlength" class="lu-textarea-top">
       <label v-if="label" :for="id || fallbackId" class="lu-textarea-label">
         <span>{{ label }}</span>
@@ -47,23 +148,42 @@ const descId = useId()
       </label>
       <span v-if="maxlength" class="lu-textarea-limit">上限 {{ maxlength }} 字</span>
     </div>
-    <textarea
-      :id="id || fallbackId"
-      class="lu-textarea"
-      :class="[`lu-textarea--${size}`, error ? 'lu-textarea--error' : '']"
-      :name="name || undefined"
-      :rows="rows"
-      :maxlength="maxlength"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      :readonly="readonly"
-      :required="required"
-      :aria-label="ariaLabel || (!label ? placeholder || name || undefined : undefined)"
-      :data-lu-label="label || ariaLabel || name || undefined"
-      :aria-invalid="error ? 'true' : undefined"
-      :aria-describedby="error || hint ? descId : undefined"
-      >{{ value }}</textarea
-    >
+    <div class="lu-textarea-wrap">
+      <textarea
+        ref="textareaEl"
+        :id="id || fallbackId"
+        class="lu-textarea"
+        :class="[
+          `lu-textarea--${size}`,
+          error ? 'lu-textarea--error' : '',
+          clearable ? 'lu-textarea--clearable' : '',
+        ]"
+        :name="name || undefined"
+        :rows="rows"
+        :maxlength="maxlength"
+        :placeholder="placeholder"
+        :disabled="disabled"
+        :readonly="readonly"
+        :required="required"
+        :aria-label="ariaLabel || (!label ? placeholder || name || undefined : undefined)"
+        :data-lu-label="label || ariaLabel || name || undefined"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error || hint ? descId : undefined"
+        @input="handleInput"
+        @change="handleChange"
+        >{{ initialValue }}</textarea
+      >
+      <button
+        v-if="clearable"
+        v-show="showClear"
+        type="button"
+        class="lu-textarea-clear"
+        aria-label="清空内容"
+        @click="handleClear"
+      >
+        <LuIcon name="x" :size="14" />
+      </button>
+    </div>
     <p v-if="error" :id="descId" class="lu-textarea-error" role="alert">{{ error }}</p>
     <p v-else-if="hint" :id="descId" class="lu-textarea-hint">{{ hint }}</p>
   </div>
@@ -105,7 +225,13 @@ const descId = useId()
   font-variant-numeric: tabular-nums;
 }
 
+.lu-textarea-wrap {
+  position: relative;
+  width: 100%;
+}
+
 .lu-textarea {
+  display: block;
   width: 100%;
   padding: var(--lu-textarea-padding, 10px 12px);
   border: 1px solid var(--ui-border, #d0d0d5);
@@ -162,6 +288,40 @@ const descId = useId()
   &:focus:not(:disabled) {
     border-color: var(--ui-red, #eb4646);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-red, #eb4646) 20%, transparent);
+  }
+}
+
+.lu-textarea--clearable {
+  padding-right: 34px;
+}
+
+.lu-textarea-clear {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-gray, #767f90);
+  cursor: pointer;
+  transition:
+    background-color var(--ui-animate-time, 0.2s) ease,
+    color var(--ui-animate-time, 0.2s) ease;
+
+  &:hover {
+    background-color: var(--ui-light, #f7f9fa);
+    color: var(--ui-heading, #1e2433);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-blue, #2a80eb);
+    outline-offset: 1px;
   }
 }
 

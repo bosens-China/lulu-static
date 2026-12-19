@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
-import type { LuIconName } from '../../utils/icons'
-import type { LuSize } from '../../types'
+import type { LuIconName } from '../../../dist/utils/icons.js'
+import type { LuSize } from '../../../dist/types.js'
 
 const {
   id = '',
@@ -11,7 +11,9 @@ const {
   type = 'text',
   size = 'md',
   placeholder = '',
+  modelValue,
   value = '',
+  clearable = false,
   disabled = false,
   readonly = false,
   required = false,
@@ -39,7 +41,9 @@ const {
   type?: 'text' | 'email' | 'password' | 'search' | 'url' | 'number' | 'tel'
   size?: LuSize
   placeholder?: string
+  modelValue?: string
   value?: string
+  clearable?: boolean
   disabled?: boolean
   readonly?: boolean
   required?: boolean
@@ -62,6 +66,13 @@ const {
   inputmode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search'
 }>()
 
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  input: [value: string]
+  change: [value: string]
+  clear: []
+}>()
+
 defineSlots<{
   prefix?: () => unknown
   suffix?: () => unknown
@@ -69,6 +80,93 @@ defineSlots<{
 
 const fallbackId = useId()
 const descId = useId()
+const inputEl = useTemplateRef<HTMLInputElement>('inputEl')
+const initialValue = modelValue ?? value
+const currentValue = ref(initialValue)
+const showClear = computed(
+  () => clearable && !disabled && !readonly && currentValue.value.length > 0,
+)
+let suppressDomEvents = false
+
+watch(
+  () => modelValue,
+  (nextVal) => {
+    if (nextVal === undefined) {
+      return
+    }
+    if (nextVal !== currentValue.value) {
+      currentValue.value = nextVal
+    }
+    if (inputEl.value && inputEl.value.value !== nextVal) {
+      inputEl.value.value = nextVal
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
+
+watchEffect((onCleanup) => {
+  const form = inputEl.value?.form
+  if (!form) {
+    return
+  }
+  const onFormReset = () => {
+    currentValue.value = initialValue
+    if (modelValue !== undefined && modelValue !== initialValue) {
+      emit('update:modelValue', initialValue)
+    }
+  }
+  form.addEventListener('reset', onFormReset)
+  onCleanup(() => {
+    form.removeEventListener('reset', onFormReset)
+  })
+})
+
+function handleInput(event: Event) {
+  if (suppressDomEvents) {
+    return
+  }
+  const target = event.target as HTMLInputElement | null
+  if (!target) {
+    return
+  }
+  currentValue.value = target.value
+  emit('update:modelValue', target.value)
+  emit('input', target.value)
+}
+
+function handleChange(event: Event) {
+  if (suppressDomEvents) {
+    return
+  }
+  const target = event.target as HTMLInputElement | null
+  if (!target) {
+    return
+  }
+  currentValue.value = target.value
+  emit('change', target.value)
+}
+
+function handleClear() {
+  if (disabled || readonly) {
+    return
+  }
+  currentValue.value = ''
+  if (inputEl.value) {
+    inputEl.value.value = ''
+    suppressDomEvents = true
+    try {
+      inputEl.value.dispatchEvent(new Event('input', { bubbles: true }))
+      inputEl.value.dispatchEvent(new Event('change', { bubbles: true }))
+    } finally {
+      suppressDomEvents = false
+    }
+    inputEl.value.focus()
+  }
+  emit('update:modelValue', '')
+  emit('input', '')
+  emit('change', '')
+  emit('clear')
+}
 </script>
 
 <template>
@@ -90,11 +188,13 @@ const descId = useId()
       </span>
       <span class="lu-input-affix lu-input-prefix"><slot name="prefix" /></span>
       <input
+        ref="inputEl"
         :id="id || fallbackId"
         class="lu-input"
+        :class="clearable ? 'lu-input--clearable' : undefined"
         :type="type"
         :name="name || undefined"
-        :value="value"
+        :value="initialValue"
         :placeholder="placeholder"
         :disabled="disabled"
         :readonly="readonly"
@@ -114,7 +214,19 @@ const descId = useId()
         :data-lu-match-msg="matchMessage || undefined"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error || hint ? descId : undefined"
+        @input="handleInput"
+        @change="handleChange"
       />
+      <button
+        v-if="clearable"
+        v-show="showClear"
+        type="button"
+        class="lu-input-clear"
+        aria-label="清空输入"
+        @click="handleClear"
+      >
+        <LuIcon name="x" :size="14" />
+      </button>
       <span class="lu-input-affix lu-input-suffix"><slot name="suffix" /></span>
       <span v-if="suffixIcon" class="lu-input-icon" aria-hidden="true">
         <LuIcon :name="suffixIcon" :size="16" />
@@ -217,6 +329,39 @@ const descId = useId()
   &:disabled {
     color: var(--ui-gray, #767f90);
     cursor: not-allowed;
+  }
+}
+
+.lu-input--clearable::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lu-input-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-gray, #767f90);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-animate-time, 0.2s) ease,
+    color var(--ui-animate-time, 0.2s) ease;
+
+  &:hover {
+    background-color: var(--ui-light, #f7f9fa);
+    color: var(--ui-heading, #1e2433);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-blue, #2a80eb);
+    outline-offset: 1px;
   }
 }
 

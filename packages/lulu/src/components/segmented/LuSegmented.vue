@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import { ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
-import type { LuIconName } from '../../utils/icons'
-import type { LuSize } from '../../types'
+import type { LuSegmentedOption, LuSize } from '../../../dist/types.js'
 
-export interface LuSegmentedOption {
-  readonly value: string
-  readonly label: string
-  readonly icon?: LuIconName
-  readonly disabled?: boolean
-}
+export type { LuSegmentedOption }
 
 const {
   options = [],
@@ -41,22 +35,36 @@ const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
 const initialValue = modelValue ?? (defaultValue || options[0]?.value || '')
 const activeValue = ref(initialValue)
 
+function syncRadioChecked(val: string) {
+  const inputs = rootEl.value?.querySelectorAll<HTMLInputElement>('input[type="radio"]')
+  inputs?.forEach((input) => {
+    input.checked = input.value === val
+  })
+}
+
+watchEffect(() => {
+  if (!rootEl.value) {
+    return
+  }
+  syncRadioChecked(activeValue.value)
+})
+
 watch(
   () => modelValue,
   (nextVal) => {
-    if (nextVal === undefined || nextVal === activeValue.value) {
+    if (nextVal === undefined) {
       return
     }
     const matched = options.find((opt) => opt.value === nextVal && !opt.disabled)
     if (!matched) {
       return
     }
-    activeValue.value = nextVal
-    const inputs = rootEl.value?.querySelectorAll<HTMLInputElement>('input[type="radio"]')
-    inputs?.forEach((input) => {
-      input.checked = input.value === nextVal
-    })
+    if (nextVal !== activeValue.value) {
+      activeValue.value = nextVal
+    }
+    syncRadioChecked(nextVal)
   },
+  { immediate: true },
 )
 
 watchEffect((onCleanup) => {
@@ -65,7 +73,10 @@ watchEffect((onCleanup) => {
     return
   }
   const onFormReset = () => {
-    activeValue.value = initialValue
+    activeValue.value = modelValue ?? initialValue
+    queueMicrotask(() => {
+      syncRadioChecked(activeValue.value)
+    })
   }
   form.addEventListener('reset', onFormReset)
   onCleanup(() => {
