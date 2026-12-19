@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef, watchEffect } from 'vue'
+import { useTemplateRef, watchEffect } from 'vite-plugin-vue-static'
 import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import { bindDocTocScrollSpy } from '@/utils/doc-toc'
 import type { TocItem } from '@/utils/markdown-docs'

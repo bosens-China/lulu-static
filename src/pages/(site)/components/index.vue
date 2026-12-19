@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
-import { definePageMeta } from 'vite-plugin-vue-static'
+import { definePageMeta, ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 import LuEmpty from '@vue-static-template/lulu/LuEmpty.vue'
 import OverviewThumbA from '@/components/OverviewThumbA.vue'

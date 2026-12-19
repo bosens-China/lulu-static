@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed } from 'vite-plugin-vue-static'
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import { useTheme } from '@vue-static-template/lulu/composables/useTheme'
 

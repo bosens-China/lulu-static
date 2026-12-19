@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static'
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import { copyTextToClipboard } from '@/utils/doc-copy'
 

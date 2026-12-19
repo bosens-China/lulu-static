@@ -237,8 +237,8 @@ importers:
         specifier: ^8.3.0
         version: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)
       vite-plugin-vue-static:
-        specifier: ^0.7.0
-        version: 0.7.0(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16))
+        specifier: ^0.9.0
+        version: 0.9.0(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16))
       vue:
         specifier: ^3.5.48
         version: 3.5.48(typescript@5.9.3)
@@ -1336,8 +1336,8 @@ packages:
       typescript:
         optional: true
 
-  '@vue-static-template/core@0.7.0':
-    resolution: {integrity: sha512-XYfmw4DIUvMCfoht2Ord6qXZOFznoywexuZSfQ+kcPAfx6Qy1vSJuULyBTjobNGWkPL6RrNCCa5HKiRg05bTYg==}
+  '@vue-static-template/core@0.9.0':
+    resolution: {integrity: sha512-6Zv/LMP03JeuH1sCjEePYRWNBtCweQKdHVwvSNrWHIGDSNQst8ihiI8dGAgIHI61e092ODCe2w6SM6YlIX6eLQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@vue/compiler-core@3.5.48':
@@ -2288,8 +2288,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  vite-plugin-vue-static@0.7.0:
-    resolution: {integrity: sha512-7XDnil9QBF0p3abTBkMiM3n8P+0kxNApv5GIMm+ZL0mxNX3LYg4C39i+zjpmTf1/p34vWne+fuRA9FmDenUCGg==}
+  vite-plugin-vue-static@0.9.0:
+    resolution: {integrity: sha512-xTESlDnYx1pbjzSaQ910SoHvEWvAYgSMkiSAlpO3nNyYOddMvPG32R33QbrZbSBtw8afKHUXFAbvH24xB4+jmQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^8.0.0
@@ -3245,7 +3245,7 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
-  '@vue-static-template/core@0.7.0':
+  '@vue-static-template/core@0.9.0':
     dependencies:
       '@vue/compiler-sfc': 3.5.48
       '@vue/reactivity': 3.5.48
@@ -4379,9 +4379,9 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-plugin-vue-static@0.7.0(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)):
+  vite-plugin-vue-static@0.9.0(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)):
     dependencies:
-      '@vue-static-template/core': 0.7.0
+      '@vue-static-template/core': 0.9.0
       oxc-resolver: 11.25.0
       vite: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)
 

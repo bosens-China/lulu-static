@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref } from 'vite-plugin-vue-static'
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import { copyTextToClipboard } from '@/utils/doc-copy'
