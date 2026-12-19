@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { definePageMeta } from 'vite-plugin-vue-static'
 import BrandLogo from '@/components/BrandLogo.vue'
-import LuAlert from 'lulu-for-vuestatic/LuAlert.vue'
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuCodeBlock from 'lulu-for-vuestatic/LuCodeBlock.vue'
-import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
-import LuInput from 'lulu-for-vuestatic/LuInput.vue'
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
-import LuSwitch from 'lulu-for-vuestatic/LuSwitch.vue'
-import LuTab from 'lulu-for-vuestatic/LuTab.vue'
-import LuTag from 'lulu-for-vuestatic/LuTag.vue'
+import LuAlert from '@vue-static-template/lulu/LuAlert.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuCodeBlock from '@vue-static-template/lulu/LuCodeBlock.vue'
+import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
+import LuInput from '@vue-static-template/lulu/LuInput.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
+import LuSwitch from '@vue-static-template/lulu/LuSwitch.vue'
+import LuTab from '@vue-static-template/lulu/LuTab.vue'
+import LuTag from '@vue-static-template/lulu/LuTag.vue'
 import { COMPONENTS_CATALOG, QUICK_START_SNIPPET } from '@/data/components-catalog'
 import { QUICK_START_HTML } from '@/data/highlighted-catalog'
 
 definePageMeta({
-  title: 'lulu-for-vuestatic — vite-plugin-vue-static 官方示范组件库',
-  description: '面向 vite-plugin-vue-static（Vue Static Template）打造的零 VDOM 组件库，提供 39 个按需编译的现代 Vue 3.5 SFC 组件。',
+  title: 'LuLu Static — vite-plugin-vue-static 官方零 VDOM 组件库',
+  description: 'LuLu Static（@vue-static-template/lulu）：面向 vite-plugin-vue-static 打造的零 VDOM 组件库，提供 39 个按需编译的现代 Vue 3.5 SFC 组件。',
   lang: 'zh-CN',
 })
 
@@ -33,7 +33,7 @@ const previewTabs = [
       <div class="hero-copy">
         <div class="hero-brand-row">
           <BrandLogo :size="36" />
-          <span class="hero-meta">vite-plugin-vue-static 0.5.0 · Vue 3.5 SFC</span>
+          <span class="hero-meta">vite-plugin-vue-static 0.6.2 · Vue 3.5 SFC</span>
         </div>
 
         <h1 class="hero-title">

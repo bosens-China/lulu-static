@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { definePageMeta } from 'vite-plugin-vue-static'
-import LuPagination from 'lulu-for-vuestatic/LuPagination.vue'
+import LuPagination from '@vue-static-template/lulu/LuPagination.vue'
 
 definePageMeta({
   title: '单组件最小引入验证：LuPagination（按需交互）',
@@ -11,10 +11,10 @@ definePageMeta({
 
 <template>
   <main class="minimal-shell">
-    <p class="minimal-kicker">按需加载对照组 B · 仅引入 lulu-for-vuestatic/LuPagination.vue</p>
+    <p class="minimal-kicker">按需加载对照组 B · 仅引入 @vue-static-template/lulu/LuPagination.vue</p>
     <h1 class="minimal-title">LuPagination 单交互组件最小页</h1>
     <p class="minimal-desc">
-      本页位于站点 layout 之外，仅导入 LuPagination.vue 一个交互组件。构建输出仅包含分页器自身样式与细粒度分页脚本，无 Vue 运行时与其余 28 个组件代码。
+      本页位于站点 layout 之外，仅导入 LuPagination.vue 一个交互组件。构建输出仅包含分页器自身样式与细粒度分页脚本，无 Vue 运行时与其余 38 个组件代码。
     </p>
     <div class="minimal-stage">
       <LuPagination :total="180" :page-size="10" :current-page="4" />

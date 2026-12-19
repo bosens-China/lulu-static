@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuCommand, { type LuCommandItem } from 'lulu-for-vuestatic/LuCommand.vue'
+import LuCommand, { type LuCommandItem } from '@vue-static-template/lulu/LuCommand.vue'
 import { COMPONENTS_CATALOG } from '@/data/components-catalog'
 import { GUIDES_CATALOG } from '@/data/guide-catalog'
 

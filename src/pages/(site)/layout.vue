@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import LuConfigProvider from 'lulu-for-vuestatic/LuConfigProvider.vue'
-import LuLayout from 'lulu-for-vuestatic/LuLayout.vue'
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
-import LuDrawer from 'lulu-for-vuestatic/LuDrawer.vue'
+import LuConfigProvider from '@vue-static-template/lulu/LuConfigProvider.vue'
+import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
+import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import SiteSearch from '@/components/SiteSearch.vue'
 import HeaderThemeToggle from '@/components/HeaderThemeToggle.vue'
@@ -35,7 +35,7 @@ const showHeaderMobileNav = !isGuide && !isComponents
           <LuSpace size="lg" align="center" :wrap="false" class="site-header-left">
             <a :href="homeHref" class="site-brand">
               <BrandLogo :size="26" />
-              <span class="site-brand-text">lulu-for-vuestatic</span>
+              <span class="site-brand-text">LuLu Static</span>
             </a>
 
             <nav class="site-nav" aria-label="主导航">
@@ -83,9 +83,9 @@ const showHeaderMobileNav = !isGuide && !isComponents
       <template #footer>
         <div class="site-footer-inner">
           <LuSpace size="sm" align="center" class="site-footer-info">
-            <span class="site-footer-brand">lulu-for-vuestatic</span>
+            <span class="site-footer-brand">LuLu Static</span>
             <span aria-hidden="true">·</span>
-            <span>vite-plugin-vue-static 官方示范组件库</span>
+            <span>@vue-static-template/lulu</span>
             <span aria-hidden="true">·</span>
             <span>MIT License · © 2026 yliu</span>
           </LuSpace>

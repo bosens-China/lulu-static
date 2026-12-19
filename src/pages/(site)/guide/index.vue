@@ -4,8 +4,8 @@ import GuideArticle from '@/components/GuideArticle.vue'
 import { GETTING_STARTED_DOC, GUIDES_CATALOG } from '@/data/guide-catalog'
 
 definePageMeta({
-  title: '快速上手 — lulu-for-vuestatic 使用指南',
-  description: '了解 lulu-for-vuestatic 作为 vite-plugin-vue-static 官方示范组件库的定位，5 分钟搭建零 VDOM 的 Vue 静态应用。',
+  title: '快速上手 — LuLu Static 使用指南',
+  description: '了解 LuLu Static（@vue-static-template/lulu）作为 vite-plugin-vue-static 官方组件库的定位，5 分钟搭建零 VDOM 的 Vue 静态应用。',
   lang: 'zh-CN',
 })
 

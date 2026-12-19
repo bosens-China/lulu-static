@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import LuIcon from 'lulu-for-vuestatic/LuIcon.vue'
+import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import { copyTextToClipboard } from '@/utils/doc-copy'
 
 const { name, importPath } = defineProps<{
@@ -73,12 +73,24 @@ async function handleCopy() {
 .import-bar-code {
   flex: 1 1 auto;
   min-width: 0;
+  padding: 2px 0;
   overflow-x: auto;
   white-space: nowrap;
   font-family: var(--ui-font-mono);
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--ui-heading, #1e2433);
+
+  &::-webkit-scrollbar { height: 6px; }
+  &::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { border-radius: 999px; border: 1.5px solid transparent; background-clip: padding-box; background-color: transparent; }
+  &:hover::-webkit-scrollbar-thumb { background-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18)); }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .import-bar-code { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .import-bar-code:hover { scrollbar-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18)) transparent; }
 }
 
 .import-kw {

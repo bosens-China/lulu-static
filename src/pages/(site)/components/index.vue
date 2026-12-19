@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
 import { definePageMeta } from 'vite-plugin-vue-static'
-import LuInput from 'lulu-for-vuestatic/LuInput.vue'
-import LuEmpty from 'lulu-for-vuestatic/LuEmpty.vue'
+import LuInput from '@vue-static-template/lulu/LuInput.vue'
+import LuEmpty from '@vue-static-template/lulu/LuEmpty.vue'
 import OverviewThumbA from '@/components/OverviewThumbA.vue'
 import OverviewThumbB from '@/components/OverviewThumbB.vue'
 import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 
 definePageMeta({
-  title: '组件总览 — lulu-for-vuestatic',
-  description: '浏览全部 39 个 LuLu Edge 零 VDOM 组件，按 7 个分类快速定位组件演示与 API 文档。',
+  title: '组件总览 — LuLu Static',
+  description: '浏览全部 39 个 LuLu Static 零 VDOM 组件，按 7 个分类快速定位组件演示与 API 文档。',
   lang: 'zh-CN',
 })
 
@@ -156,6 +156,7 @@ function onSearchInput(event: Event) {
 }
 .ov-groups { display: flex; flex-direction: column; gap: 32px; }
 .ov-group { display: flex; flex-direction: column; gap: 14px; }
+.ov-group[hidden], .ov-card[hidden] { display: none; }
 .ov-group-title { margin: 0; font-family: var(--ui-font-display); font-size: 15.5px; font-weight: 700; color: var(--ui-heading, #1e2433); }
 .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 16px; }
 .ov-card {

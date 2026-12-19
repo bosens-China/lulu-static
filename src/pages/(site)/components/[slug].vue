@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/prose.css'
 import DemoBlock from '@/components/DemoBlock.vue'
 import DocToc from '@/components/DocToc.vue'
 import ImportBar from '@/components/ImportBar.vue'
@@ -79,10 +80,6 @@ const { doc, sections, toc = [], prevSlug, prevName, nextSlug, nextName } = defi
     <DocToc :items="toc" />
   </div>
 </template>
-
-<style>
-@import '../../../styles/prose.css';
-</style>
 
 <style scoped>
 .doc-shell {

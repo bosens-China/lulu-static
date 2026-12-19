@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import LuIcon from 'lulu-for-vuestatic/LuIcon.vue'
-import LuLayout from 'lulu-for-vuestatic/LuLayout.vue'
-import LuScrollbar from 'lulu-for-vuestatic/LuScrollbar.vue'
-import LuDrawer from 'lulu-for-vuestatic/LuDrawer.vue'
+import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
+import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
+import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
+import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
 import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
 

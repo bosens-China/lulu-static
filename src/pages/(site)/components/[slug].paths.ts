@@ -19,7 +19,7 @@ export default async function getComponentPaths() {
           nextName: next ? `${next.name} · ${next.title}` : '',
         },
         meta: {
-          title: `${item.name} ${item.title} — lulu-for-vuestatic`,
+          title: `${item.name} ${item.title} — LuLu Static`,
           description: item.summary,
           lang: 'zh-CN',
         },

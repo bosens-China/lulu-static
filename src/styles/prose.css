@@ -126,7 +126,7 @@
 
 .md-prose pre.shiki {
   margin: 0;
-  padding: 14px 68px 14px 18px;
+  padding: 14px 68px 16px 18px;
   border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: calc(var(--ui-radius, 4px) + 2px);
   background-color: var(--ui-code-bg, var(--ui-light, #f7f9fa)) !important;
@@ -134,6 +134,23 @@
   font-size: 13px;
   line-height: 1.65;
   overflow-x: auto;
+}
+
+.md-prose pre.shiki::-webkit-scrollbar,
+.md-prose .md-table-wrap::-webkit-scrollbar { height: 10px; }
+.md-prose pre.shiki::-webkit-scrollbar-button,
+.md-prose .md-table-wrap::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.md-prose pre.shiki::-webkit-scrollbar-track,
+.md-prose .md-table-wrap::-webkit-scrollbar-track { background: transparent; margin: 0 8px; }
+.md-prose pre.shiki::-webkit-scrollbar-thumb,
+.md-prose .md-table-wrap::-webkit-scrollbar-thumb { border-radius: var(--ui-scrollbar-radius, 999px); border: 3px solid transparent; background-clip: padding-box; background-color: transparent; }
+.md-prose pre.shiki:hover::-webkit-scrollbar-thumb,
+.md-prose pre.shiki:focus-within::-webkit-scrollbar-thumb,
+.md-prose .md-table-wrap:hover::-webkit-scrollbar-thumb { background-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18)); }
+.md-prose pre.shiki::-webkit-scrollbar-thumb:hover,
+.md-prose .md-table-wrap::-webkit-scrollbar-thumb:hover { background-color: var(--ui-scrollbar-thumb-hover, rgba(24, 24, 27, 0.34)); }
+@supports not selector(::-webkit-scrollbar) {
+  .md-prose pre.shiki, .md-prose .md-table-wrap { scrollbar-width: thin; scrollbar-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18)) transparent; }
 }
 
 .md-prose .md-table-wrap {

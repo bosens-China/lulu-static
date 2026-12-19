@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuIcon from 'lulu-for-vuestatic/LuIcon.vue'
+import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 
 const { slug } = defineProps<{ slug: string }>()
 </script>

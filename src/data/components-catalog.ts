@@ -12,8 +12,8 @@ export type ComponentDocItem = ComponentMeta
 export const COMPONENTS_CATALOG: readonly ComponentMeta[] = loadAllComponentMetas()
 
 export const QUICK_START_SNIPPET = `<script setup lang="ts">
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuDrawer from 'lulu-for-vuestatic/LuDrawer.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
 </script>
 
 <template>

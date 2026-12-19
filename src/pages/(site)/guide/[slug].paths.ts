@@ -21,7 +21,7 @@ export default async function getGuidePaths() {
           nextTitle: next?.title ?? '',
         },
         meta: {
-          title: `${item.title} — lulu-for-vuestatic 使用指南`,
+          title: `${item.title} — LuLu Static 使用指南`,
           description: item.summary,
           lang: 'zh-CN',
         },

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/styles/prose.css'
 import DocToc from '@/components/DocToc.vue'
 import type { GuideMeta } from '@/utils/guide-docs'
 import type { TocItem } from '@/utils/markdown-docs'
@@ -49,10 +50,6 @@ const {
     <DocToc :items="toc" />
   </div>
 </template>
-
-<style>
-@import '../styles/prose.css';
-</style>
 
 <style scoped>
 .guide-shell {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
-import LuDrawer from 'lulu-for-vuestatic/LuDrawer.vue'
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
-import { useLightTip } from 'lulu-for-vuestatic/composables/useLightTip'
-import { useTheme } from 'lulu-for-vuestatic/composables/useTheme'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
+import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
+import { useLightTip } from '@vue-static-template/lulu/composables/useLightTip'
+import { useTheme } from '@vue-static-template/lulu/composables/useTheme'
 import { copyTextToClipboard } from '@/utils/doc-copy'
 
 const {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import LuIcon from 'lulu-for-vuestatic/LuIcon.vue'
-import { useTheme } from 'lulu-for-vuestatic/composables/useTheme'
+import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
+import { useTheme } from '@vue-static-template/lulu/composables/useTheme'
 
 const { mode, toggleMode } = useTheme()
 

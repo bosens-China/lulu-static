@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import LuIcon from 'lulu-for-vuestatic/LuIcon.vue'
+import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
+import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import { copyTextToClipboard } from '@/utils/doc-copy'
 
 const {
@@ -70,7 +71,7 @@ async function copyCode() {
           @click="copyCode"
         >
           <span v-show="!copied" class="demo-bar-inner"><LuIcon name="copy" :size="14" /><span>复制代码</span></span>
-          <span v-show="copied" class="demo-bar-inner"><LuIcon name="check" :size="14" /><span>✓ 已复制</span></span>
+          <span v-show="copied" class="demo-bar-inner"><LuIcon name="check" :size="14" /><span>已复制</span></span>
         </button>
 
         <button
@@ -87,8 +88,10 @@ async function copyCode() {
       </div>
 
       <div v-show="expanded" class="demo-box-code">
-        <div v-if="highlightedHtml" class="demo-code-shiki" v-html="highlightedHtml"></div>
-        <pre v-else class="demo-code-raw"><code>{{ code }}</code></pre>
+        <LuScrollbar axis="x" overscroll="auto" class="demo-code-scroll">
+          <div v-if="highlightedHtml" class="demo-code-shiki" v-html="highlightedHtml"></div>
+          <pre v-else class="demo-code-raw"><code>{{ code }}</code></pre>
+        </LuScrollbar>
       </div>
     </div>
   </section>
@@ -198,24 +201,30 @@ async function copyCode() {
   background-color: var(--ui-code-bg, var(--ui-light, #f7f9fa));
 }
 
+.demo-code-scroll {
+  width: 100%;
+}
+
 .demo-code-shiki {
-  overflow-x: auto;
+  width: max-content;
+  min-width: 100%;
 }
 
 .demo-code-shiki :deep(pre.shiki) {
   margin: 0;
-  padding: 16px 18px;
+  padding: 14px 18px 16px;
   background-color: transparent !important;
   font-family: var(--ui-font-mono, ui-monospace, monospace);
   font-size: 13px;
   line-height: 1.65;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .demo-code-raw {
   margin: 0;
-  padding: 16px 18px;
-  overflow-x: auto;
+  width: max-content;
+  min-width: 100%;
+  padding: 14px 18px 16px;
   font-size: 13px;
   line-height: 1.65;
   color: var(--ui-dark, #4c5161);
