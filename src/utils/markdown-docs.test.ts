@@ -144,10 +144,10 @@ test('compileComponentMarkdown applies semantic highlighting to Props, Events, S
   assert.ok(!html.includes('type _T'), 'API type highlighting must not leak type probe prefix')
 })
 
-test('all 6 Guide markdown articles use clean 01..06 numbering, 2 groups, TOC anchors, and copyable code blocks', async () => {
+test('all 7 Guide markdown articles use clean 01..07 numbering, 2 groups, TOC anchors, and copyable code blocks', async () => {
   const { GUIDE_GROUP_ORDER, compileGuideMarkdown, loadAllGuideMetas } = await import('./guide-docs')
   const guides = loadAllGuideMetas()
-  assert.equal(guides.length, 6)
+  assert.equal(guides.length, 7)
   assert.deepEqual(GUIDE_GROUP_ORDER, ['快速开始', '主题与架构'])
   assert.deepEqual(
     guides.map((g) => g.file),
@@ -158,6 +158,7 @@ test('all 6 Guide markdown articles use clean 01..06 numbering, 2 groups, TOC an
       '04-custom-theme.md',
       '05-config-provider.md',
       '06-architecture.md',
+      '07-ai-integration.md',
     ],
   )
   assert.equal(guides[0].slug, 'getting-started')

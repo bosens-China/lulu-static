@@ -79,4 +79,5 @@ import LuPopover from '@vue-static-template/lulu/LuPopover.vue'
 - [按需引入与零 JS](./on-demand.html)：查看静态与交互组件的编译分层及产物体积。
 - [主题切换与暗黑模式](./theming.html)：配置默认 `auto` 三态主题与首屏防闪烁脚本。
 - [定制主题](./custom-theme.html)：查阅 `--ui-*` 与 `--lu-*` 三层设计令牌。
+- [接入 AI](./ai-integration.html)：安装内置 Skill 并通过 `llms.txt` 让 AI 按需读取最新文档。
 - [组件总览](../components/index.html)：浏览全部 39 个组件的示例与 API。
