@@ -132,6 +132,53 @@ export function renderComponentRawMarkdown(
   return `${parts.join('\n').trim()}\n`
 }
 
+export interface ComponentApiSummary {
+  props: string[]
+  events: string[]
+}
+
+/**
+ * Extract concise Prop & Event names from a component's Markdown API tables
+ * so `/llms.txt` provides an immediate at-a-glance reference alongside full `.md` links.
+ */
+export function extractComponentApiSummary(markdown: string): ComponentApiSummary {
+  const props: string[] = []
+  const events: string[] = []
+  let section: 'none' | 'props' | 'events' = 'none'
+
+  for (const rawLine of normalizeLineEndings(markdown).split('\n')) {
+    const line = rawLine.trim()
+    if (/^##\s+Props\b/i.test(line)) {
+      section = 'props'
+      continue
+    }
+    if (/^##\s+Events\b/i.test(line)) {
+      section = 'events'
+      continue
+    }
+    if (/^##\s+/.test(line)) {
+      section = 'none'
+      continue
+    }
+    if (section === 'none' || !line.startsWith('|')) {
+      continue
+    }
+    const firstCell = line.split('|')[1]?.trim() ?? ''
+    const codeMatch = firstCell.match(/^`([^`]+)`$/)
+    if (!codeMatch) {
+      continue
+    }
+    const name = codeMatch[1].trim()
+    if (section === 'props') {
+      props.push(name)
+    } else if (section === 'events') {
+      events.push(name)
+    }
+  }
+
+  return { props, events }
+}
+
 export function generateLlmsIndex(
   guideRoot = GUIDE_ROOT,
   componentsRoot = COMPONENTS_ROOT,
@@ -150,6 +197,14 @@ export function generateLlmsIndex(
     `- [组件总览](${DOCS_SITE_ORIGIN}/components/index.html): 浏览全部 ${components.length} 个组件目录`,
     `- [全站完整文档（llms-full.txt）](${DOCS_SITE_ORIGIN}/llms-full.txt): 包含全部使用指南与 ${components.length} 个组件的完整 Markdown、示例源码与 API 表`,
     `- [GitHub 仓库](https://github.com/bosens-China/lulu-static): 源码、Issue 与内置 Agent Skill（\`skills/lulu-static/SKILL.md\`）`,
+    '',
+    '## 非组件子路径与零 VDOM 约束',
+    '',
+    '- 样式令牌：`@vue-static-template/lulu/tokens.css`（三层 `--ui-*` / `--lu-*` 原生 CSS 变量，在根布局引入一次）',
+    '- 纯类型入口：`@vue-static-template/lulu/types`（零运行时且不引用 `.vue`，可直接供独立 `tsc --noEmit` 消费）',
+    '- 预编译 Composable（`.js` + `.d.ts`）：`@vue-static-template/lulu/composables/useTheme`、`@vue-static-template/lulu/composables/useLightTip`',
+    '- 预编译工具（`.js` + `.d.ts`，支持 Node 22+ `vite.config.ts` 直接导入）：`@vue-static-template/lulu/utils/theme`（`buildThemeInitScript`）、`utils/config`、`utils/icons`、`utils/light-tip`、`utils/pagination`、`utils/table`、`utils/validate`、`utils/range`、`utils/display`、`utils/command`',
+    '- 动静与编译约束：仅使用 `<script setup lang="ts">` 与 Vue 3.5 短写指令（`:attr` / `@event` / `#slot` / `v-model`）；禁用 `withDefaults`、Options API、`reactive`、`onMounted`、`<Teleport>`/`<Transition>`/`<KeepAlive>`/`<component :is>` 及 CSS 预处理器；标注「纯静态 · 0 B JS」的组件编译期产出 0 字节客户端脚本，标注「细粒度交互 JS」的组件按需产出原生 DOM 绑定脚本。',
     '',
     '## 使用指南',
     '',
@@ -178,8 +233,18 @@ export function generateLlmsIndex(
     }
     lines.push(`### ${category}`, '')
     for (const item of items) {
+      const rawDoc = fs.readFileSync(path.join(componentsRoot, item.dir, 'index.md'), 'utf8')
+      const { body } = parseComponentFrontmatter(item.dir, rawDoc)
+      const api = extractComponentApiSummary(body)
+      const apiParts = [`[${item.tier}]`, `\`${item.importPath}\``]
+      if (api.props.length > 0) {
+        apiParts.push(`Props: ${api.props.map((p) => `\`${p}\``).join(', ')}`)
+      }
+      if (api.events.length > 0) {
+        apiParts.push(`Events: ${api.events.map((e) => `\`${e}\``).join(', ')}`)
+      }
       lines.push(
-        `- [${item.name}（${item.title}）](${DOCS_SITE_ORIGIN}/llms/components/${item.slug}.md): ${item.summary}（引入：\`${item.importPath}\`）`,
+        `- [${item.name}（${item.title}）](${DOCS_SITE_ORIGIN}/llms/components/${item.slug}.md): ${item.summary} — ${apiParts.join(' · ')}`,
       )
     }
     lines.push('')

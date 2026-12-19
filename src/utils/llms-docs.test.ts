@@ -12,7 +12,7 @@ import {
   rewriteRelativeDocLinks,
 } from './llms-docs'
 
-test('generateLlmsIndex lists all 7 guides, 39 components, and llms-full.txt with absolute URLs', () => {
+test('generateLlmsIndex lists all 7 guides, 39 components, subpaths, tiers, props, events, and llms-full.txt', () => {
   const index = generateLlmsIndex()
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms-full.txt`))
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/guide/getting-started.md`))
@@ -20,6 +20,13 @@ test('generateLlmsIndex lists all 7 guides, 39 components, and llms-full.txt wit
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/components/lu-button.md`))
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/components/lu-config-provider.md`))
   assert.ok(index.includes('组件文档（39 个）'))
+  assert.ok(index.includes('@vue-static-template/lulu/utils/theme'))
+  assert.ok(index.includes('@vue-static-template/lulu/types'))
+  assert.ok(index.includes('[纯静态 · 0 B JS]'))
+  assert.ok(index.includes('Props:'))
+  assert.ok(index.includes('Events:'))
+  assert.ok(index.includes('`clearable`'))
+  assert.ok(index.includes('`indexUrl`'))
 })
 
 test('generateLlmsFullText expands :::demo directives and normalizes LF line endings', () => {
