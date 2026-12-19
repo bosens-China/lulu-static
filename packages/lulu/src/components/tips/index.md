@@ -5,7 +5,7 @@ title: 文字提示
 category: 反馈
 order: 24
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuTips.vue
+importPath: "@vue-static-template/lulu/LuTips.vue"
 usageCode: "<LuTips content=\"悬停或键盘 Tab 聚焦即可显示\" placement=\"top\"><LuButton size=\"sm\">悬停查看</LuButton></LuTips>"
 summary: "纯 CSS 实现的悬停与键盘聚焦冒泡提示，零 JS 运行时，支持上下左右四方位弹出。"
 ---

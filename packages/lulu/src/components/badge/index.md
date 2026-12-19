@@ -5,7 +5,7 @@ title: 角标
 category: 基础
 order: 6
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuBadge.vue
+importPath: "@vue-static-template/lulu/LuBadge.vue"
 usageCode: "<LuBadge :count=\"12\"><LuButton icon=\"bell\" :icon-only=\"true\" aria-label=\"通知\" /></LuBadge>"
 summary: "零运行时数字与红点角标，支持封顶截断（99+）、状态红点、附着定位以及无子元素时的独立行内模式。"
 ---

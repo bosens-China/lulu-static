@@ -5,7 +5,7 @@ title: 空状态
 category: 反馈
 order: 26
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuEmpty.vue
+importPath: "@vue-static-template/lulu/LuEmpty.vue"
 usageCode: "<LuEmpty icon=\"search\" title=\"未找到匹配组件\" description=\"尝试更换关键词或清除筛选条件\" />"
 summary: "标准空数据与无搜索结果占位组件，内置 LuIcon 图标容器、标题说明与底部操作插槽。"
 ---

@@ -5,8 +5,8 @@ title: 下拉选择
 category: 表单
 order: 15
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuSelect.vue
-usageCode: "<LuSelect label=\"部署环境\" name=\"env\" :options=\"options\" value=\"prod\" @change=\"onEnvChange\" />"
+importPath: "@vue-static-template/lulu/LuSelect.vue"
+usageCode: "<LuSelect v-model=\"env\" label=\"部署环境\" name=\"env\" :options=\"options\" />"
 summary: "基于原生 <select> 美化的下拉选择器，保留移动端系统滚轮体验与完整键盘可访问性。"
 ---
 
@@ -27,7 +27,8 @@ description: 支持 sm / md / lg 尺寸与 options 数组声明，支持占位�
 | `name` | `string` | `''` | 原生表单字段名 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 选择框高度与字号尺寸 |
 | `options` | `readonly LuSelectOption[]` | `[]` | 选项列表数据（`value`、`label`、`disabled?`） |
-| `value` | `string` | `''` | 默认选中项的值 |
+| `modelValue` | `string` | `undefined` | 受控选中值（支持标准 `v-model` 双向绑定与父级响应式同步） |
+| `value` | `string` | `''` | 非受控默认选中项的值 |
 | `placeholder` | `string` | `''` | 未选择时的空值占位提示文案 |
 | `disabled` | `boolean` | `false` | 禁用下拉选择 |
 | `required` | `boolean` | `false` | 必选约束 |
@@ -38,6 +39,7 @@ description: 支持 sm / md / lg 尺寸与 options 数组声明，支持占位�
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:modelValue` | `(value: string) => void` | 选中项变化时同步派发（用于 `v-model`） |
 | `@change` | `(value: string) => void` | 选中项变化时触发 |
 
 ## CSS Tokens

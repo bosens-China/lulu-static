@@ -5,7 +5,7 @@ title: 按钮
 category: 基础
 order: 1
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuButton.vue
+importPath: "@vue-static-template/lulu/LuButton.vue"
 usageCode: "<LuButton variant=\"primary\" icon=\"zap\">发布构建</LuButton>"
 summary: "重构为现代 Vue API 的 LuLu Edge 按钮，支持 7 种语义变体、内置图标、纯图标按钮、加载态及链接自动切换。"
 ---

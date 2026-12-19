@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuEmpty from 'lulu-for-vuestatic/LuEmpty.vue'
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
+import LuEmpty from '@vue-static-template/lulu/LuEmpty.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuCard from 'lulu-for-vuestatic/LuCard.vue'
+import LuCard from '@vue-static-template/lulu/LuCard.vue'
 </script>
 
 <template>

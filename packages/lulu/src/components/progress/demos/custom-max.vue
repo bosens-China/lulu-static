@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuProgress from 'lulu-for-vuestatic/LuProgress.vue'
+import LuProgress from '@vue-static-template/lulu/LuProgress.vue'
 </script>
 
 <template>

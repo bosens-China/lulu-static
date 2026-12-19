@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuCollapse from 'lulu-for-vuestatic/LuCollapse.vue'
+import LuCollapse from '@vue-static-template/lulu/LuCollapse.vue'
 </script>
 
 <template>

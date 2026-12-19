@@ -2,7 +2,7 @@
 name: lulu-release-verify
 description: >-
   Run full pre-release, post-refactor, or post-compiler-upgrade verification for
-  lulu-for-vuestatic: pnpm 12 lockfile updates, lint, tests, 50-page build,
+  LuLu Static (@vue-static-template/lulu): pnpm 12 lockfile updates, lint, tests, 50-page build,
   8-point dist/ asset audit, pnpm pack dry-run, and headless Edge/Chrome CLI
   visual screenshot inspection when interactive Chrome remote debugging is unavailable.
 ---

@@ -5,7 +5,7 @@ title: 单选框
 category: 表单
 order: 13
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuRadio.vue
+importPath: "@vue-static-template/lulu/LuRadio.vue"
 usageCode: "<LuRadio name=\"hash\" value=\"external\" label=\"仅外部资源哈希\" :checked=\"true\" />"
 summary: "纯 CSS 缩放圆点动画的 LuLu Edge 单选框，原生支持同 name 互斥与方向键切换。"
 ---

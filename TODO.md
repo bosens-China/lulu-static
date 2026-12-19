@@ -2,8 +2,8 @@
 
 ## 待完成（未完成）
 
-- [ ] **发布 `lulu-for-vuestatic` 至 npm Registry**
-  - 已核验 npm Registry：包名 `lulu-for-vuestatic` 当前可用（HTTP 404，未被占用）。
+- [ ] **发布 `@vue-static-template/lulu`（LuLu Static）至 npm Registry**
+  - 已完成 npm 组织 Scope 迁移（`publishConfig.access = "public"`），发布前可通过 `pnpm pack --dry-run` 复核产物清单。
   - 已完成 `package.json` 的 `exports`、`files`、`license: "MIT"` 与 `author: "yliu"` 配置。
   - 发布前核对项：
     1. ~~将文档/工具专用依赖迁移至 `devDependencies`，确保仅保留组件库必要的 `peerDependencies`（`vite-plugin-vue-static` / `vue`）。~~（已完成）

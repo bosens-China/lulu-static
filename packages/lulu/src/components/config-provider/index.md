@@ -5,7 +5,7 @@ title: 全局配置
 category: 基础
 order: 7
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuConfigProvider.vue
+importPath: "@vue-static-template/lulu/LuConfigProvider.vue"
 usageCode: "<LuConfigProvider theme=\"dark\" primary-color=\"#3b82f6\" :radius=\"6\"><LuButton variant=\"primary\">按钮</LuButton></LuConfigProvider>"
 summary: "基于原生 CSS 变量级联的零 JS 全局/局部配置容器，统一接管主题模式、主色、圆角与控件密度，并允许任意子组件局部覆盖。"
 ---

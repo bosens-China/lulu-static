@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import LuDialog from 'lulu-for-vuestatic/LuDialog.vue'
-import { useLightTip } from 'lulu-for-vuestatic/composables/useLightTip'
+import { ref } from 'vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuDialog from '@vue-static-template/lulu/LuDialog.vue'
+import { useLightTip } from '@vue-static-template/lulu/composables/useLightTip'
 
 const tip = useLightTip()
+const controlledOpen = ref(false)
+
+function openControlled() {
+  controlledOpen.value = true
+}
 
 function onConfirm() {
   tip.success('已确认执行操作')
@@ -13,7 +20,7 @@ function onConfirm() {
   <div class="demo-row">
     <LuDialog
       title="确认发布静态站点"
-      description="本次共构建 34 个静态 HTML 页面"
+      description="本次共构建 50 个静态 HTML 页面"
       trigger-label="打开发布确认"
       trigger-variant="primary"
       confirm-text="确认发布"
@@ -33,6 +40,19 @@ function onConfirm() {
       @confirm="onConfirm"
     >
       <p class="demo-copy">删除后无法恢复历史构建快照，请确认不再需要该版本。</p>
+    </LuDialog>
+
+    <LuButton variant="default" @click="openControlled">受控打开（v-model:open）</LuButton>
+
+    <LuDialog
+      v-model:open="controlledOpen"
+      :show-trigger="false"
+      title="受控模式弹窗"
+      description="由外部 ref 通过 v-model:open 驱动开关"
+      confirm-text="确认提交"
+      @confirm="onConfirm"
+    >
+      <p class="demo-copy">适用于表格行操作或共享编辑弹窗：关闭、确认、按 Esc 或点击遮罩均自动回写外部状态。</p>
     </LuDialog>
   </div>
 </template>

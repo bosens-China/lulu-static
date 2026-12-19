@@ -26,7 +26,7 @@ Layer 3 · Component Tokens (--lu-*)   各组件暴露的尺寸、圆角、内�
 
 ## 全局覆写样式表
 
-在引入 `lulu-for-vuestatic/tokens.css` 之后加载自定义 `theme.css`：
+在引入 `@vue-static-template/lulu/tokens.css` 之后加载自定义 `theme.css`：
 
 ```css
 /* theme.css —— 在 tokens.css 之后引入 */
@@ -137,4 +137,4 @@ html.dark[data-brand='indigo'] {
 ## 局部覆盖与类型入口
 
 - 需要仅改变某个区域或卡片内的令牌（并自动派生焦点环与选中态）时，请使用 [全局配置与局部覆盖](./config-provider.html)。
-- 编写主题脚本或二次封装组件时，可从 `lulu-for-vuestatic/types` 导入 `LuThemeMode`、`LuThemePreset`、`LuConfigOptions`、`LuSize`、`LuSemanticVariant` 等公共类型（零运行时开销）。
+- 编写主题脚本或二次封装组件时，可从 `@vue-static-template/lulu/types` 导入 `LuThemeMode`、`LuThemePreset`、`LuConfigOptions`、`LuSize`、`LuSemanticVariant` 等公共类型（零运行时开销）。

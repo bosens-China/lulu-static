@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuTextarea from 'lulu-for-vuestatic/LuTextarea.vue'
+import LuTextarea from '@vue-static-template/lulu/LuTextarea.vue'
 </script>
 
 <template>

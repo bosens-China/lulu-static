@@ -5,7 +5,7 @@ title: 滚动条
 category: 布局
 order: 4
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuScrollbar.vue
+importPath: "@vue-static-template/lulu/LuScrollbar.vue"
 usageCode: "<LuScrollbar height=\"240px\" size=\"thin\"><div>可滚动列表内容</div></LuScrollbar>"
 summary: "零 JS 现代极细自定义滚动条容器，自动跟随亮色与现代纯黑暗色令牌，原生保留浏览器滚轮与触控惯性。"
 ---

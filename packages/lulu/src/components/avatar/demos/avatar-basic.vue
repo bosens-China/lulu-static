@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuAvatar from 'lulu-for-vuestatic/LuAvatar.vue'
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
+import LuAvatar from '@vue-static-template/lulu/LuAvatar.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
 </script>
 
 <template>

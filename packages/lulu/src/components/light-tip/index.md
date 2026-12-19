@@ -5,7 +5,7 @@ title: 轻提示
 category: 反馈
 order: 25
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuLightTip.vue
+importPath: "@vue-static-template/lulu/LuLightTip.vue"
 usageCode: "<LuLightTip trigger-label=\"保存成功提示\" message=\"已同步至本地存储\" variant=\"success\" />"
 summary: "顶部浮动轻量反馈提示，既支持声明式组件触发，也配套导出 useLightTip() 命令式 Composable 供全站复用。"
 ---
@@ -41,7 +41,7 @@ description: 任意业务脚本中调用 tip.success() / tip.error()，无需耦
 
 ## `useLightTip()` 命令式 API
 
-从 `lulu-for-vuestatic/composables/useLightTip` 导入，可在任意脚本中触发全局提示：
+从 `@vue-static-template/lulu/composables/useLightTip` 导入，可在任意脚本中触发全局提示：
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |

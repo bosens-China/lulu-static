@@ -5,7 +5,7 @@ title: 高亮代码块
 category: 数据
 order: 29
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuCodeBlock.vue
+importPath: "@vue-static-template/lulu/LuCodeBlock.vue"
 usageCode: "<LuCodeBlock title=\"App.vue\" lang=\"vue\" :code=\"src\" :highlighted-html=\"html\" />"
 summary: "内置 Shiki 双主题（github-light / github-dark）语法高亮承接器与一键复制按钮，复制成功自动弹出 useLightTip 反馈。"
 ---

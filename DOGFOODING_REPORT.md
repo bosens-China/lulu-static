@@ -1,4 +1,4 @@
-# `lulu-for-vuestatic` 自举与 `vite-plugin-vue-static@0.4.3` 产物审查报告
+# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.6.2`）
 
 > 验证环境：`vite-plugin-vue-static@0.4.3` + `@vue-static-template/core@0.4.3` + Vite 8 + Rolldown（零原子化 CSS 框架，39 个 LuLu Edge 组件全部按文件夹组织并由 `index.md` 驱动文档自举，外加 6 篇独立使用指南，共 50 个静态 HTML 页面）。
 
@@ -93,3 +93,62 @@
 | `components/lu-segmented.html` | 144.9 KB | 41.8 / 11.8 KB（20） | 61.3 / 19.6 KB（18） | 已恢复 `@update:modelValue` 实测通过 |
 | `components/lu-table.html` | 155.3 KB | 44.4 / 12.3 KB（20） | 57.7 / 18.8 KB（16） | 静态表 0 B JS + 分页表交互正常 |
 | `components/lu-form.html` | 140.0 KB | 46.4 / 13.4 KB（22） | 64.0 / 21.1 KB（17） | 全量原生校验表单交互 |
+
+---
+
+## 四、`vite-plugin-vue-static@0.6.1` 升级验证与新发现问题
+
+> 验证环境：`vite-plugin-vue-static@0.6.1` + `@vue-static-template/core@0.6.1` + Vite 8.4.4（Rolldown），全站 50 页静态构建。
+
+### 1. `0.6.1` 能力验证与历史问题复测结论
+
+| 编号 / 特性 | 0.6.1 状态 | 验证证据 |
+| :--- | :--- | :--- |
+| `[V043-01]` 跨页重复组件 JS | **已修复** | `dist/assets/js/components/` SHA-256 去重扫描为 **0 份重复文件** |
+| `[V043-02]` 自定义组件 `v-model` / `v-model:arg` | **已支持** | `LuTab`、`LuSegmented`、`LuSwitch`、`LuSelect`、`LuRange`、`LuPagination` 均已启用标准 `v-model` 双向绑定，浮层组件同步支持 `v-model:open`；编译器仅对传递响应式 prop 的实例按需生成 `__prop_*` 与 `update()`，静态传参保持零额外同步开销 |
+| `[V043-03]` 全站构建耗时 | **大幅优化** | 50 页全量 `vite build` 耗时由 `57.55s`（`0.4.3`）降至 **`~20s`**（提速约 65%） |
+| 共享外部 CSS 副作用导入 | **验证通过** | 组件页与指南页改用 `import '@/styles/prose.css'`，自动去重输出单份 `dist/assets/css/shared/prose.css`（`7.41 KB` raw / `1.60 KB` gzip），**0 B JS** |
+| 静态 `<slot :name>` 与列级作用域插槽 | **验证通过** | `LuTab` 升级为 `v-for` + `<slot :name="item.key"><slot :name="\`panel\${idx + 1}\`" /></slot>`，支持无限数量页签并同时兼容 `#panel1..N`（首页与演示均正常渲染）；`LuTable` 新增 `#cell-<key>` 作用域插槽（在分页表中渲染 `<LuTag>` 生效，同时 `pagination="false"` 静态表保持 **0 B JS**） |
+| 跨文件 `defineProps` 类型解析 | **验证通过** | 表单与分页等组件直接从 `../../types` 导入 `LuSize` 用于 `defineProps`，`vue-tsc`、静态组件 0 B JS 剪枝与全站构建全部通过 |
+| 依赖纯净度（Peer Dependencies） | **验证通过** | 移除内置 `shiki` / `markdown-it` 依赖后，`pnpm install` 与 `pnpm peers check` 达成 **0 peer warnings** |
+
+### 2. `[V061-01]`（高 · `<script setup>` 静态剪枝）：非传递性依赖闭包导致被另一保留 `const` 引用的前置 `const` 被误删
+
+- **影响范围**：全站升级 `0.6.1` 后首次对 `dist/assets/js/**/*.js` 执行 `no-undef` 静态扫描时命中两处运行时 `ReferenceError`：
+  1. `dist/assets/js/components/lu-pagination.js:12` — `'safePageSize' is not defined`（`totalPages` 引用了 `safePageSize`，但 `safePageSize` 被剪枝）
+  2. `dist/assets/js/components/lu-tab*.js:16`（全部 3 个变体，含首页 `index.html`）— `'initialKey' is not defined`（`preferredIndex` 引用了 `initialKey`，但 `initialKey` 被剪枝）
+- **最小复现输入**：
+  ```vue
+  <script setup lang="ts">
+  import { ref } from 'vue'
+  const { total = 120, pageSize = 10, currentPage = 1 } = defineProps<{
+    total?: number
+    pageSize?: number
+    currentPage?: number
+  }>()
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0
+  const safePageSize = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10
+  const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize))
+  const page = ref(Math.min(currentPage, totalPages))
+  </script>
+  ```
+- **实际编译产物（问题片段）**：
+  ```js
+  const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+  // safePageSize 声明被剪枝删除！
+  const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize)); // ReferenceError!
+  ```
+- **根因定位**：
+  - `@vue-static-template/core@0.6.1` 收集运行时需保留的 `<script setup>` 绑定时，仅将直接被 `ref` / `computed` / `watch` / 事件函数引用的顶层 `const` 标记为存活（如 `totalPages`、`preferredIndex`），未对已保留 `const` 的初始化表达式继续做**传递闭包（fixed-point traversal）**，因此仅被另一保留 `const` 引用的上游 `const`（`safePageSize`、`initialKey`）被误判为死代码并删除。
+- **本站规避与修复**：
+  - 在 `LuPagination.vue` 中内联分母表达式消除 `safePageSize` 中间常量；在 `LuTab.vue` 中将初始化索引逻辑收敛到 `resolveActiveIndex(key)` 辅助函数消除 `initialKey -> preferredIndex` 链式常量；全量 `dist/assets/js/**/*.js` 复扫已达成 **0 未定义标识符**。
+- **上游修复建议**：
+  - 在核心编译器的 runtime binding retention 阶段，对所有已标记保留的顶层 `const`/`let`/`function` 节点执行工作队列（worklist）传递闭包展开：每当保留一个声明节点时，将其初始化器 / 函数体中引用的同作用域标识符加入待保留集合，直至收敛不动点，避免任何 `const A -> const B -> ref/watch` 链断裂。
+
+---
+
+## 五、`vite-plugin-vue-static@0.6.2` 升级闭环复测
+
+> 验证环境：`vite-plugin-vue-static@0.6.2` + `@vue-static-template/core@0.6.2` + Vite 8.4.4（Rolldown），全站 50 页静态构建。
+
+- **`[V061-01]` 已修复闭环**：上游 commit `0da0119`（`fix(core): transitively retain prop-derived consts and scan dynamic render functions`）已补齐 prop 派生链式 `const` 的传递闭包保留与动态渲染函数扫描；升级 `0.6.2` 后全站 50 页构建、全量 `dist/assets/js/**/*.js` 静态 `no-undef` 扫描与 8 维产物审计均 0 异常通过。

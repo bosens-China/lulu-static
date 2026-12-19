@@ -5,8 +5,8 @@ title: 分页
 category: 导航
 order: 17
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuPagination.vue
-usageCode: "<LuPagination :total=\"128\" :page-size=\"10\" :current-page=\"1\" @change=\"onPageChange\" />"
+importPath: "@vue-static-template/lulu/LuPagination.vue"
+usageCode: "<LuPagination v-model=\"page\" :total=\"128\" :page-size=\"10\" />"
 summary: "独立分页导航组件，自动计算边界钳制与省略号区间，支持自定义每页条数与总数统计。"
 ---
 
@@ -25,7 +25,8 @@ description: 点击页码或上下页按钮可即时观察页码窗口重算，�
 | :--- | :--- | :--- | :--- |
 | `total` | `number` | `120` | 数据总条数 |
 | `pageSize` | `number` | `10` | 每页显示条数 |
-| `currentPage` | `number` | `1` | 初始激活页码（从 `1` 开始） |
+| `modelValue` | `number` | `undefined` | 受控激活页码（从 `1` 开始，支持标准 `v-model` 双向绑定） |
+| `currentPage` | `number` | `1` | 非受控初始激活页码（从 `1` 开始） |
 | `siblingCount` | `number` | `1` | 当前页左右保留的相邻页码数量 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 分页按钮尺寸档位 |
 
@@ -33,6 +34,7 @@ description: 点击页码或上下页按钮可即时观察页码窗口重算，�
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:modelValue` | `(page: number) => void` | 页码切换时同步派发（用于 `v-model`） |
 | `@change` | `(page: number) => void` | 页码切换时触发 |
 
 ## CSS Tokens

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuBreadcrumb from 'lulu-for-vuestatic/LuBreadcrumb.vue'
+import LuBreadcrumb from '@vue-static-template/lulu/LuBreadcrumb.vue'
 
 const mainTrail = [
   { label: '概览', href: '../index.html' },

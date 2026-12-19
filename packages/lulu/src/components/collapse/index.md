@@ -5,7 +5,7 @@ title: 折叠面板
 category: 数据
 order: 37
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuCollapse.vue
+importPath: "@vue-static-template/lulu/LuCollapse.vue"
 usageCode: "<LuCollapse title=\"为什么使用原生 details？\" accordion-group=\"faq\" :open=\"true\"><p>0 B JS 且支持原生手风琴互斥。</p></LuCollapse>"
 summary: "基于原生 <details>/<summary> 的零 JS 手风琴折叠面板，支持原生 details[name] 互斥展开、键盘可访问性与旋转指示箭头。"
 ---

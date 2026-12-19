@@ -5,8 +5,8 @@ title: 滑块
 category: 表单
 order: 16
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuRange.vue
-usageCode: "<LuRange label=\"圆角半径\" :min=\"0\" :max=\"16\" :value=\"6\" unit=\"px\" @change=\"onRadiusChange\" />"
+importPath: "@vue-static-template/lulu/LuRange.vue"
+usageCode: "<LuRange v-model=\"radius\" label=\"圆角半径\" :min=\"0\" :max=\"16\" unit=\"px\" />"
 summary: "基于原生 <input type=\"range\"> 打造的 LuLu Edge 滑块，带主色进度轨道与实时等宽数值读数。"
 ---
 
@@ -28,7 +28,8 @@ description: 拖动滑块实时更新主色已填充轨道，并输出带单位�
 | `min` | `number` | `0` | 最小值 |
 | `max` | `number` | `100` | 最大值 |
 | `step` | `number` | `1` | 调节步长 |
-| `value` | `number` | `50` | 初始数值 |
+| `modelValue` | `number` | `undefined` | 受控数值（支持标准 `v-model` 双向绑定与父级响应式同步） |
+| `value` | `number` | `50` | 非受控初始数值 |
 | `unit` | `string` | `''` | 读数与刻度后缀单位（如 `'px'`、`'%'`） |
 | `disabled` | `boolean` | `false` | 禁用滑块调节 |
 
@@ -36,6 +37,7 @@ description: 拖动滑块实时更新主色已填充轨道，并输出带单位�
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:modelValue` | `(value: number) => void` | 滑块值变更时同步派发（用于 `v-model`） |
 | `@change` | `(value: number) => void` | 滑块值变更时实时派发 |
 
 ## CSS Tokens

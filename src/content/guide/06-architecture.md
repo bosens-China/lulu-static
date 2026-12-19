@@ -3,12 +3,12 @@ slug: architecture
 title: 架构与工程实践
 group: 主题与架构
 order: 6
-summary: 了解 lulu-for-vuestatic 的组件目录组织、零 VDOM 编译约束、文档自举方式与自动化测试体系。
+summary: 了解 LuLu Static 的组件目录组织、零 VDOM 编译约束、文档自举方式与自动化测试体系。
 ---
 
 ## 设计原则
 
-`lulu-for-vuestatic` 采用贴近 Web 原生能力的架构方式，配合 `vite-plugin-vue-static` 的编译模型实现可维护的零 VDOM 组件库：
+LuLu Static 采用贴近 Web 原生能力的架构方式，配合 `vite-plugin-vue-static` 的编译模型实现可维护的零 VDOM 组件库：
 
 - **原生语义优先**：优先利用 `<details name>`、`<dialog>` Top Layer、原生 `<input>` 与 CSS 自定义属性实现折叠、弹窗、表单与主题继承，使大量基础和布局组件保持 0 B JS。
 - **单一职责与按需拆分**：每个组件独立目录管理，仅通过 `package.json#exports` 暴露精确子路径，互不耦合。

@@ -5,7 +5,7 @@ title: 页面布局
 category: 布局
 order: 5
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuLayout.vue
+importPath: "@vue-static-template/lulu/LuLayout.vue"
 usageCode: "<LuLayout sider-width=\"260px\"><template #sider>侧边栏</template><main>主内容区</main></LuLayout>"
 summary: "零 JS 经典顶部/侧边栏/主体/底栏页面骨架容器，未传入的插槽区域自动折叠隐藏，窄屏自动响应堆叠。"
 ---

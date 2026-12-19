@@ -8,7 +8,7 @@ summary: 使用默认 auto（跟随系统）三态主题模型、useTheme() 组�
 
 ## 三态主题模式
 
-`lulu-for-vuestatic` 内置 `useTheme()` 组合式函数，默认使用 **`auto`（跟随系统）** 模式，支持三种状态：
+LuLu Static 内置 `useTheme()` 组合式函数，默认使用 **`auto`（跟随系统）** 模式，支持三种状态：
 
 1. **`auto`（默认）**：跟随操作系统 `prefers-color-scheme: dark`，并在系统深浅色变化时实时同步。
 2. **`light`**：浅色模式，基于 LuLu Edge 清爽高对比度基调。
@@ -40,12 +40,12 @@ summary: 使用默认 auto（跟随系统）三态主题模型、useTheme() 组�
 
 ## 使用 `useTheme()` 编程控制
 
-`useTheme()` 会被编译为单一共享模块，在同页多组件与跨标签页间自动保持状态同步；类型可直接从 `lulu-for-vuestatic/types` 导入：
+`useTheme()` 会被编译为单一共享模块，在同页多组件与跨标签页间自动保持状态同步；类型可直接从 `@vue-static-template/lulu/types` 导入：
 
 ```vue
 <script setup lang="ts">
-import { useTheme } from 'lulu-for-vuestatic/composables/useTheme'
-import type { LuThemeMode } from 'lulu-for-vuestatic/types'
+import { useTheme } from '@vue-static-template/lulu/composables/useTheme'
+import type { LuThemeMode } from '@vue-static-template/lulu/types'
 
 const { mode, isDark, setMode, toggleMode, selectPreset, setRadius, resetTheme } = useTheme()
 

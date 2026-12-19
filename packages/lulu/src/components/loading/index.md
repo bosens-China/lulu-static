@@ -5,7 +5,7 @@ title: 加载态
 category: 反馈
 order: 33
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuLoading.vue
+importPath: "@vue-static-template/lulu/LuLoading.vue"
 usageCode: "<LuLoading :overlay=\"true\" label=\"正在编译静态产物...\"><p>内容区</p></LuLoading>"
 summary: "纯 CSS 旋转弧线与可选局部容器遮罩，提供三档尺寸及无障碍 role=\"status\" 播报。"
 ---

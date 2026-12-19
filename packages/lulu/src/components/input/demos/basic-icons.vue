@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuInput from 'lulu-for-vuestatic/LuInput.vue'
+import LuInput from '@vue-static-template/lulu/LuInput.vue'
 </script>
 
 <template>

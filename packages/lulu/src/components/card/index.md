@@ -5,7 +5,7 @@ title: 卡片容器
 category: 布局
 order: 7
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuCard.vue
+importPath: "@vue-static-template/lulu/LuCard.vue"
 usageCode: "<LuCard title=\"按需打包报告\" subtitle=\"仅编译页面引入的组件\">内容区</LuCard>"
 summary: "单层级细描边内容容器，提供标题区、右上角操作位、四档内边距及底部扩展区。"
 ---

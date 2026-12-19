@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuRadio from 'lulu-for-vuestatic/LuRadio.vue'
-import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
+import LuRadio from '@vue-static-template/lulu/LuRadio.vue'
+import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
 
 const hashOptions = [
   { value: 'external', label: 'external（默认，业务文件保持语义名）' },

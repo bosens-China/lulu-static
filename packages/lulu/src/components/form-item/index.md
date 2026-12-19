@@ -5,7 +5,7 @@ title: 表单项
 category: 表单
 order: 19
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuFormItem.vue
+importPath: "@vue-static-template/lulu/LuFormItem.vue"
 usageCode: "<LuFormItem label=\"项目名称\" :required=\"true\"><LuInput name=\"project\" /></LuFormItem>"
 summary: "零运行时表单字段容器，统一管理标签、必填星号、辅助提示、错误校验文案以及垂直/水平排布。"
 ---

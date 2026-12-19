@@ -10,12 +10,12 @@ summary: 了解 vite-plugin-vue-static 的子路径按需引入、静态组件 0
 
 传统组件库通过 `app.use()` 在运行时注册全量组件与 VDOM 渲染器，即使页面只包含少量基础元素，首屏也会承担固定框架开销。
 
-`lulu-for-vuestatic` 通过 `package.json#exports` 为每个组件提供独立子路径，构建时仅编译当前页面实际导入的组件：
+LuLu Static（`@vue-static-template/lulu`）通过 `package.json#exports` 为每个组件提供独立子路径，构建时仅编译当前页面实际导入的组件：
 
 ```vue
 <script setup lang="ts">
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
 </script>
 
 <template>
@@ -33,7 +33,7 @@ import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
 | **纯静态组件（0 B JS）** | `LuButton`、`LuIcon`、`LuTag`、`LuKbd`、`LuAvatar`、`LuBadge`、`LuDivider`、`LuCard`、`LuSpace`、`LuLayout`、`LuScrollbar`、`LuConfigProvider`、`LuFormItem`、`LuCollapse`、`LuRadio`、`LuCheckbox` | 无外部 `<script>`，仅输出语义化 HTML 与作用域 CSS；折叠面板与单多选优先使用原生 `<details name>` 和 `<input>` |
 | **轻量交互组件** | `LuPagination`、`LuTab`、`LuDialog`、`LuDrawer`、`LuPopover`、`LuSegmented`、`LuDrop`、`LuSwitch`、`LuTable`、`LuForm`、`LuCommand` | 编译为细粒度 DOM 绑定函数，仅在用到 `ref` / `watch` 时共享 `reactivity` 模块，不引入 VDOM 渲染器 |
 
-## 实测产物体积对照（`vite-plugin-vue-static@0.5.0`）
+## 实测产物体积对照（`vite-plugin-vue-static@0.6.2`）
 
 以下两个最小基准页面可在浏览器 DevTools 的 Network 面板中直接验证 JS 请求数与体积：
 
@@ -47,7 +47,7 @@ import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
 `LuIcon` 的内置图标会在构建期静态内联为对应 `<svg><path /></svg>`，未使用的图标不会进入最终 HTML。需要自定义图标时，可通过 `defineIcon()` 单独定义并按需引入：
 
 ```ts
-import { defineIcon } from 'lulu-for-vuestatic/utils/icons'
+import { defineIcon } from '@vue-static-template/lulu/utils/icons'
 
 export const RocketIcon = defineIcon([
   'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2',

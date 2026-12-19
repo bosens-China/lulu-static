@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuTable from 'lulu-for-vuestatic/LuTable.vue'
-import type { LuTableColumn } from 'lulu-for-vuestatic/utils/table'
+import LuTable from '@vue-static-template/lulu/LuTable.vue'
+import type { LuTableColumn } from '@vue-static-template/lulu/utils/table'
 
 const columns: readonly LuTableColumn[] = [
   { key: 'name', label: '组件名', mono: true },

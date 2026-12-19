@@ -5,7 +5,7 @@ title: 输入框
 category: 表单
 order: 10
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuInput.vue
+importPath: "@vue-static-template/lulu/LuInput.vue"
 usageCode: "<LuInput label=\"联系邮箱\" name=\"email\" type=\"email\" prefix-icon=\"search\" required />"
 summary: "支持三档尺寸、内置图标前缀/后缀、错误与提示文案及 LuForm 声明式校验钩子的全能单行输入框。"
 ---

@@ -5,7 +5,7 @@ title: 警告提示
 category: 反馈
 order: 23
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuAlert.vue
+importPath: "@vue-static-template/lulu/LuAlert.vue"
 usageCode: "<LuAlert variant=\"info\" title=\"按需导入提示\">仅引入单一组件不会引入任何无关代码。</LuAlert>"
 summary: "全周细描边语义公告条，支持 info / success / warning / danger 四种状态、内置语义图标与右侧操作区。"
 ---

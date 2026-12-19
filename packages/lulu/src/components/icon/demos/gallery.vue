@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuIcon from 'lulu-for-vuestatic/LuIcon.vue'
-import type { LuIconName } from 'lulu-for-vuestatic/utils/icons'
+import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
+import type { LuIconName } from '@vue-static-template/lulu/utils/icons'
 
 const icons: readonly LuIconName[] = [
   'sun', 'moon', 'palette', 'search', 'copy', 'check', 'code', 'panel-right',

@@ -1,4 +1,4 @@
-# AGENTS.md — `lulu-for-vuestatic` 项目协作指南
+# AGENTS.md — LuLu Static (`@vue-static-template/lulu`) 项目协作指南
 
 本文件约定面向人类协作者与 AI Coding Agent 的架构原则、编码红线与验收流程，确保项目在持续演进中始终保持 **零 VDOM、0 B 起步按需编译、全站文档自举与可维护性**。
 
@@ -8,7 +8,7 @@
 
 - **定位**：面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）的官方示范组件库，基于腾讯阅文 **LuLu UI (Edge)** 视觉与交互语义重构，共 39 个零 VDOM 现代组件（MIT License · © 2026 **yliu**）。
 - **核心目标**：以真实中大型组件库与自举文档站，验证并展示 `vite-plugin-vue-static` 的核心能力——标准 Vue 3.5 SFC 书写体验，静态组件编译为 **0 B JS**，交互组件编译为细粒度原生 DOM 绑定。
-- **核心依赖**：`vite-plugin-vue-static`（当前 `0.5.0`）、Vite 8（Rolldown）、Vue 3.5、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11、`node:test` + `tsx`。
+- **核心依赖**：`vite-plugin-vue-static`（当前 `0.6.2`）、Vite 8（Rolldown）、Vue 3.5、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11、`node:test` + `tsx`。
 
 ---
 
@@ -17,13 +17,13 @@
 ```text
 packages/lulu/src/
   tokens.css                       # 三层设计令牌：Global / Semantic (--ui-*) -> Component (--lu-*)
-  types.ts                         # 零运行时纯 TypeScript 公开类型汇总入口（lulu-for-vuestatic/types）
+  types.ts                         # 零运行时纯 TypeScript 公开类型汇总入口（@vue-static-template/lulu/types）
   composables/                     # useTheme（默认 auto 三态）、useLightTip
   utils/                           # 纯逻辑/命令式工具（config / display / icons / light-tip / pagination / range / table / theme / validate）
   components/<name>/               # 按文件夹组织每个组件
     Lu<Name>.vue                   # 组件实现（样式中所有 var(--lu-*, var(--ui-*, fallback)) 必须带兜底值）
     index.md                       # 组件文档与 frontmatter（驱动目录、搜索、ImportBar、API/Token 表与 demo 渲染）
-    demos/*.vue                    # 可交互演示 SFC（统一使用 lulu-for-vuestatic/... 包名导入）
+    demos/*.vue                    # 可交互演示 SFC（统一使用 @vue-static-template/lulu/... 包名导入）
     *.stories.ts                   # Storybook 11 用例（统一中文分类 + autodocs）
     *.test.ts                      # 可选单元测试
 
@@ -45,13 +45,13 @@ src/
 修改任何 `.vue` 文件前，优先遵守 `.agents/skills/vue-static-template/SKILL.md` 与以下实测规范：
 
 1. **脚本块**：有脚本时必须写 `<script setup lang="ts">`，纯静态组件可省略脚本块；使用 Vue 3.5 `defineProps<...>()` 解构默认值，**禁止 `withDefaults()`、Options API、顶层 `await`、JSX/TSX**。
-2. **样式块**：只写原生 CSS（`<style>` / `<style scoped>`），支持现代 CSS 嵌套、`:has()`、`color-mix()` 与相对路径 `@import`；**禁止 CSS 预处理器与原子化 CSS 框架**。
-3. **指令唯一短写**：属性只用 `:attr` / `v-bind="obj"`，事件只用 `@event="handler"` 或 `@event="handler(args)"`（修饰符仅 `.prevent` / `.stop` / `.once`），插槽只用 `#name`；**禁止 `v-bind:`、`v-on:`、`v-slot:`、模板内联赋值与匿名箭头函数**。
+2. **样式块与共享 CSS**：只写原生 CSS（`<style>` / `<style scoped>`），支持现代 CSS 嵌套、`:has()`、`color-mix()` 与相对路径 `@import`；跨路由/跨组件共享的外部 CSS 直接在 `<script setup lang="ts">` 写副作用导入（如 `import '@/styles/prose.css'`），自动去重输出至 `assets/css/shared/*.css` 且保持 **0 B JS**；**禁止 CSS 预处理器与原子化 CSS 框架**。
+3. **指令唯一短写**：属性只用 `:attr` / `v-bind="obj"`，原生表单与自定义组件均支持 `v-model` / `v-model:arg`（含 `.trim` / `.number`），事件只用 `@event="handler"` 或 `@event="handler(args)"`（修饰符仅 `.prevent` / `.stop` / `.once`），插槽只用 `#name` 与静态 `<slot :name="staticExpr">`；**禁止 `v-bind:`、`v-on:`、`v-slot:`、模板内联赋值与匿名箭头函数**。
 4. **零 VDOM 运行时边界**：仅按需使用 `ref`、`computed`、`watch`、`watchEffect`、`useTemplateRef`、`useId`、`definePageMeta`；**禁止 `reactive`、`shallowRef`、`toRefs`、`onMounted` 等生命周期、自定义指令以及 `<Teleport>` / `<Transition>` / `<KeepAlive>` / `<component :is>`**。
 5. **自举实测避坑清单**：
    - `definePageMeta({ description })` 等字段必须是**静态字符串字面量**，禁止拼接动态表达式（否则触发 `[INVALID_PAGE_META]`）。
    - 静态模板表达式不可直接调用 `<script setup>` 内定义的本地辅助函数，应先在 `<script setup>` 预计算为常量（否则触发 `[STATIC_EVAL_ERROR]`）。
-   - 自定义组件上**避免使用 `v-model="val"` 语法糖**（待上游 P0 支持，详见 `DOGFOODING_REPORT.md` `[V043-02]`），请统一显式书写 `:model-value="val"` + `@update:modelValue` / `@change`。
+   - `v0.6.0+` 原生支持自定义组件 `v-model` / `v-model:arg`、父传子响应式 props（自动按需生成细粒度 `update()` 同步，静态传参保持 0 B 开销）以及 `defineProps`/`defineEmits` 跨文件导入类型与交叉类型。
    - **内联空白折叠**：`vite-plugin-vue-static` 会裁剪相邻内联标签（如 `<span>`）间及插值首尾的空白，行内分段文本须用 CSS `margin` / `gap` 控制间距，不要依赖源码空格。
    - **双运行时（SSG + Storybook 11）一致**：组件 class/style 派生优先写在 `<template :class="[...]">`（而非 `<script setup>` 顶层普通 `const`），既保持 SSG 0 B JS，又让 Storybook 11 Controls 实时响应。
    - **原生表单与重置**：表单控件不要用动态 `:value`/`:checked`/`:selected` 覆写 HTML 初始属性（会破坏 `form.reset()` 的 `defaultValue`/`defaultChecked`/`defaultSelected`）；有状态表单控件须监听所属 `form` 的 `reset` 事件恢复初值，并暴露 `id?: string` 对接 `LuFormItem`。
@@ -69,7 +69,7 @@ src/
 - **文档自举优先**：文档站所有布局、导航、搜索、抽屉、标签、分割线、代码块均须优先使用本组件库自身组件；若缺少通用能力，先沉淀到 `packages/lulu/src/components/` 再回灌文档站。
 - **三层 CSS Token 与对比度约定**：遵循 `Global (--ui-*) -> Semantic (--ui-*) -> Component (--lu-*)` 三层体系；在 `:root` 预求值的派生变量（`--ui-focus-ring`、`--ui-list-selected`）须在 `LuConfigProvider`（`utils/config.ts`）覆盖主色时同步派生（暗黑悬停应提亮而非压暗）；`warning` 实心变体（`LuButton`/`LuTag`/`LuBadge`）前景字统一为 `#18181b` 以满足 WCAG AA。
 - **组件文档与 Demo 规范**：
-  - 组件页标题下方由 `importPath` 自动渲染 1 行可复制 `ImportBar`，`index.md` 首屏直达 `:::demo` 交互演示；所有 `demos/*.vue` 统一使用 `lulu-for-vuestatic/...` 包名子路径导入（严禁相对路径）。
+  - 组件页标题下方由 `importPath` 自动渲染 1 行可复制 `ImportBar`，`index.md` 首屏直达 `:::demo` 交互演示；所有 `demos/*.vue` 统一使用 `@vue-static-template/lulu/...` 包名子路径导入（严禁相对路径）。
   - API 表每行仅写单个属性（严禁 `/` 合并破坏 Shiki 高亮），并独立分节为 `## Props`、`## Events`、`## Slots`、`## CSS Tokens`（无内容直接省略，不造 `—` 假行）。
   - 构建期自动为 API 表注入 `.md-table--api` 与 `data-api-col`/`data-label`，在 H5（`<= 768px`）纯 CSS 转为纵向属性卡片（0 B JS）；普通数据对照表在 H5 保持表格形态并采用 `min-width` + 首列 `sticky` 横滑。
 - **新增组件 Checklist**：

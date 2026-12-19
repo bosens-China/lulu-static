@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuSelect from 'lulu-for-vuestatic/LuSelect.vue'
+import LuSelect from '@vue-static-template/lulu/LuSelect.vue'
 
 const envOptions = [
   { value: 'prod', label: '生产环境 (Production)' },

@@ -5,8 +5,8 @@ title: 开关
 category: 表单
 order: 14
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuSwitch.vue
-usageCode: "<LuSwitch label=\"启用 Lightning CSS 压缩\" :checked=\"true\" :show-status=\"true\" @change=\"onChange\" />"
+importPath: "@vue-static-template/lulu/LuSwitch.vue"
+usageCode: "<LuSwitch v-model=\"enabled\" label=\"启用 Lightning CSS 压缩\" :show-status=\"true\" />"
 summary: "具备 role=\"switch\" 语义、平滑圆柄过渡及可选状态文案的即时切换开关。"
 ---
 
@@ -15,8 +15,8 @@ summary: "具备 role=\"switch\" 语义、平滑圆柄过渡及可选状态文�
 ## 代码演示
 
 :::demo switch-interactive
-title: 三档尺寸、即时切换与状态反馈
-description: 支持 sm / md / lg 尺寸；点击轨道或文字均可切换，并通过 @change 回调同步外部状态。
+title: 三档尺寸、v-model 双向绑定与状态反馈
+description: 支持 sm / md / lg 尺寸与标准 v-model 父子响应式同步；点击轨道、文字或由父级更新 ref 均可实时切换。
 :::
 
 ## Props
@@ -25,7 +25,8 @@ description: 支持 sm / md / lg 尺寸；点击轨道或文字均可切换，�
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | `''` | 开关右侧说明文字 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 开关轨道与滑块尺寸 |
-| `checked` | `boolean` | `false` | 初始开启状态 |
+| `modelValue` | `boolean` | `undefined` | 受控开关状态（支持标准 `v-model` 双向绑定与父级响应式同步） |
+| `checked` | `boolean` | `false` | 非受控初始开启状态 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `showStatus` | `boolean` | `false` | 是否显示开启/关闭状态文本 |
 | `onLabel` | `string` | `'已开启'` | 开启状态文案 |
@@ -35,6 +36,7 @@ description: 支持 sm / md / lg 尺寸；点击轨道或文字均可切换，�
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:modelValue` | `(checked: boolean) => void` | 开关状态变化时同步派发（用于 `v-model`） |
 | `@change` | `(checked: boolean) => void` | 开关状态切换时触发 |
 
 ## CSS Tokens

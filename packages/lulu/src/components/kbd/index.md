@@ -5,7 +5,7 @@ title: 快捷键徽标
 category: 基础
 order: 4
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuKbd.vue
+importPath: "@vue-static-template/lulu/LuKbd.vue"
 usageCode: "<LuKbd>⌘</LuKbd><LuKbd>K</LuKbd>"
 summary: "语义化原生 <kbd> 快捷键标识组件，提供柔和键帽立体底边与 sm / md 尺寸，用于命令面板与快捷键提示。"
 ---

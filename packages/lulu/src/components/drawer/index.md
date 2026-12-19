@@ -5,7 +5,7 @@ title: 抽屉
 category: 交互
 order: 19
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuDrawer.vue
+importPath: "@vue-static-template/lulu/LuDrawer.vue"
 usageCode: "<LuDrawer title=\"外观设置\" placement=\"right\" trigger-icon=\"palette\"><p>配置项内容</p></LuDrawer>"
 summary: "基于原生 <dialog> Top Layer 实现的侧滑抽屉，支持左右滑出、三档宽度、纯图标触发器、Esc 关闭与点击遮罩退出。"
 ---
@@ -15,14 +15,16 @@ summary: "基于原生 <dialog> Top Layer 实现的侧滑抽屉，支持左右�
 ## 代码演示
 
 :::demo drawer-placements
-title: 右侧滑出（含操作底栏）与左侧导航抽屉
-description: 支持 placement="right" / "left"、sm / md / lg 尺寸预设，以及图标按钮直接触发。
+title: 右侧滑出、左侧导航与 v-model:open 受控抽屉
+description: 支持 placement="right" / "left"、sm / md / lg 尺寸预设、图标按钮触发，以及通过 v-model:open 与 :show-trigger="false" 受控展开。
 :::
 
 ## Props
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `undefined` | 受控展开状态（支持 `v-model:open`；未传入时为非受控模式） |
+| `showTrigger` | `boolean` | `true` | 是否渲染内置触发器（设为 `false` 时配合 `v-model:open` 由外部控制） |
 | `title` | `string` | `'抽屉面板'` | 抽屉标题 |
 | `description` | `string` | `''` | 标题下方副标题说明 |
 | `placement` | `'right' \| 'left'` | `'right'` | 滑出方向 |
@@ -44,6 +46,7 @@ description: 支持 placement="right" / "left"、sm / md / lg 尺寸预设，以
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:open` | `(open: boolean) => void` | 抽屉展开状态变化时触发（供 `v-model:open` 双向同步） |
 | `@open` | `() => void` | 抽屉打开时触发 |
 | `@close` | `() => void` | 抽屉关闭时触发 |
 | `@confirm` | `() => void` | 点击底部确认按钮时触发 |

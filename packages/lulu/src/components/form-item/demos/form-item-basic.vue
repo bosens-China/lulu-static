@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import LuForm from 'lulu-for-vuestatic/LuForm.vue'
-import LuFormItem from 'lulu-for-vuestatic/LuFormItem.vue'
-import LuInput from 'lulu-for-vuestatic/LuInput.vue'
-import LuSelect from 'lulu-for-vuestatic/LuSelect.vue'
+import LuForm from '@vue-static-template/lulu/LuForm.vue'
+import LuFormItem from '@vue-static-template/lulu/LuFormItem.vue'
+import LuInput from '@vue-static-template/lulu/LuInput.vue'
+import LuSelect from '@vue-static-template/lulu/LuSelect.vue'
 
 const deployRegions = [
   { value: 'shanghai', label: '华东 · 上海' },

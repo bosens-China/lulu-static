@@ -3,12 +3,12 @@ slug: getting-started
 title: 快速上手
 group: 快速开始
 order: 1
-summary: 了解 lulu-for-vuestatic 的定位与安装方式，快速搭建基于 vite-plugin-vue-static 的零 VDOM 应用。
+summary: 了解 LuLu Static（@vue-static-template/lulu）的定位与安装方式，快速搭建基于 vite-plugin-vue-static 的零 VDOM 应用。
 ---
 
 ## 简介
 
-`lulu-for-vuestatic` 是面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static) 构建的 Vue 3.5 SFC 组件库，基于 LuLu UI (Edge) 设计语义实现，包含 39 个常用组件。
+**LuLu Static**（npm 包名 `@vue-static-template/lulu`）是面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static) 构建的官方 Vue 3.5 SFC 组件库，基于 LuLu UI (Edge) 设计语义实现，包含 39 个常用组件。
 
 - **标准 Vue 3.5 SFC 语法**：使用 `<script setup lang="ts">`、类型化 `defineProps` / `defineEmits`、插槽与按需响应式 API。
 - **按需静态编译**：静态组件在构建期编译为纯 HTML + CSS（0 B JS），交互组件编译为细粒度原生 DOM 绑定，不引入 VDOM 运行时。
@@ -17,14 +17,14 @@ summary: 了解 lulu-for-vuestatic 的定位与安装方式，快速搭建基于
 ## 环境要求
 
 - Node.js `>= 20`（推荐 `22+`）
-- Vite `8+`、`vite-plugin-vue-static@0.5.0+`
+- Vite `8+`、`vite-plugin-vue-static@0.6.2+`
 - Vue `3.5+`（用于 SFC 语法与类型检查，运行时不打包 VDOM）
 
 ## 安装
 
 ```bash
 pnpm add -D vite vite-plugin-vue-static
-pnpm add lulu-for-vuestatic
+pnpm add @vue-static-template/lulu
 ```
 
 > 若从仓库源码直接体验，可使用 `pnpm` workspace 或 Git 依赖方式引入。
@@ -53,9 +53,9 @@ export default defineConfig({
 
 ```vue
 <script setup lang="ts">
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
-import LuPopover from 'lulu-for-vuestatic/LuPopover.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
+import LuPopover from '@vue-static-template/lulu/LuPopover.vue'
 </script>
 
 <template>
@@ -70,7 +70,7 @@ import LuPopover from 'lulu-for-vuestatic/LuPopover.vue'
 </template>
 
 <style>
-@import 'lulu-for-vuestatic/tokens.css';
+@import '@vue-static-template/lulu/tokens.css';
 </style>
 ```
 

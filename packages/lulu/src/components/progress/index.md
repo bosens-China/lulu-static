@@ -5,7 +5,7 @@ title: 进度条
 category: 反馈
 order: 34
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuProgress.vue
+importPath: "@vue-static-template/lulu/LuProgress.vue"
 usageCode: "<LuProgress label=\"静态 HTML 展开\" :value=\"100\" variant=\"success\" />"
 summary: "基于原生 HTML <progress> 元素深度美化，支持语义色、标题及等宽对齐百分比数值。"
 ---

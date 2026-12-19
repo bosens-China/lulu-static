@@ -5,7 +5,7 @@ title: 对话框
 category: 交互
 order: 20
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuDialog.vue
+importPath: "@vue-static-template/lulu/LuDialog.vue"
 usageCode: "<LuDialog title=\"确认发布\" confirm-text=\"立即发布\" @confirm=\"onConfirm\"><p>确认将当前构建发布至生产环境吗？</p></LuDialog>"
 summary: "基于原生 HTML <dialog> 的无障碍模态框，支持三档尺寸、危险确认变体、自定义触发器与遮罩退出。"
 ---
@@ -15,14 +15,16 @@ summary: "基于原生 HTML <dialog> 的无障碍模态框，支持三档尺寸�
 ## 代码演示
 
 :::demo confirm-danger
-title: 标准确认与危险删除弹窗
-description: 通过 confirm-variant="danger" 突出不可逆操作风险，点击遮罩或按 Esc 可安全取消。
+title: 标准确认、危险删除与 v-model:open 受控弹窗
+description: 通过 confirm-variant="danger" 突出不可逆操作风险，亦可通过 v-model:open 与 :show-trigger="false" 由外部状态控制开关。
 :::
 
 ## Props
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `undefined` | 受控展开状态（支持 `v-model:open`；未传入时为非受控模式） |
+| `showTrigger` | `boolean` | `true` | 是否渲染内置触发器（设为 `false` 时配合 `v-model:open` 由外部控制） |
 | `title` | `string` | `'提示信息'` | 弹窗标题 |
 | `description` | `string` | `''` | 标题下方副标题说明 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 弹窗宽度预设 |
@@ -39,6 +41,7 @@ description: 通过 confirm-variant="danger" 突出不可逆操作风险，点�
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:open` | `(open: boolean) => void` | 弹窗展开状态变化时触发（供 `v-model:open` 双向同步） |
 | `@open` | `() => void` | 弹窗打开时触发 |
 | `@close` | `() => void` | 弹窗关闭时触发 |
 | `@confirm` | `() => void` | 点击确认按钮时触发 |

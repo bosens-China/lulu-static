@@ -5,7 +5,7 @@ title: 头像
 category: 基础
 order: 5
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuAvatar.vue
+importPath: "@vue-static-template/lulu/LuAvatar.vue"
 usageCode: "<LuAvatar name=\"林清岚\" variant=\"primary\" status=\"online\" />"
 summary: "零运行时用户头像组件，支持图片、中英文智能首字母缩写、内置图标兜底、圆形/方形与在线状态指示点。"
 ---

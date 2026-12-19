@@ -5,7 +5,7 @@ title: 表单验证
 category: 表单
 order: 17
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuForm.vue
+importPath: "@vue-static-template/lulu/LuForm.vue"
 usageCode: "<LuForm validate-on=\"blur\" submit-text=\"校验并提交\" @valid-submit=\"onSubmit\"><LuInput name=\"email\" type=\"email\" required /></LuForm>"
 summary: "声明式表单校验引擎：支持失焦实时校验、字段级行内报错、跨字段密码比对、复选组最少勾选及顶部 ErrorTip 汇总。"
 ---

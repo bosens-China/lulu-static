@@ -5,7 +5,7 @@ title: 图标
 category: 基础
 order: 2
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuIcon.vue
+importPath: "@vue-static-template/lulu/LuIcon.vue"
 usageCode: "<LuIcon name=\"palette\" :size=\"20\" />"
 summary: "内置 35+ 高频精选 SVG 图标，编译期按需静态内联，同时支持 defineIcon、paths、默认插槽自定义与 TypeScript 模块扩充类型提示。"
 ---
@@ -54,7 +54,7 @@ description: 无需引入全量图标包，可按需定义独立图标对象、�
 
 ```ts
 // env.d.ts — 扩展后 <LuIcon name="brand-rocket" /> 即可获得完整 TS 自动补全
-declare module 'lulu-for-vuestatic/utils/icons' {
+declare module '@vue-static-template/lulu/utils/icons' {
   interface LuCustomIconRegistry {
     'brand-rocket': true
   }

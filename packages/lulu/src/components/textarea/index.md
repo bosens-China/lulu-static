@@ -5,7 +5,7 @@ title: 文本域
 category: 表单
 order: 11
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuTextarea.vue
+importPath: "@vue-static-template/lulu/LuTextarea.vue"
 usageCode: "<LuTextarea label=\"变更摘要\" name=\"notes\" :rows=\"4\" :maxlength=\"240\" required />"
 summary: "多行文本输入控件，支持字数上限展示、纵向缩放、错误态与 LuForm 自动失焦校验。"
 ---

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuTab from 'lulu-for-vuestatic/LuTab.vue'
+import LuTab from '@vue-static-template/lulu/LuTab.vue'
 
 const items = [
   { key: 'design', label: '设计令牌' },

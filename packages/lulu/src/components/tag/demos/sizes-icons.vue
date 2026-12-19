@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuTag from 'lulu-for-vuestatic/LuTag.vue'
+import LuTag from '@vue-static-template/lulu/LuTag.vue'
 </script>
 
 <template>

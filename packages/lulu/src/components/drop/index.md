@@ -5,7 +5,7 @@ title: 下拉菜单
 category: 交互
 order: 21
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuDrop.vue
+importPath: "@vue-static-template/lulu/LuDrop.vue"
 usageCode: "<LuDrop trigger-label=\"更多操作\" :items=\"items\" @select=\"onSelect\" />"
 summary: "面向次级操作收纳的下拉菜单，支持三档尺寸、自定义触发器、↑/↓/Home/End 键盘导航、Esc 焦点回退与点击外部自动收起。"
 ---
@@ -23,6 +23,8 @@ description: 支持 sm / md / lg 尺寸、#trigger 自定义触发器以及 ↑/
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `undefined` | 受控展开状态（支持 `v-model:open`；未传入时为非受控模式） |
+| `showTrigger` | `boolean` | `true` | 是否渲染内置触发器（设为 `false` 时配合 `v-model:open` 由外部控制） |
 | `triggerLabel` | `string` | `'更多操作'` | 默认触发按钮文案 |
 | `items` | `readonly LuDropItem[]` | `[]` | 菜单项数组（`value`、`label`、`hint?`、`disabled?`） |
 | `align` | `'left' \| 'right'` | `'left'` | 菜单面板水平对齐方向 |
@@ -32,6 +34,7 @@ description: 支持 sm / md / lg 尺寸、#trigger 自定义触发器以及 ↑/
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:open` | `(open: boolean) => void` | 下拉菜单展开状态变化时触发（供 `v-model:open` 双向同步） |
 | `@select` | `(value: string) => void` | 点击或回车选中菜单项时触发 |
 
 ## Slots

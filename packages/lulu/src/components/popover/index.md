@@ -5,7 +5,7 @@ title: 气泡卡片
 category: 交互
 order: 31
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuPopover.vue
+importPath: "@vue-static-template/lulu/LuPopover.vue"
 usageCode: "<LuPopover title=\"确认删除？\" :confirm=\"true\" confirm-variant=\"danger\" @confirm=\"onDelete\" />"
 summary: "基于浏览器原生 HTML popover=\"auto\" 的轻量浮层气泡，自动顶层渲染与外部关闭，内置气泡确认（Popconfirm）模式。"
 ---
@@ -23,6 +23,8 @@ description: 点击外部区域或按 Esc 由浏览器原生关闭；开启 conf
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `undefined` | 受控展开状态（支持 `v-model:open`；未传入时为非受控模式） |
+| `showTrigger` | `boolean` | `true` | 是否渲染内置触发器（设为 `false` 时配合 `v-model:open` 由外部控制） |
 | `title` | `string` | `''` | 气泡标题 |
 | `description` | `string` | `''` | 气泡说明文案 |
 | `triggerLabel` | `string` | `'打开气泡'` | 默认触发按钮文案（未传入 `#trigger` 插槽时生效） |
@@ -37,6 +39,7 @@ description: 点击外部区域或按 Esc 由浏览器原生关闭；开启 conf
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:open` | `(open: boolean) => void` | 气泡展开状态变化时触发（供 `v-model:open` 双向同步） |
 | `@open` | `() => void` | 气泡打开时触发 |
 | `@close` | `() => void` | 气泡关闭时触发 |
 | `@confirm` | `() => void` | 确认模式下点击确认按钮触发 |

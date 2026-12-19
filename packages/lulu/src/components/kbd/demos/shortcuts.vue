@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuKbd from 'lulu-for-vuestatic/LuKbd.vue'
+import LuKbd from '@vue-static-template/lulu/LuKbd.vue'
 </script>
 
 <template>

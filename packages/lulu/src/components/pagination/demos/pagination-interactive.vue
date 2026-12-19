@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import LuPagination from 'lulu-for-vuestatic/LuPagination.vue'
+import LuPagination from '@vue-static-template/lulu/LuPagination.vue'
 
 const currentPageLabel = ref('当前第 1 页')
 

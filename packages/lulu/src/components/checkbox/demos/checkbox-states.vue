@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuCheckbox from 'lulu-for-vuestatic/LuCheckbox.vue'
-import LuDivider from 'lulu-for-vuestatic/LuDivider.vue'
+import LuCheckbox from '@vue-static-template/lulu/LuCheckbox.vue'
+import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
 
 const capabilityOptions = [
   { value: 'ssr', label: '零 VDOM 静态直出' },

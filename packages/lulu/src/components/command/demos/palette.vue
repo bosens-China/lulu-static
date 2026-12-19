@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuCommand, { type LuCommandItem } from 'lulu-for-vuestatic/LuCommand.vue'
+import LuCommand, { type LuCommandItem } from '@vue-static-template/lulu/LuCommand.vue'
 
 const items: LuCommandItem[] = [
   { id: 'lu-button', title: 'LuButton · 按钮', subtitle: '0 B JS 语义按钮与图标按钮', group: '基础', href: './lu-button.html', keywords: 'button 按钮' },

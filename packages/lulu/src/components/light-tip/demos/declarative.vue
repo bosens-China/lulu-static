@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuLightTip from 'lulu-for-vuestatic/LuLightTip.vue'
+import LuLightTip from '@vue-static-template/lulu/LuLightTip.vue'
 </script>
 
 <template>

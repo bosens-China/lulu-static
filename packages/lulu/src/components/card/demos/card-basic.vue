@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuCard from 'lulu-for-vuestatic/LuCard.vue'
-import LuTag from 'lulu-for-vuestatic/LuTag.vue'
+import LuCard from '@vue-static-template/lulu/LuCard.vue'
+import LuTag from '@vue-static-template/lulu/LuTag.vue'
 </script>
 
 <template>
@@ -9,7 +9,7 @@ import LuTag from 'lulu-for-vuestatic/LuTag.vue'
       <LuTag variant="success" size="sm">0 B Vue 运行时</LuTag>
     </template>
     <p class="demo-copy">每个组件独立导出 SFC 路径，编译期仅收集实际导入的模块与样式。</p>
-    <template #footer>构建引擎：vite-plugin-vue-static 0.5.0</template>
+    <template #footer>构建引擎：vite-plugin-vue-static 0.6.2</template>
   </LuCard>
 </template>
 

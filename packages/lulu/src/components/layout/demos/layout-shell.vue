@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuLayout from 'lulu-for-vuestatic/LuLayout.vue'
-import LuScrollbar from 'lulu-for-vuestatic/LuScrollbar.vue'
+import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
+import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 
 const navItems = ['概览面板', '组件目录', '设计令牌', '主题定制', '构建审计', '更新日志']
 </script>

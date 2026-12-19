@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuTag from 'lulu-for-vuestatic/LuTag.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuTag from '@vue-static-template/lulu/LuTag.vue'
 </script>
 
 <template>

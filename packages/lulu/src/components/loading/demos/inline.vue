@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuLoading from 'lulu-for-vuestatic/LuLoading.vue'
+import LuLoading from '@vue-static-template/lulu/LuLoading.vue'
 </script>
 
 <template>

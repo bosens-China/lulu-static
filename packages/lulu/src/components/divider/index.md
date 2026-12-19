@@ -5,7 +5,7 @@ title: 分割线
 category: 布局
 order: 11
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuDivider.vue
+importPath: "@vue-static-template/lulu/LuDivider.vue"
 usageCode: "<LuDivider label=\"基本配置\" />"
 summary: "纯 CSS 语义分割线，支持水平/垂直方向、实线/虚线/点线样式以及左中右对齐文本标签（0 B JS）。"
 ---

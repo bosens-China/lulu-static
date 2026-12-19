@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LuAlert from 'lulu-for-vuestatic/LuAlert.vue'
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
+import LuAlert from '@vue-static-template/lulu/LuAlert.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
 </script>
 
 <template>

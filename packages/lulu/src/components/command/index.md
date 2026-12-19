@@ -5,7 +5,7 @@ title: 命令搜索面板
 category: 导航
 order: 18
 tier: 细粒度交互 JS
-importPath: lulu-for-vuestatic/LuCommand.vue
+importPath: "@vue-static-template/lulu/LuCommand.vue"
 usageCode: "<LuCommand :items=\"searchItems\" trigger-label=\"搜索组件...\" shortcut-key=\"K\" />"
 summary: "主流文档站 ⌘K 全局命令检索弹窗：基于原生 <dialog> Top Layer，具备 combobox / aria-activedescendant 无障碍语义与多实例快捷键防冲突机制。"
 ---
@@ -23,6 +23,8 @@ description: 点击下方触发按钮（或直接按 Ctrl+K / ⌘K）打开搜�
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `undefined` | 受控展开状态（支持 `v-model:open`；未传入时为非受控模式） |
+| `showTrigger` | `boolean` | `true` | 是否渲染内置触发按钮（设为 `false` 时配合 `v-model:open` 或全局快捷键打开） |
 | `items` | `readonly LuCommandItem[]` | `[]` | 检索条目数组（`id`、`title`、`subtitle?`、`group`、`href?`、`keywords?`） |
 | `triggerLabel` | `string` | `'搜索组件...'` | 触发按钮文案 |
 | `placeholder` | `string` | `'输入组件名、中文名或场景关键词...'` | 输入框占位文案 |
@@ -35,4 +37,5 @@ description: 点击下方触发按钮（或直接按 Ctrl+K / ⌘K）打开搜�
 
 | 事件名 | 参数 | 说明 |
 | :--- | :--- | :--- |
+| `@update:open` | `(open: boolean) => void` | 命令面板展开状态变化时触发（供 `v-model:open` 双向同步） |
 | `@select` | `(item: LuCommandItem) => void` | 选中条目时触发（条目未提供 `href` 时仅派发事件） |

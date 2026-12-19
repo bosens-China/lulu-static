@@ -5,7 +5,7 @@ title: 复选框
 category: 表单
 order: 12
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuCheckbox.vue
+importPath: "@vue-static-template/lulu/LuCheckbox.vue"
 usageCode: "<LuCheckbox name=\"agree\" label=\"我已阅读并同意发布规范\" required />"
 summary: "纯 CSS 定制的 LuLu Edge 复选框，支持半选态（indeterminate）、禁用态及 LuForm 复选组最少勾选校验。"
 ---

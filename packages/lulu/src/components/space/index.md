@@ -5,7 +5,7 @@ title: 间距
 category: 布局
 order: 6
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuSpace.vue
+importPath: "@vue-static-template/lulu/LuSpace.vue"
 usageCode: "<LuSpace size=\"md\"><LuButton variant=\"primary\">确定</LuButton><LuButton>取消</LuButton></LuSpace>"
 summary: "零 JS 水平/垂直通用间距容器，替代重复手写的 flex + gap 样板样式，默认自动继承 LuConfigProvider 的全局间距配置。"
 ---

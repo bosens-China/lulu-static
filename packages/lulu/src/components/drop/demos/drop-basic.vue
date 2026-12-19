@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import LuDrop from 'lulu-for-vuestatic/LuDrop.vue'
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import { useLightTip } from 'lulu-for-vuestatic/composables/useLightTip'
+import LuDrop from '@vue-static-template/lulu/LuDrop.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import { useLightTip } from '@vue-static-template/lulu/composables/useLightTip'
 
 const tip = useLightTip()
 

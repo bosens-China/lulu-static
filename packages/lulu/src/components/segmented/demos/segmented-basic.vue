@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import LuSegmented from 'lulu-for-vuestatic/LuSegmented.vue'
-import LuSpace from 'lulu-for-vuestatic/LuSpace.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuSegmented from '@vue-static-template/lulu/LuSegmented.vue'
+import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
 
 const period = ref('week')
 const viewMode = ref('grid')
@@ -19,8 +20,8 @@ const viewOptions = [
   { value: 'code', label: '源码模式', icon: 'code' as const },
 ]
 
-function onPeriodChange(val: string) {
-  period.value = val
+function cyclePeriod() {
+  period.value = period.value === 'day' ? 'week' : period.value === 'week' ? 'month' : 'day'
 }
 
 function onViewChange(val: string) {
@@ -31,7 +32,8 @@ function onViewChange(val: string) {
 <template>
   <LuSpace direction="vertical" size="md">
     <LuSpace size="md" align="center">
-      <LuSegmented :options="periodOptions" :model-value="period" @update:modelValue="onPeriodChange" />
+      <LuSegmented :options="periodOptions" v-model="period" />
+      <LuButton size="sm" @click="cyclePeriod">父级切换周期</LuButton>
       <span class="demo-seg-status">当前周期：<strong>{{ period }}</strong></span>
     </LuSpace>
 

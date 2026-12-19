@@ -24,7 +24,7 @@ summary: 使用 0 B JS 的 LuConfigProvider 在应用根节点或局部容器内
 
 ```vue
 <script setup lang="ts">
-import LuConfigProvider from 'lulu-for-vuestatic/LuConfigProvider.vue'
+import LuConfigProvider from '@vue-static-template/lulu/LuConfigProvider.vue'
 </script>
 
 <template>
@@ -40,10 +40,10 @@ import LuConfigProvider from 'lulu-for-vuestatic/LuConfigProvider.vue'
 
 ```vue
 <script setup lang="ts">
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
-import LuConfigProvider from 'lulu-for-vuestatic/LuConfigProvider.vue'
-import LuInput from 'lulu-for-vuestatic/LuInput.vue'
-import type { LuConfigOptions } from 'lulu-for-vuestatic/types'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuConfigProvider from '@vue-static-template/lulu/LuConfigProvider.vue'
+import LuInput from '@vue-static-template/lulu/LuInput.vue'
+import type { LuConfigOptions } from '@vue-static-template/lulu/types'
 
 const compactTokens: LuConfigOptions['tokens'] = {
   '--lu-button-radius': '999px',
@@ -91,9 +91,9 @@ const compactTokens: LuConfigOptions['tokens'] = {
 | `surface` | `boolean` | `false` | 为容器应用 `--ui-page-bg` 背景与 `--ui-dark` 文字色 |
 | `tag` | `'div' \| 'section'` | `'div'` | 渲染的语义化容器标签 |
 
-## 统一类型入口（`lulu-for-vuestatic/types`）
+## 统一类型入口（`@vue-static-template/lulu/types`）
 
-组件库提供纯类型聚合入口 `lulu-for-vuestatic/types`（0 B 运行时产物），统一导出配置、主题、尺寸、语义变体与各组件数据结构：
+组件库提供纯类型聚合入口 `@vue-static-template/lulu/types`（0 B 运行时产物），统一导出配置、主题、尺寸、语义变体与各组件数据结构：
 
 ```ts
 import type {
@@ -106,7 +106,7 @@ import type {
   LuTableColumn,
   LuSelectOption,
   FieldValidationRule,
-} from 'lulu-for-vuestatic/types'
+} from '@vue-static-template/lulu/types'
 ```
 
 更多嵌套与明暗混排示例可参阅组件文档 [LuConfigProvider](../components/lu-config-provider.html)。

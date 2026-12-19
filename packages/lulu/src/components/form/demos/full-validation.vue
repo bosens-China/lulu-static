@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import LuForm from 'lulu-for-vuestatic/LuForm.vue'
-import LuInput from 'lulu-for-vuestatic/LuInput.vue'
-import LuCheckbox from 'lulu-for-vuestatic/LuCheckbox.vue'
-import { useLightTip } from 'lulu-for-vuestatic/composables/useLightTip'
+import LuForm from '@vue-static-template/lulu/LuForm.vue'
+import LuInput from '@vue-static-template/lulu/LuInput.vue'
+import LuCheckbox from '@vue-static-template/lulu/LuCheckbox.vue'
+import { useLightTip } from '@vue-static-template/lulu/composables/useLightTip'
 
 const tip = useLightTip()
 const formStatus = ref('请尝试直接提交或输入非法格式后失焦，观察行内提示与顶部 ErrorTip。')

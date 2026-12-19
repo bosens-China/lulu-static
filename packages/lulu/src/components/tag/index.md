@@ -5,7 +5,7 @@ title: 标签
 category: 基础
 order: 3
 tier: 纯静态 · 0 B JS
-importPath: lulu-for-vuestatic/LuTag.vue
+importPath: "@vue-static-template/lulu/LuTag.vue"
 usageCode: "<LuTag variant=\"success\" icon=\"check-circle\">0 B JS</LuTag>"
 summary: "克制的语义状态与分类标签，支持 subtle / outline / solid 三种表面层次与可选前置图标。"
 ---

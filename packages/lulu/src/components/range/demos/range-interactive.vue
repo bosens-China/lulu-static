@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LuRange from 'lulu-for-vuestatic/LuRange.vue'
+import LuRange from '@vue-static-template/lulu/LuRange.vue'
 </script>
 
 <template>
