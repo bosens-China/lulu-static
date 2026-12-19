@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watchEffect } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import type { LuSize } from '../../types'
 
 const {
   id = '',
@@ -19,7 +20,7 @@ const {
   label?: string
   name?: string
   value?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   modelValue?: boolean
   checked?: boolean
   disabled?: boolean
@@ -40,6 +41,22 @@ const initialChecked = modelValue ?? checked
 const enabled = ref(initialChecked)
 const ariaChecked = computed(() => (enabled.value ? 'true' : 'false'))
 const statusText = computed(() => (enabled.value ? onLabel : offLabel))
+
+watch(
+  () => modelValue,
+  (nextChecked) => {
+    if (nextChecked === undefined) {
+      return
+    }
+    const normalized = Boolean(nextChecked)
+    if (normalized !== enabled.value) {
+      enabled.value = normalized
+    }
+    if (switchInput.value && switchInput.value.checked !== normalized) {
+      switchInput.value.checked = normalized
+    }
+  },
+)
 
 watchEffect((onCleanup) => {
   const form = switchInput.value?.form

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watchEffect } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { clampRangeValue, computeRangePercent } from '../../utils/range'
 
 const {
@@ -38,6 +38,22 @@ const currentValue = ref(initialValue)
 const percent = computed(() => computeRangePercent(currentValue.value, min, max))
 const displayValue = computed(() => `${currentValue.value}${unit}`)
 const trackStyle = computed(() => `--_range-percent: ${percent.value}%`)
+
+watch(
+  () => modelValue,
+  (nextVal) => {
+    if (nextVal === undefined) {
+      return
+    }
+    const clamped = clampRangeValue(nextVal, min, max, step)
+    if (clamped !== currentValue.value) {
+      currentValue.value = clamped
+    }
+    if (inputEl.value && Number(inputEl.value.value) !== clamped) {
+      inputEl.value.value = String(clamped)
+    }
+  },
+)
 
 watchEffect((onCleanup) => {
   const form = inputEl.value?.form

@@ -1,7 +1,7 @@
 /**
- * Pure zero-runtime TypeScript types barrel for `lulu-for-vuestatic`.
+ * Pure zero-runtime TypeScript types barrel for `@vue-static-template/lulu` (LuLu Static).
  *
- * Importing from `lulu-for-vuestatic/types` emits 0 B of JavaScript at build time
+ * Importing from `@vue-static-template/lulu/types` emits 0 B of JavaScript at build time
  * and exposes shared primitives, config/theme types, composable types, utility
  * contracts, and component option/item interfaces in one place.
  */

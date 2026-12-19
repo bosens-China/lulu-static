@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import type { LuSize } from '../../types'
 
 const {
   id = '',
@@ -20,7 +21,7 @@ const {
   id?: string
   label?: string
   name?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   placeholder?: string
   value?: string
   rows?: number

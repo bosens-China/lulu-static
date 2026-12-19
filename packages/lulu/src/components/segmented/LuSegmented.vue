@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef, watchEffect } from 'vue'
+import { ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../utils/icons'
+import type { LuSize } from '../../types'
 
 export interface LuSegmentedOption {
   readonly value: string
@@ -24,7 +25,7 @@ const {
   modelValue?: string
   defaultValue?: string
   name?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   block?: boolean
   disabled?: boolean
   ariaLabel?: string
@@ -39,6 +40,24 @@ const groupId = useId()
 const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
 const initialValue = modelValue ?? (defaultValue || options[0]?.value || '')
 const activeValue = ref(initialValue)
+
+watch(
+  () => modelValue,
+  (nextVal) => {
+    if (nextVal === undefined || nextVal === activeValue.value) {
+      return
+    }
+    const matched = options.find((opt) => opt.value === nextVal && !opt.disabled)
+    if (!matched) {
+      return
+    }
+    activeValue.value = nextVal
+    const inputs = rootEl.value?.querySelectorAll<HTMLInputElement>('input[type="radio"]')
+    inputs?.forEach((input) => {
+      input.checked = input.value === nextVal
+    })
+  },
+)
 
 watchEffect((onCleanup) => {
   const form = rootEl.value?.querySelector<HTMLInputElement>('input')?.form ?? rootEl.value?.closest('form')

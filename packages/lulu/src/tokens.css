@@ -1,7 +1,7 @@
 @charset "UTF-8";
 
 /**
- * lulu-for-vuestatic — LuLu UI (Edge) Dual-Theme Design Tokens
+ * LuLu Static (@vue-static-template/lulu) — LuLu UI (Edge) Dual-Theme Design Tokens
  * Light (:root / [data-lu-theme="light"]) + Modern Neutral Black Dark (html.dark / [data-lu-theme="dark"]).
  * Pure CSS custom properties (~4 KB) enabling zero-JS global & scoped theme cascading.
  *
@@ -154,4 +154,8 @@ html.dark .shiki-inline span,
   :root {
     --ui-animate-time: 0s;
   }
+}
+
+[hidden] {
+  display: none !important;
 }

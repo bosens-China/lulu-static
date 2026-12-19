@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef } from 'vue'
+import { ref, useId, useTemplateRef, watch } from 'vue'
 
 export interface LuTabItem {
   key: string
@@ -27,22 +27,35 @@ const emit = defineEmits<{
   change: [key: string]
 }>()
 
-defineSlots<{
-  panel1?: () => unknown
-  panel2?: () => unknown
-  panel3?: () => unknown
-  panel4?: () => unknown
-  panel5?: () => unknown
-}>()
+defineSlots<Record<string, (() => unknown) | undefined>>()
 
 const baseId = useId()
 const tabListEl = useTemplateRef<HTMLDivElement>('tabListRef')
-const initialKey = modelValue || defaultActive
-const preferredIndex = initialKey
-  ? items.findIndex((item) => item.key === initialKey && !item.disabled)
-  : -1
-const firstEnabledIndex = items.findIndex((item) => !item.disabled)
-const activeIndex = ref(preferredIndex >= 0 ? preferredIndex : firstEnabledIndex)
+
+function resolveActiveIndex(key: string): number {
+  if (key) {
+    const matched = items.findIndex((item) => item.key === key && !item.disabled)
+    if (matched >= 0) {
+      return matched
+    }
+  }
+  return items.findIndex((item) => !item.disabled)
+}
+
+const activeIndex = ref(resolveActiveIndex(modelValue || defaultActive))
+
+watch(
+  () => modelValue,
+  (nextKey) => {
+    if (!nextKey) {
+      return
+    }
+    const nextIdx = items.findIndex((item) => item.key === nextKey && !item.disabled)
+    if (nextIdx >= 0 && nextIdx !== activeIndex.value) {
+      activeIndex.value = nextIdx
+    }
+  },
+)
 
 function focusTab(index: number) {
   const list = tabListEl.value
@@ -119,7 +132,7 @@ function handleTabKeydown(event: KeyboardEvent) {
           item.disabled ? 'lu-tab-trigger--disabled' : '',
         ]"
         :aria-selected="activeIndex === idx ? 'true' : 'false'"
-        :aria-controls="idx < 5 ? `${baseId}-panel-${idx}` : undefined"
+        :aria-controls="`${baseId}-panel-${idx}`"
         :disabled="item.disabled || undefined"
         :tabindex="activeIndex === idx ? 0 : -1"
         @click="selectByIndex(idx)"
@@ -130,54 +143,14 @@ function handleTabKeydown(event: KeyboardEvent) {
 
     <div class="lu-tabs-panels">
       <div
-        v-if="items.length >= 1"
-        v-show="activeIndex === 0"
-        :id="`${baseId}-panel-0`"
+        v-for="(item, idx) in items"
+        v-show="activeIndex === idx"
+        :id="`${baseId}-panel-${idx}`"
         class="lu-tab-panel"
         role="tabpanel"
-        :aria-labelledby="`${baseId}-tab-0`"
+        :aria-labelledby="`${baseId}-tab-${idx}`"
       >
-        <slot name="panel1" />
-      </div>
-      <div
-        v-if="items.length >= 2"
-        v-show="activeIndex === 1"
-        :id="`${baseId}-panel-1`"
-        class="lu-tab-panel"
-        role="tabpanel"
-        :aria-labelledby="`${baseId}-tab-1`"
-      >
-        <slot name="panel2" />
-      </div>
-      <div
-        v-if="items.length >= 3"
-        v-show="activeIndex === 2"
-        :id="`${baseId}-panel-2`"
-        class="lu-tab-panel"
-        role="tabpanel"
-        :aria-labelledby="`${baseId}-tab-2`"
-      >
-        <slot name="panel3" />
-      </div>
-      <div
-        v-if="items.length >= 4"
-        v-show="activeIndex === 3"
-        :id="`${baseId}-panel-3`"
-        class="lu-tab-panel"
-        role="tabpanel"
-        :aria-labelledby="`${baseId}-tab-3`"
-      >
-        <slot name="panel4" />
-      </div>
-      <div
-        v-if="items.length >= 5"
-        v-show="activeIndex === 4"
-        :id="`${baseId}-panel-4`"
-        class="lu-tab-panel"
-        role="tabpanel"
-        :aria-labelledby="`${baseId}-tab-4`"
-      >
-        <slot name="panel5" />
+        <slot :name="item.key"><slot :name="`panel${idx + 1}`" /></slot>
       </div>
     </div>
   </div>
@@ -196,6 +169,8 @@ function handleTabKeydown(event: KeyboardEvent) {
   gap: 4px;
   border-bottom: 1px solid var(--ui-border, #d0d0d5);
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .lu-tab-trigger {
@@ -235,7 +210,7 @@ function handleTabKeydown(event: KeyboardEvent) {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -1px;
+      bottom: 0;
       height: 2px;
       background-color: var(--ui-blue, #2a80eb);
     }

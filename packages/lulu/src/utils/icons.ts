@@ -112,7 +112,7 @@ export const LU_ICON_PATHS = {
  * IDE autocomplete for custom icons registered with `registerIcons()`.
  *
  * @example
- * declare module 'lulu-for-vuestatic/utils/icons' {
+ * declare module '@vue-static-template/lulu/utils/icons' {
  *   interface LuCustomIconRegistry {
  *     'brand-rocket': true
  *   }

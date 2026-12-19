@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { useId, useTemplateRef, watch } from 'vue'
+import type { LuSize } from '../../types'
 
 export interface LuSelectOption {
   value: string
@@ -25,7 +26,7 @@ const {
   id?: string
   label?: string
   name?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   options?: readonly LuSelectOption[]
   modelValue?: string
   value?: string
@@ -44,6 +45,20 @@ const emit = defineEmits<{
 
 const fallbackId = useId()
 const descId = useId()
+const selectEl = useTemplateRef<HTMLSelectElement>('selectEl')
+const initialValue = modelValue ?? value
+
+watch(
+  () => modelValue,
+  (nextVal) => {
+    if (nextVal === undefined) {
+      return
+    }
+    if (selectEl.value && selectEl.value.value !== nextVal) {
+      selectEl.value.value = nextVal
+    }
+  },
+)
 
 function handleChange(event: Event) {
   const target = event.target as HTMLSelectElement | null
@@ -66,6 +81,7 @@ function handleChange(event: Event) {
       :class="[`lu-select-wrap--${size}`, error ? 'lu-select-wrap--error' : '']"
     >
       <select
+        ref="selectEl"
         :id="id || fallbackId"
         class="lu-select"
         :name="name || undefined"
@@ -77,12 +93,12 @@ function handleChange(event: Event) {
         :aria-describedby="error || hint ? descId : undefined"
         @change="handleChange"
       >
-        <option v-if="placeholder" value="" :selected="(modelValue ?? value) === ''">{{ placeholder }}</option>
+        <option v-if="placeholder" value="" :selected="initialValue === ''">{{ placeholder }}</option>
         <option
           v-for="opt in options"
           :value="opt.value"
           :disabled="opt.disabled"
-          :selected="opt.value === (modelValue ?? value)"
+          :selected="opt.value === initialValue"
         >
           {{ opt.label }}
         </option>
@@ -125,22 +141,29 @@ function handleChange(event: Event) {
 .lu-select {
   appearance: none;
   -webkit-appearance: none;
+  -moz-appearance: none;
   width: 100%;
   height: var(--lu-select-height, var(--ui-component-height, 40px));
   padding: 0 36px 0 12px;
   border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: var(--lu-select-radius, var(--ui-radius, 4px));
   background-color: var(--ui-white, #ffffff);
+  background-image: none;
   color: var(--ui-dark, #4c5161);
   font-family: inherit;
   font-size: var(--ui-font, 14px);
-  line-height: var(--ui-line-height, 20px);
+  line-height: normal;
+  align-items: center;
   cursor: pointer;
   outline: none;
   box-sizing: border-box;
   transition:
     border-color var(--ui-animate-time, 0.2s) ease,
     box-shadow var(--ui-animate-time, 0.2s) ease;
+
+  &::picker-icon {
+    display: none;
+  }
 
   &:hover:not(:disabled) {
     border-color: var(--ui-dark-border, #ababaf);

@@ -158,4 +158,23 @@ defineSlots<{
 .lu-scrollbar::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+.lu-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.lu-scrollbar.lu-scrollbar--x::-webkit-scrollbar {
+  height: 10px;
+}
+
+.lu-scrollbar.lu-scrollbar--x::-webkit-scrollbar-track {
+  margin: 0 8px;
+}
+
+.lu-scrollbar.lu-scrollbar--x::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
 </style>

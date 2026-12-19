@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { useTemplateRef, watch } from 'vue'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
+import type { LuSize } from '../../types'
 
 const {
+  open,
+  showTrigger = true,
   title = '提示信息',
   description = '',
   size = 'md',
@@ -16,9 +19,11 @@ const {
   showFooter = true,
   closeOnBackdrop = true,
 } = defineProps<{
+  open?: boolean
+  showTrigger?: boolean
   title?: string
   description?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   width?: string
   triggerLabel?: string
   triggerVariant?: 'default' | 'primary' | 'danger' | 'ghost'
@@ -30,6 +35,7 @@ const {
 }>()
 
 const emit = defineEmits<{
+  'update:open': [open: boolean]
   open: []
   close: []
   confirm: []
@@ -79,6 +85,7 @@ function openDialog(event?: Event) {
     backdropPressStarted = false
     dialogEl.value.showModal()
     emit('open')
+    emit('update:open', true)
   }
 }
 
@@ -89,6 +96,7 @@ function closeWithCancel() {
   }
   emit('cancel')
   emit('close')
+  emit('update:open', false)
 }
 
 function handleConfirm() {
@@ -98,6 +106,7 @@ function handleConfirm() {
   }
   emit('confirm')
   emit('close')
+  emit('update:open', false)
 }
 
 function handleNativeCancel(event: Event) {
@@ -106,6 +115,9 @@ function handleNativeCancel(event: Event) {
 }
 
 function handleNativeClose() {
+  if (dialogEl.value?.open) {
+    return
+  }
   backdropPressStarted = false
   if (handledClose) {
     handledClose = false
@@ -113,7 +125,28 @@ function handleNativeClose() {
   }
   emit('cancel')
   emit('close')
+  emit('update:open', false)
 }
+
+function syncOpenState(next: boolean | undefined) {
+  if (next === undefined || !dialogEl.value) {
+    return
+  }
+  if (next) {
+    if (!dialogEl.value.open) {
+      handledClose = false
+      backdropPressStarted = false
+      dialogEl.value.showModal()
+      emit('open')
+    }
+  } else if (dialogEl.value.open) {
+    handledClose = true
+    dialogEl.value.close()
+    emit('close')
+  }
+}
+
+watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
 
 function handleBackdropPointerDown(event: PointerEvent) {
   backdropPressStarted = event.target === dialogEl.value
@@ -130,7 +163,7 @@ function handleBackdropClick(event: MouseEvent) {
 
 <template>
   <div class="lu-dialog-host">
-    <span class="lu-dialog-trigger" @click="openDialog">
+    <span v-if="showTrigger" class="lu-dialog-trigger" @click="openDialog">
       <slot name="trigger">
         <LuButton :variant="triggerVariant">{{ triggerLabel }}</LuButton>
       </slot>

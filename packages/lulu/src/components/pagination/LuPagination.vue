@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { buildPaginationModel, clampPage } from '../../utils/pagination'
+import type { LuSize } from '../../types'
 
 const {
   total = 120,
@@ -15,7 +16,7 @@ const {
   modelValue?: number
   currentPage?: number
   siblingCount?: number
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
 }>()
 
 const emit = defineEmits<{
@@ -24,12 +25,27 @@ const emit = defineEmits<{
 }>()
 
 const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0
-const safePageSize = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10
-const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize))
+const totalPages = Math.max(
+  1,
+  Math.ceil(safeTotal / (Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10)),
+)
 const page = ref(clampPage(modelValue ?? currentPage, totalPages))
 const model = computed(() => buildPaginationModel(page.value, totalPages, siblingCount))
 const summaryText = computed(
   () => `第 ${model.value.currentPage} / ${model.value.totalPages} 页 · 共 ${safeTotal} 条`,
+)
+
+watch(
+  () => modelValue,
+  (nextPage) => {
+    if (nextPage === undefined) {
+      return
+    }
+    const clamped = clampPage(nextPage, totalPages)
+    if (clamped !== page.value) {
+      page.value = clamped
+    }
+  },
 )
 
 function goToPage(nextPage: number) {

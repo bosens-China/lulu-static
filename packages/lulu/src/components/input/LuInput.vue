@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../utils/icons'
+import type { LuSize } from '../../types'
 
 const {
   id = '',
@@ -36,7 +37,7 @@ const {
   label?: string
   name?: string
   type?: 'text' | 'email' | 'password' | 'search' | 'url' | 'number' | 'tel'
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   placeholder?: string
   value?: string
   disabled?: boolean

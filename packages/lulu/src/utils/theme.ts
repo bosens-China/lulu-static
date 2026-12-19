@@ -90,7 +90,7 @@ export function buildThemeCssSnippet(config: ThemeConfig): string {
   const font = Math.max(12, Math.min(16, Math.round(config.fontSize)))
 
   return [
-    '/* lulu-for-vuestatic 自定义主题覆盖 */',
+    '/* LuLu Static (@vue-static-template/lulu) 自定义主题覆盖 */',
     ':root {',
     `  --ui-blue: ${preset.lightBlue};`,
     `  --ui-dark-blue: ${preset.lightDarkBlue};`,

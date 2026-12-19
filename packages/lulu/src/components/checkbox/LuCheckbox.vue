@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
+import type { LuSize } from '../../types'
 
 export interface LuCheckboxOption {
   readonly value: string
@@ -25,7 +26,7 @@ const {
   label?: string
   name?: string
   value?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   checked?: boolean
   disabled?: boolean
   indeterminate?: boolean

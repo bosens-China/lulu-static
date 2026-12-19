@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import type { LuSize } from '../../types'
 
 export interface LuRadioOption {
   readonly value: string
@@ -24,7 +25,7 @@ const {
   label?: string
   name?: string
   value?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   checked?: boolean
   disabled?: boolean
   required?: boolean

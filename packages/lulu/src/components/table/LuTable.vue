@@ -35,12 +35,9 @@ const {
 
 const emit = defineEmits<{ pageChange: [page: number] }>()
 
-defineSlots<{
-  toolbar?: () => unknown
-  tbody?: () => unknown
-  body?: () => unknown
-  empty?: () => unknown
-}>()
+type LuTableCellSlot = (props: { row: Record<string, string | number>; value: string | number | undefined; column: LuTableColumn }) => unknown
+
+defineSlots<{ toolbar?: () => unknown; tbody?: () => unknown; body?: () => unknown; empty?: () => unknown } & Record<`cell-${string}`, LuTableCellSlot | undefined>>()
 
 const pagedTbodyEl = useTemplateRef<HTMLTableSectionElement>('pagedTbody')
 const safeSize = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 5
@@ -154,7 +151,7 @@ function nextPage() {
                 v-for="col in columns"
                 :class="[`lu-table-align--${col.align || 'left'}`, col.mono ? 'lu-table-mono' : ''].join(' ')"
               >
-                {{ row[col.key] ?? '—' }}
+                <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]" :column="col">{{ row[col.key] ?? '—' }}</slot>
               </td>
             </tr>
           </tbody>
@@ -173,7 +170,7 @@ function nextPage() {
                     v-for="col in columns"
                     :class="[`lu-table-align--${col.align || 'left'}`, col.mono ? 'lu-table-mono' : ''].join(' ')"
                   >
-                    {{ row[col.key] ?? '—' }}
+                    <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]" :column="col">{{ row[col.key] ?? '—' }}</slot>
                   </td>
                 </tr>
                 <tr v-if="rows.length === 0">

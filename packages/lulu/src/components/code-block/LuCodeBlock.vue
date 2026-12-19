@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
+import LuScrollbar from '../scrollbar/LuScrollbar.vue'
 import { showLightTip } from '../../utils/light-tip'
 
 const {
@@ -85,8 +86,10 @@ async function handleCopy() {
       </button>
     </div>
 
-    <div v-if="highlightedHtml" class="lu-code-body" v-html="highlightedHtml" />
-    <pre v-else class="lu-code-fallback"><code>{{ code }}</code></pre>
+    <LuScrollbar axis="x" overscroll="auto" class="lu-code-scroll">
+      <div v-if="highlightedHtml" class="lu-code-body" v-html="highlightedHtml" />
+      <pre v-else class="lu-code-fallback"><code>{{ code }}</code></pre>
+    </LuScrollbar>
   </div>
 </template>
 
@@ -156,27 +159,33 @@ async function handleCopy() {
   gap: 5px;
 }
 
+.lu-code-scroll {
+  width: 100%;
+}
+
 .lu-code-body {
-  overflow-x: auto;
+  width: max-content;
+  min-width: 100%;
 }
 
 .lu-code-body :deep(pre.shiki) {
   margin: 0;
-  padding: 16px 18px;
+  padding: 14px 18px 16px;
   background-color: transparent !important;
   font-family: var(--ui-font-mono, ui-monospace, monospace);
   font-size: 13px;
   line-height: 1.65;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .lu-code-fallback {
   margin: 0;
-  padding: 16px 18px;
+  width: max-content;
+  min-width: 100%;
+  padding: 14px 18px 16px;
   font-family: var(--ui-font-mono, ui-monospace, monospace);
   font-size: 13px;
   line-height: 1.65;
   color: var(--ui-dark, #4c5161);
-  overflow-x: auto;
 }
 </style>

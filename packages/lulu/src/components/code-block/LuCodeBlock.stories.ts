@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuCodeBlock from './LuCodeBlock.vue'
 
 const sampleCode = `<script setup lang="ts">
-import LuButton from 'lulu-for-vuestatic/LuButton.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
 </script>
 
 <template>

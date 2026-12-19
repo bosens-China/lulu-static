@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { useTemplateRef, watch } from 'vue'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
+import type { LuSize } from '../../types'
 import type { LuIconName } from '../../utils/icons'
 
 const {
+  open,
+  showTrigger = true,
   title = '抽屉面板',
   description = '',
   placement = 'right',
@@ -22,10 +25,12 @@ const {
   triggerIconOnly = false,
   triggerAriaLabel = '',
 } = defineProps<{
+  open?: boolean
+  showTrigger?: boolean
   title?: string
   description?: string
   placement?: 'right' | 'left'
-  size?: 'sm' | 'md' | 'lg'
+  size?: LuSize
   width?: string
   showFooter?: boolean
   confirmText?: string
@@ -34,13 +39,19 @@ const {
   closeOnBackdrop?: boolean
   triggerLabel?: string
   triggerVariant?: 'default' | 'primary' | 'ghost' | 'text'
-  triggerSize?: 'sm' | 'md' | 'lg'
+  triggerSize?: LuSize
   triggerIcon?: LuIconName
   triggerIconOnly?: boolean
   triggerAriaLabel?: string
 }>()
 
-const emit = defineEmits<{ open: []; close: []; confirm: []; cancel: [] }>()
+const emit = defineEmits<{
+  'update:open': [open: boolean]
+  open: []
+  close: []
+  confirm: []
+  cancel: []
+}>()
 
 defineSlots<{
   trigger?: () => unknown
@@ -80,6 +91,7 @@ function openDrawer(event?: Event) {
     backdropPressStarted = false
     drawerEl.value.showModal()
     emit('open')
+    emit('update:open', true)
   }
 }
 
@@ -89,6 +101,7 @@ function closeDrawer() {
     drawerEl.value.close('cancel')
     emit('cancel')
     emit('close')
+    emit('update:open', false)
   }
 }
 
@@ -99,6 +112,7 @@ function confirmDrawer() {
   }
   emit('confirm')
   emit('close')
+  emit('update:open', false)
 }
 
 function handleNativeCancel(event: Event) {
@@ -107,6 +121,9 @@ function handleNativeCancel(event: Event) {
 }
 
 function handleNativeClose() {
+  if (drawerEl.value?.open) {
+    return
+  }
   backdropPressStarted = false
   if (handledClose) {
     handledClose = false
@@ -114,7 +131,28 @@ function handleNativeClose() {
   }
   emit('cancel')
   emit('close')
+  emit('update:open', false)
 }
+
+function syncOpenState(next: boolean | undefined) {
+  if (next === undefined || !drawerEl.value) {
+    return
+  }
+  if (next) {
+    if (!drawerEl.value.open) {
+      handledClose = false
+      backdropPressStarted = false
+      drawerEl.value.showModal()
+      emit('open')
+    }
+  } else if (drawerEl.value.open) {
+    handledClose = true
+    drawerEl.value.close()
+    emit('close')
+  }
+}
+
+watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
 
 function handleBackdropPointerDown(event: PointerEvent) {
   backdropPressStarted = event.target === drawerEl.value
@@ -131,7 +169,7 @@ function handleBackdropClick(event: MouseEvent) {
 
 <template>
   <span class="lu-drawer-host">
-    <span class="lu-drawer-trigger-slot" @click="openDrawer">
+    <span v-if="showTrigger" class="lu-drawer-trigger-slot" @click="openDrawer">
       <slot name="trigger">
         <LuButton
           :variant="triggerVariant"

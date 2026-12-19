@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef } from 'vue'
+import { ref, useId, useTemplateRef, watch } from 'vue'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
 
 const {
+  open,
+  showTrigger = true,
   title = '',
   description = '',
   triggerLabel = '打开气泡',
@@ -14,6 +16,8 @@ const {
   cancelText = '取消',
   confirmVariant = 'primary',
 } = defineProps<{
+  open?: boolean
+  showTrigger?: boolean
   title?: string
   description?: string
   triggerLabel?: string
@@ -26,6 +30,7 @@ const {
 }>()
 
 const emit = defineEmits<{
+  'update:open': [open: boolean]
   open: []
   close: []
   confirm: []
@@ -47,17 +52,22 @@ let positionListenersAttached = false
 let wasOpenOnPress = false
 
 function placePanel() {
-  const trigger = triggerWrap.value
   const panel = panelEl.value
-  if (!trigger || !panel || typeof window === 'undefined') {
+  const anchor = triggerWrap.value ?? panel?.parentElement ?? null
+  if (!anchor || !panel || typeof window === 'undefined') {
     return
   }
-  const rect = trigger.getBoundingClientRect()
+  const rect = anchor.getBoundingClientRect()
   const panelRect = panel.getBoundingClientRect()
   const gap = 8
   const pad = 8
   const vw = window.innerWidth
   const vh = window.innerHeight
+  if (!triggerWrap.value && rect.width === 0 && rect.height === 0 && rect.top === 0 && rect.left === 0) {
+    panel.style.left = `${Math.max(pad, (vw - panelRect.width) / 2)}px`
+    panel.style.top = `${Math.max(pad, (vh - panelRect.height) / 2)}px`
+    return
+  }
 
   let resolved = placement
   if (resolved === 'bottom' && rect.bottom + gap + panelRect.height + pad > vh && rect.top > vh - rect.bottom) {
@@ -128,6 +138,32 @@ function onTriggerPointerDown() {
   wasOpenOnPress = Boolean(isOpen.value || panelEl.value?.matches(':popover-open'))
 }
 
+function showPanel() {
+  const panel = panelEl.value as (HTMLElement & { showPopover?: () => void }) | null
+  if (!panel) {
+    return
+  }
+  wasOpenOnPress = false
+  if (typeof panel.showPopover === 'function') {
+    try {
+      if (!panel.matches(':popover-open')) {
+        panel.showPopover()
+      }
+    } catch {
+      // Ignore if already open
+    }
+    placePanel()
+  } else if (!isOpen.value) {
+    isOpen.value = true
+    placePanel()
+    attachPositionListeners()
+    emit('open')
+    if (open !== true) {
+      emit('update:open', true)
+    }
+  }
+}
+
 function hidePanel() {
   const panel = panelEl.value as (HTMLElement & { hidePopover?: () => void }) | null
   detachPositionListeners()
@@ -139,6 +175,12 @@ function hidePanel() {
     } catch {
       // Ignore if already dismissed
     }
+  } else if (isOpen.value) {
+    isOpen.value = false
+    emit('close')
+    if (open !== false) {
+      emit('update:open', false)
+    }
   }
 }
 
@@ -147,8 +189,7 @@ function togglePopover(event?: Event) {
     wasOpenOnPress = false
     return
   }
-  const panel = panelEl.value as (HTMLElement & { showPopover?: () => void; hidePopover?: () => void }) | null
-  if (!panel) {
+  if (!panelEl.value) {
     return
   }
   if (wasOpenOnPress) {
@@ -160,8 +201,7 @@ function togglePopover(event?: Event) {
     hidePanel()
     return
   }
-  panel.showPopover?.()
-  placePanel()
+  showPanel()
 }
 
 function onNativeToggle(event: Event) {
@@ -176,6 +216,9 @@ function onNativeToggle(event: Event) {
     detachPositionListeners()
     emit('close')
   }
+  if (open !== opened) {
+    emit('update:open', opened)
+  }
 }
 
 function handleCancel() {
@@ -189,11 +232,25 @@ function handleConfirm() {
   hidePanel()
   emit('confirm')
 }
+
+function syncOpenState(next: boolean | undefined) {
+  if (next === undefined || !panelEl.value) {
+    return
+  }
+  if (next) {
+    showPanel()
+  } else {
+    hidePanel()
+  }
+}
+
+watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
 </script>
 
 <template>
   <span class="lu-popover-host">
     <span
+      v-if="showTrigger"
       ref="triggerRef"
       class="lu-popover-trigger"
       @pointerdown="onTriggerPointerDown"
