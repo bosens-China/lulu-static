@@ -1,36 +1,57 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, useTemplateRef, watchEffect } from 'vue'
 import { clampRangeValue, computeRangePercent } from '../../utils/range'
 
 const {
+  id = '',
   label = '',
   name = '',
   min = 0,
   max = 100,
   step = 1,
+  modelValue,
   value = 50,
   unit = '',
   disabled = false,
 } = defineProps<{
+  id?: string
   label?: string
   name?: string
   min?: number
   max?: number
   step?: number
+  modelValue?: number
   value?: number
   unit?: string
   disabled?: boolean
 }>()
 
 const emit = defineEmits<{
+  'update:modelValue': [value: number]
   change: [value: number]
 }>()
 
-const rangeId = useId()
-const currentValue = ref(clampRangeValue(value, min, max, step))
+const fallbackId = useId()
+const inputEl = useTemplateRef<HTMLInputElement>('inputEl')
+const initialValue = clampRangeValue(modelValue ?? value, min, max, step)
+const currentValue = ref(initialValue)
 const percent = computed(() => computeRangePercent(currentValue.value, min, max))
 const displayValue = computed(() => `${currentValue.value}${unit}`)
 const trackStyle = computed(() => `--_range-percent: ${percent.value}%`)
+
+watchEffect((onCleanup) => {
+  const form = inputEl.value?.form
+  if (!form) {
+    return
+  }
+  const onFormReset = () => {
+    currentValue.value = initialValue
+  }
+  form.addEventListener('reset', onFormReset)
+  onCleanup(() => {
+    form.removeEventListener('reset', onFormReset)
+  })
+})
 
 function handleInput(event: Event) {
   const target = event.target as HTMLInputElement | null
@@ -39,6 +60,7 @@ function handleInput(event: Event) {
   }
   const next = clampRangeValue(Number(target.value), min, max, step)
   currentValue.value = next
+  emit('update:modelValue', next)
   emit('change', next)
 }
 </script>
@@ -46,19 +68,20 @@ function handleInput(event: Event) {
 <template>
   <div class="lu-range-field" :class="disabled ? 'lu-range-field--disabled' : undefined">
     <div class="lu-range-header">
-      <label v-if="label" :for="rangeId" class="lu-range-label">{{ label }}</label>
-      <output :for="rangeId" class="lu-range-output">{{ displayValue }}</output>
+      <label v-if="label" :for="id || fallbackId" class="lu-range-label">{{ label }}</label>
+      <output :for="id || fallbackId" class="lu-range-output">{{ displayValue }}</output>
     </div>
     <div class="lu-range-control" :style="trackStyle">
       <input
-        :id="rangeId"
+        ref="inputEl"
+        :id="id || fallbackId"
         type="range"
         class="lu-range-input"
         :name="name || undefined"
         :min="min"
         :max="max"
         :step="step"
-        :value="currentValue"
+        :value="initialValue"
         :disabled="disabled"
         :aria-label="label || '滑块调节'"
         @input="handleInput"

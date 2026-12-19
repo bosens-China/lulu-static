@@ -4,6 +4,7 @@ import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../utils/icons'
 
 const {
+  id = '',
   label = '',
   name = '',
   type = 'text',
@@ -31,6 +32,7 @@ const {
   autocomplete = '',
   inputmode,
 } = defineProps<{
+  id?: string
   label?: string
   name?: string
   type?: 'text' | 'email' | 'password' | 'search' | 'url' | 'number' | 'tel'
@@ -64,31 +66,30 @@ defineSlots<{
   suffix?: () => unknown
 }>()
 
-const inputId = useId()
+const fallbackId = useId()
 const descId = useId()
-const boxClass = [
-  'lu-input-box',
-  `lu-input-box--${size}`,
-  error ? 'lu-input-box--error' : '',
-  disabled ? 'lu-input-box--disabled' : '',
-]
-  .filter(Boolean)
-  .join(' ')
 </script>
 
 <template>
   <div class="lu-field" :style="width ? `width: ${width}` : undefined">
-    <label v-if="label" :for="inputId" class="lu-field-label">
+    <label v-if="label" :for="id || fallbackId" class="lu-field-label">
       <span>{{ label }}</span>
       <span v-if="required" class="lu-field-required" aria-hidden="true">*</span>
     </label>
-    <div :class="boxClass">
+    <div
+      class="lu-input-box"
+      :class="[
+        `lu-input-box--${size}`,
+        error ? 'lu-input-box--error' : '',
+        disabled ? 'lu-input-box--disabled' : '',
+      ]"
+    >
       <span v-if="prefixIcon" class="lu-input-icon" aria-hidden="true">
         <LuIcon :name="prefixIcon" :size="16" />
       </span>
       <span class="lu-input-affix lu-input-prefix"><slot name="prefix" /></span>
       <input
-        :id="inputId"
+        :id="id || fallbackId"
         class="lu-input"
         :type="type"
         :name="name || undefined"
@@ -168,7 +169,7 @@ const boxClass = [
 }
 
 .lu-input-box--sm {
-  height: var(--lu-input-height, calc(var(--ui-component-height, 40px) - 6px));
+  height: var(--lu-input-height, calc(var(--ui-component-height, 40px) - 8px));
   padding: 0 var(--lu-input-padding-x, 9px);
 }
 
@@ -180,7 +181,11 @@ const boxClass = [
 .lu-input-box--error {
   border-color: var(--ui-red, #eb4646);
 
-  &:focus-within {
+  &:hover:not(.lu-input-box--disabled) {
+    border-color: var(--ui-red, #eb4646);
+  }
+
+  &:focus-within:not(.lu-input-box--disabled) {
     border-color: var(--ui-red, #eb4646);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-red, #eb4646) 20%, transparent);
   }

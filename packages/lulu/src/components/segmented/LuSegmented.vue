@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { ref, useId, useTemplateRef, watchEffect } from 'vue'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../utils/icons'
 
@@ -36,9 +36,23 @@ const emit = defineEmits<{
 }>()
 
 const groupId = useId()
-const groupName = name || `lu-seg-${groupId}`
+const rootEl = useTemplateRef<HTMLDivElement>('rootEl')
 const initialValue = modelValue ?? (defaultValue || options[0]?.value || '')
 const activeValue = ref(initialValue)
+
+watchEffect((onCleanup) => {
+  const form = rootEl.value?.querySelector<HTMLInputElement>('input')?.form ?? rootEl.value?.closest('form')
+  if (!form) {
+    return
+  }
+  const onFormReset = () => {
+    activeValue.value = initialValue
+  }
+  form.addEventListener('reset', onFormReset)
+  onCleanup(() => {
+    form.removeEventListener('reset', onFormReset)
+  })
+})
 
 function selectOption(val: string, isOptDisabled?: boolean) {
   if (disabled || isOptDisabled) {
@@ -52,8 +66,13 @@ function selectOption(val: string, isOptDisabled?: boolean) {
 
 <template>
   <div
+    ref="rootEl"
     class="lu-segmented"
-    :class="`lu-segmented--${size}${block ? ' lu-segmented--block' : ''}${disabled ? ' lu-segmented--disabled' : ''}`"
+    :class="[
+      `lu-segmented--${size}`,
+      block ? 'lu-segmented--block' : '',
+      disabled ? 'lu-segmented--disabled' : '',
+    ]"
     role="radiogroup"
     :aria-label="ariaLabel"
   >
@@ -61,14 +80,17 @@ function selectOption(val: string, isOptDisabled?: boolean) {
       v-for="opt in options"
       :key="opt.value"
       class="lu-segmented-item"
-      :class="activeValue === opt.value ? 'lu-segmented-item--active' : (disabled || opt.disabled ? 'lu-segmented-item--disabled' : undefined)"
+      :class="{
+        'lu-segmented-item--active': activeValue === opt.value,
+        'lu-segmented-item--disabled': disabled || opt.disabled,
+      }"
     >
       <input
         type="radio"
         class="lu-segmented-input"
-        :name="groupName"
+        :name="name || `lu-seg-${groupId}`"
         :value="opt.value"
-        :checked="activeValue === opt.value"
+        :checked="opt.value === initialValue"
         :disabled="disabled || opt.disabled"
         @change="selectOption(opt.value, opt.disabled)"
       />
@@ -105,7 +127,7 @@ function selectOption(val: string, isOptDisabled?: boolean) {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: calc(var(--ui-component-height, 36px) - 6px);
+  height: calc(var(--ui-component-height, 40px) - 8px);
   padding: 0 12px;
   border-radius: var(--lu-segmented-radius, var(--ui-radius, 4px));
   font-size: calc(var(--ui-font, 14px) - 0.5px);
@@ -134,13 +156,13 @@ function selectOption(val: string, isOptDisabled?: boolean) {
 }
 
 .lu-segmented--sm .lu-segmented-item {
-  height: 26px;
+  height: calc(var(--ui-component-height, 40px) - 14px);
   padding: 0 10px;
   font-size: 12.5px;
 }
 
 .lu-segmented--lg .lu-segmented-item {
-  height: 36px;
+  height: calc(var(--ui-component-height, 40px) - 2px);
   padding: 0 16px;
   font-size: 14.5px;
 }
@@ -156,6 +178,10 @@ function selectOption(val: string, isOptDisabled?: boolean) {
 .lu-segmented-item--disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.lu-segmented--disabled .lu-segmented-item--disabled {
+  opacity: 1;
 }
 
 .lu-segmented-input {

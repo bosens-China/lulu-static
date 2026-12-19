@@ -22,19 +22,14 @@ defineSlots<{
   default?: () => unknown
   extra?: () => unknown
 }>()
-
-const rootClasses = [
-  'lu-form-item',
-  `lu-form-item--${layout}`,
-  error ? 'lu-form-item--error' : '',
-].filter(Boolean).join(' ')
-
-const rootStyle =
-  layout === 'horizontal' && labelWidth ? `--lu-form-item-label-width: ${labelWidth}` : undefined
 </script>
 
 <template>
-  <div :class="rootClasses" :style="rootStyle">
+  <div
+    class="lu-form-item"
+    :class="[`lu-form-item--${layout}`, error ? 'lu-form-item--error' : '']"
+    :style="layout === 'horizontal' && labelWidth ? `--lu-form-item-label-width: ${labelWidth}` : undefined"
+  >
     <div class="lu-form-item-head">
       <label class="lu-form-item-label" :for="forId || undefined">
         <slot name="label">{{ label }}</slot>

@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuSegmented from './LuSegmented.vue'
 
 const meta: Meta<typeof LuSegmented> = {
-  title: 'Form/LuSegmented',
+  title: '表单/LuSegmented',
   component: LuSegmented,
+  tags: ['autodocs'],
   args: {
     defaultValue: 'week',
     size: 'md',

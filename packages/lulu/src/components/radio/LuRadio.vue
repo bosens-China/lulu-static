@@ -8,6 +8,7 @@ export interface LuRadioOption {
 }
 
 const {
+  id = '',
   label = '',
   name = '',
   value = '',
@@ -19,6 +20,7 @@ const {
   defaultValue = '',
   direction = 'horizontal',
 } = defineProps<{
+  id?: string
   label?: string
   name?: string
   value?: string
@@ -35,12 +37,7 @@ defineSlots<{
   default?: () => unknown
 }>()
 
-const radioId = useId()
-const groupName = name || `lu-radio-${radioId}`
-const sizeClass = `lu-radio--${size}`
-const singleLabelClass = ['lu-radio', sizeClass, disabled ? 'lu-radio--disabled' : '']
-  .filter(Boolean)
-  .join(' ')
+const fallbackId = useId()
 </script>
 
 <template>
@@ -49,19 +46,20 @@ const singleLabelClass = ['lu-radio', sizeClass, disabled ? 'lu-radio--disabled'
     class="lu-radio-group"
     :class="`lu-radio-group--${direction}`"
     role="radiogroup"
+    :data-lu-label="label || name || undefined"
   >
     <label
       v-for="(opt, idx) in options"
       :key="opt.value"
-      :for="`${radioId}-${idx}`"
+      :for="`${id || fallbackId}-${idx}`"
       class="lu-radio"
-      :class="[sizeClass, disabled || opt.disabled ? 'lu-radio--disabled' : '']"
+      :class="[`lu-radio--${size}`, disabled || opt.disabled ? 'lu-radio--disabled' : '']"
     >
       <input
-        :id="`${radioId}-${idx}`"
+        :id="`${id || fallbackId}-${idx}`"
         type="radio"
         class="lu-radio-input"
-        :name="groupName"
+        :name="name || `lu-radio-${fallbackId}`"
         :value="opt.value"
         :checked="opt.value === defaultValue"
         :disabled="disabled || opt.disabled"
@@ -70,9 +68,14 @@ const singleLabelClass = ['lu-radio', sizeClass, disabled ? 'lu-radio--disabled'
       <span class="lu-radio-label">{{ opt.label }}</span>
     </label>
   </div>
-  <label v-else :for="radioId" :class="singleLabelClass">
+  <label
+    v-else
+    :for="id || fallbackId"
+    class="lu-radio"
+    :class="[`lu-radio--${size}`, disabled ? 'lu-radio--disabled' : '']"
+  >
     <input
-      :id="radioId"
+      :id="id || fallbackId"
       type="radio"
       class="lu-radio-input"
       :name="name || undefined"
@@ -80,6 +83,7 @@ const singleLabelClass = ['lu-radio', sizeClass, disabled ? 'lu-radio--disabled'
       :checked="checked"
       :disabled="disabled"
       :required="required"
+      :data-lu-label="label || name || undefined"
     />
     <span class="lu-radio-label">
       <slot>{{ label }}</slot>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { ref, useId } from 'vue'
 
 export interface LuCheckboxOption {
   readonly value: string
@@ -8,6 +8,7 @@ export interface LuCheckboxOption {
 }
 
 const {
+  id = '',
   label = '',
   name = '',
   value = 'on',
@@ -20,6 +21,7 @@ const {
   defaultValues = [],
   direction = 'horizontal',
 } = defineProps<{
+  id?: string
   label?: string
   name?: string
   value?: string
@@ -37,14 +39,12 @@ defineSlots<{
   default?: () => unknown
 }>()
 
-const checkboxId = useId()
-const inputClass = ['lu-checkbox-input', indeterminate ? 'lu-checkbox-input--indeterminate' : '']
-  .filter(Boolean)
-  .join(' ')
-const sizeClass = `lu-checkbox--${size}`
-const singleLabelClass = ['lu-checkbox', sizeClass, disabled ? 'lu-checkbox--disabled' : '']
-  .filter(Boolean)
-  .join(' ')
+const fallbackId = useId()
+const isIndeterminate = ref(indeterminate)
+
+function clearIndeterminate() {
+  isIndeterminate.value = false
+}
 </script>
 
 <template>
@@ -53,16 +53,18 @@ const singleLabelClass = ['lu-checkbox', sizeClass, disabled ? 'lu-checkbox--dis
     class="lu-checkbox-group"
     :class="`lu-checkbox-group--${direction}`"
     role="group"
+    :data-lu-required="required ? 'true' : undefined"
+    :data-lu-label="label || name || undefined"
   >
     <label
       v-for="(opt, idx) in options"
       :key="opt.value"
-      :for="`${checkboxId}-${idx}`"
+      :for="`${id || fallbackId}-${idx}`"
       class="lu-checkbox"
-      :class="[sizeClass, disabled || opt.disabled ? 'lu-checkbox--disabled' : '']"
+      :class="[`lu-checkbox--${size}`, disabled || opt.disabled ? 'lu-checkbox--disabled' : '']"
     >
       <input
-        :id="`${checkboxId}-${idx}`"
+        :id="`${id || fallbackId}-${idx}`"
         type="checkbox"
         class="lu-checkbox-input"
         :name="name || undefined"
@@ -75,20 +77,36 @@ const singleLabelClass = ['lu-checkbox', sizeClass, disabled ? 'lu-checkbox--dis
   </div>
   <label
     v-else
-    :for="checkboxId"
-    :class="singleLabelClass"
+    :for="id || fallbackId"
+    class="lu-checkbox"
+    :class="[`lu-checkbox--${size}`, disabled ? 'lu-checkbox--disabled' : '']"
   >
     <input
-      :id="checkboxId"
+      v-if="indeterminate"
+      :id="id || fallbackId"
       type="checkbox"
-      :class="inputClass"
+      class="lu-checkbox-input"
+      :class="{ 'lu-checkbox-input--indeterminate': isIndeterminate }"
       :name="name || undefined"
       :value="value"
       :checked="checked"
       :disabled="disabled"
       :required="required"
       :data-lu-label="label || name || undefined"
-      :aria-checked="indeterminate ? 'mixed' : undefined"
+      :aria-checked="isIndeterminate ? 'mixed' : undefined"
+      @change="clearIndeterminate"
+    />
+    <input
+      v-else
+      :id="id || fallbackId"
+      type="checkbox"
+      class="lu-checkbox-input"
+      :name="name || undefined"
+      :value="value"
+      :checked="checked"
+      :disabled="disabled"
+      :required="required"
+      :data-lu-label="label || name || undefined"
     />
     <span class="lu-checkbox-label">
       <slot>{{ label }}</slot>

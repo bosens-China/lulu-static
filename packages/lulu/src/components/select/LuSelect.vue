@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { useId } from 'vue'
 
 export interface LuSelectOption {
   value: string
@@ -8,78 +8,81 @@ export interface LuSelectOption {
 }
 
 const {
+  id = '',
   label = '',
   name = '',
   size = 'md',
   options = [],
+  modelValue,
   value = '',
   placeholder = '',
   disabled = false,
   required = false,
   error = '',
   hint = '',
+  ariaLabel = '',
 } = defineProps<{
+  id?: string
   label?: string
   name?: string
   size?: 'sm' | 'md' | 'lg'
   options?: readonly LuSelectOption[]
+  modelValue?: string
   value?: string
   placeholder?: string
   disabled?: boolean
   required?: boolean
   error?: string
   hint?: string
+  ariaLabel?: string
 }>()
 
 const emit = defineEmits<{
+  'update:modelValue': [value: string]
   change: [value: string]
 }>()
 
-const selectId = useId()
+const fallbackId = useId()
 const descId = useId()
-const currentValue = ref(value)
-const wrapClass = [
-  'lu-select-wrap',
-  `lu-select-wrap--${size}`,
-  error ? 'lu-select-wrap--error' : '',
-]
-  .filter(Boolean)
-  .join(' ')
 
 function handleChange(event: Event) {
   const target = event.target as HTMLSelectElement | null
   if (!target) {
     return
   }
-  currentValue.value = target.value
+  emit('update:modelValue', target.value)
   emit('change', target.value)
 }
 </script>
 
 <template>
   <div class="lu-select-field">
-    <label v-if="label" :for="selectId" class="lu-select-label">
+    <label v-if="label" :for="id || fallbackId" class="lu-select-label">
       <span>{{ label }}</span>
       <span v-if="required" class="lu-select-required" aria-hidden="true">*</span>
     </label>
-    <div :class="wrapClass">
+    <div
+      class="lu-select-wrap"
+      :class="[`lu-select-wrap--${size}`, error ? 'lu-select-wrap--error' : '']"
+    >
       <select
-        :id="selectId"
+        :id="id || fallbackId"
         class="lu-select"
         :name="name || undefined"
         :disabled="disabled"
         :required="required"
-        :data-lu-label="label || name || undefined"
+        :aria-label="ariaLabel || (!label ? placeholder || name || undefined : undefined)"
+        :data-lu-label="label || ariaLabel || name || undefined"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error || hint ? descId : undefined"
         @change="handleChange"
       >
-        <option v-if="placeholder" value="" :selected="currentValue === ''">{{ placeholder }}</option>
+        <option v-if="placeholder" value="" :selected="(modelValue ?? value) === ''">{{ placeholder }}</option>
         <option
           v-for="opt in options"
           :value="opt.value"
           :disabled="opt.disabled"
-          :selected="opt.value === currentValue"
+          :selected="opt.value === (modelValue ?? value)"
         >
           {{ opt.label }}
         </option>
@@ -156,7 +159,7 @@ function handleChange(event: Event) {
 }
 
 .lu-select-wrap--sm .lu-select {
-  height: var(--lu-select-height, calc(var(--ui-component-height, 40px) - 6px));
+  height: var(--lu-select-height, calc(var(--ui-component-height, 40px) - 8px));
   padding: 0 30px 0 9px;
   font-size: calc(var(--ui-font, 14px) - 1px);
 }
@@ -179,6 +182,15 @@ function handleChange(event: Event) {
 
 .lu-select-wrap--error .lu-select {
   border-color: var(--ui-red, #eb4646);
+
+  &:hover:not(:disabled) {
+    border-color: var(--ui-red, #eb4646);
+  }
+
+  &:focus:not(:disabled) {
+    border-color: var(--ui-red, #eb4646);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-red, #eb4646) 20%, transparent);
+  }
 }
 
 .lu-select-arrow {

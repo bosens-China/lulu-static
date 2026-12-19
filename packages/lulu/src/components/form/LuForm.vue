@@ -37,9 +37,9 @@ defineSlots<{
 
 const formEl = useTemplateRef<HTMLFormElement>('formEl')
 const errorTip = ref('')
-const errorCount = ref(0)
-const submittedOk = ref(false)
 const dirtyFields = new Set<string>()
+const CONTROL_SELECTOR =
+  'input[name]:not(:disabled), textarea[name]:not(:disabled), select[name]:not(:disabled)'
 
 type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
@@ -54,7 +54,7 @@ function isFormControl(el: EventTarget | null): el is FormControl {
 function collectValues(form: HTMLFormElement): Record<string, FormFieldValue> {
   const values: Record<string, FormFieldValue> = {}
   const checkboxCountByName = new Map<string, number>()
-  const controls = Array.from(form.querySelectorAll<FormControl>('input[name], textarea[name], select[name]'))
+  const controls = Array.from(form.querySelectorAll<FormControl>(CONTROL_SELECTOR))
 
   for (const el of controls) {
     if (el instanceof HTMLInputElement && el.type === 'checkbox') {
@@ -64,7 +64,9 @@ function collectValues(form: HTMLFormElement): Record<string, FormFieldValue> {
 
   for (const el of controls) {
     if (el instanceof HTMLInputElement && el.type === 'checkbox') {
-      if ((checkboxCountByName.get(el.name) ?? 1) > 1) {
+      const isGroup =
+        (checkboxCountByName.get(el.name) ?? 1) > 1 || Boolean(el.closest('.lu-checkbox-group'))
+      if (isGroup) {
         const list = Array.isArray(values[el.name]) ? [...(values[el.name] as string[])] : []
         if (el.checked) {
           list.push(el.value)
@@ -79,6 +81,11 @@ function collectValues(form: HTMLFormElement): Record<string, FormFieldValue> {
       } else if (!(el.name in values)) {
         values[el.name] = ''
       }
+    } else if (
+      el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLInputElement && el.type === 'password')
+    ) {
+      values[el.name] = el.value
     } else {
       values[el.name] = el.value.trim()
     }
@@ -86,18 +93,37 @@ function collectValues(form: HTMLFormElement): Record<string, FormFieldValue> {
   return values
 }
 
-function renderControlInlineError(control: HTMLElement, message: string) {
+function renderControlInlineError(control: FormControl, message: string) {
   const host =
     control.closest(
-      '.lu-field, .lu-textarea-field, .lu-select-field, .lu-checkbox-group, .lu-radio-group, .lu-form-item-control, .lu-form-item',
+      '.lu-field, .lu-textarea-field, .lu-select-field, .lu-switch-field, .lu-checkbox-group, .lu-radio-group, .lu-form-item-control, .lu-form-item',
     ) ?? control.parentElement
   if (!host) {
     return
   }
+  const isGroupInput =
+    control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')
+  const targets: HTMLElement[] =
+    isGroupInput && control.name && formEl.value
+      ? Array.from(
+          formEl.value.querySelectorAll<HTMLInputElement>(`input[type="${control.type}"]`),
+        ).filter((el) => el.name === control.name)
+      : [control]
+  const switchBtn = control.classList.contains('lu-switch-native')
+    ? control.closest('.lu-switch-wrap')?.querySelector<HTMLElement>('[role="switch"]')
+    : null
+  if (switchBtn) {
+    targets.push(switchBtn)
+  }
+
   if (message) {
-    control.setAttribute('aria-invalid', 'true')
+    for (const target of targets) {
+      target.setAttribute('aria-invalid', 'true')
+    }
   } else {
-    control.removeAttribute('aria-invalid')
+    for (const target of targets) {
+      target.removeAttribute('aria-invalid')
+    }
   }
 
   let msgEl = host.querySelector<HTMLParagraphElement>(':scope > .lu-form-inline-err')
@@ -127,7 +153,9 @@ function buildRuleForControl(control: FormControl): FieldValidationRule {
   const maxLenAttr = control.getAttribute('maxlength')
   const minAttr = control.getAttribute('min')
   const maxAttr = control.getAttribute('max')
-  const groupHost = control.closest<HTMLElement>('[data-lu-min-checked]')
+  const groupHost = control.closest<HTMLElement>(
+    '[data-lu-min-checked], [data-lu-required], .lu-checkbox-group, .lu-radio-group',
+  )
   const minCheckedAttr = groupHost?.dataset.luMinChecked
 
   return {
@@ -144,6 +172,9 @@ function buildRuleForControl(control: FormControl): FieldValidationRule {
     matchField: control.dataset.luMatch || undefined,
     matchMessage: control.dataset.luMatchMsg || undefined,
     minChecked: minCheckedAttr ? Number(minCheckedAttr) : undefined,
+    preserveWhitespace:
+      control instanceof HTMLTextAreaElement ||
+      (control instanceof HTMLInputElement && control.type === 'password'),
   }
 }
 
@@ -162,7 +193,7 @@ function handleFieldBlur(event: Event) {
     return
   }
   const form = formEl.value
-  if (!form || !isFormControl(event.target) || !event.target.name) {
+  if (!form || !isFormControl(event.target) || !event.target.name || event.target.disabled) {
     return
   }
   dirtyFields.add(event.target.name)
@@ -171,7 +202,7 @@ function handleFieldBlur(event: Event) {
 
 function handleFieldInput(event: Event) {
   const form = formEl.value
-  if (!form || !isFormControl(event.target) || !event.target.name) {
+  if (!form || !isFormControl(event.target) || !event.target.name || event.target.disabled) {
     return
   }
   if (validateOn === 'input' || dirtyFields.has(event.target.name)) {
@@ -179,7 +210,13 @@ function handleFieldInput(event: Event) {
     const targetName = event.target.name
     validateControl(event.target, values)
     form.querySelectorAll<HTMLElement>('[data-lu-match]').forEach((dep) => {
-      if (isFormControl(dep) && dep.dataset.luMatch === targetName && dep.name && dirtyFields.has(dep.name)) {
+      if (
+        isFormControl(dep) &&
+        !dep.disabled &&
+        dep.dataset.luMatch === targetName &&
+        dep.name &&
+        dirtyFields.has(dep.name)
+      ) {
         validateControl(dep, values)
       }
     })
@@ -191,7 +228,7 @@ function handleSubmit() {
   if (!form) {
     return
   }
-  const controls = Array.from(form.querySelectorAll<FormControl>('input[name], textarea[name], select[name]'))
+  const controls = Array.from(form.querySelectorAll<FormControl>(CONTROL_SELECTOR))
   const values = collectValues(form)
   const seenNames = new Set<string>()
   const errors: Record<string, string> = {}
@@ -217,17 +254,17 @@ function handleSubmit() {
 
   const totalErrors = Object.keys(errors).length
   if (totalErrors > 0) {
-    submittedOk.value = false
-    errorCount.value = totalErrors
     errorTip.value = totalErrors > 1 ? `${firstErrorMsg}（共 ${totalErrors} 项需修正）` : firstErrorMsg
-    firstInvalidControl?.focus()
+    const focusTarget = firstInvalidControl?.classList.contains('lu-switch-native')
+      ? firstInvalidControl.closest('.lu-switch-wrap')?.querySelector<HTMLElement>('[role="switch"]') ??
+        firstInvalidControl
+      : firstInvalidControl
+    focusTarget?.focus()
     emit('invalidSubmit', firstErrorMsg, errors)
     return
   }
 
   errorTip.value = ''
-  errorCount.value = 0
-  submittedOk.value = true
   emit('validSubmit', values)
 }
 
@@ -239,8 +276,6 @@ function handleReset() {
   }
   dirtyFields.clear()
   errorTip.value = ''
-  errorCount.value = 0
-  submittedOk.value = false
   emit('reset')
 }
 </script>

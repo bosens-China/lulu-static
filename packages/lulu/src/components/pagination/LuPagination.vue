@@ -5,26 +5,31 @@ import { buildPaginationModel, clampPage } from '../../utils/pagination'
 const {
   total = 120,
   pageSize = 10,
+  modelValue,
   currentPage = 1,
   siblingCount = 1,
   size = 'md',
 } = defineProps<{
   total?: number
   pageSize?: number
+  modelValue?: number
   currentPage?: number
   siblingCount?: number
   size?: 'sm' | 'md' | 'lg'
 }>()
 
 const emit = defineEmits<{
+  'update:modelValue': [page: number]
   change: [page: number]
 }>()
 
-const totalPages = Math.max(1, Math.ceil(total / Math.max(1, pageSize)))
-const page = ref(clampPage(currentPage, totalPages))
+const safeTotal = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0
+const safePageSize = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 10
+const totalPages = Math.max(1, Math.ceil(safeTotal / safePageSize))
+const page = ref(clampPage(modelValue ?? currentPage, totalPages))
 const model = computed(() => buildPaginationModel(page.value, totalPages, siblingCount))
 const summaryText = computed(
-  () => `第 ${model.value.currentPage} / ${model.value.totalPages} 页 · 共 ${total} 条`,
+  () => `第 ${model.value.currentPage} / ${model.value.totalPages} 页 · 共 ${safeTotal} 条`,
 )
 
 function goToPage(nextPage: number) {
@@ -33,6 +38,7 @@ function goToPage(nextPage: number) {
     return
   }
   page.value = clamped
+  emit('update:modelValue', clamped)
   emit('change', clamped)
 }
 

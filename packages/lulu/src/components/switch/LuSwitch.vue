@@ -1,75 +1,144 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId, useTemplateRef, watchEffect } from 'vue'
 
 const {
+  id = '',
   label = '',
+  name = '',
+  value = 'on',
   size = 'md',
+  modelValue,
   checked = false,
   disabled = false,
+  required = false,
   onLabel = '已开启',
   offLabel = '已关闭',
   showStatus = false,
 } = defineProps<{
+  id?: string
   label?: string
+  name?: string
+  value?: string
   size?: 'sm' | 'md' | 'lg'
+  modelValue?: boolean
   checked?: boolean
   disabled?: boolean
+  required?: boolean
   onLabel?: string
   offLabel?: string
   showStatus?: boolean
 }>()
 
 const emit = defineEmits<{
+  'update:modelValue': [checked: boolean]
   change: [checked: boolean]
 }>()
 
-const enabled = ref(checked)
+const fallbackId = useId()
+const switchInput = useTemplateRef<HTMLInputElement>('switchInput')
+const initialChecked = modelValue ?? checked
+const enabled = ref(initialChecked)
 const ariaChecked = computed(() => (enabled.value ? 'true' : 'false'))
 const statusText = computed(() => (enabled.value ? onLabel : offLabel))
-const wrapClass = [
-  'lu-switch-wrap',
-  `lu-switch-wrap--${size}`,
-  disabled ? 'lu-switch-wrap--disabled' : '',
-]
-  .filter(Boolean)
-  .join(' ')
+
+watchEffect((onCleanup) => {
+  const form = switchInput.value?.form
+  if (!form) {
+    return
+  }
+  const onFormReset = () => {
+    enabled.value = initialChecked
+    if (switchInput.value) {
+      switchInput.value.checked = initialChecked
+    }
+  }
+  form.addEventListener('reset', onFormReset)
+  onCleanup(() => {
+    form.removeEventListener('reset', onFormReset)
+  })
+})
 
 function handleToggle() {
   if (disabled) {
     return
   }
   enabled.value = !enabled.value
+  if (switchInput.value) {
+    switchInput.value.checked = enabled.value
+    switchInput.value.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  emit('update:modelValue', enabled.value)
   emit('change', enabled.value)
 }
 </script>
 
 <template>
-  <div :class="wrapClass">
-    <button
-      type="button"
-      role="switch"
-      :aria-checked="ariaChecked"
-      :aria-label="label || statusText"
-      :disabled="disabled"
-      class="lu-switch"
-      :class="{ 'lu-switch--on': enabled }"
-      @click="handleToggle"
+  <div class="lu-switch-field">
+    <div
+      class="lu-switch-wrap"
+      :class="[`lu-switch-wrap--${size}`, disabled ? 'lu-switch-wrap--disabled' : '']"
     >
-      <span class="lu-switch-thumb" aria-hidden="true"></span>
-    </button>
-    <span v-if="label" class="lu-switch-label" @click="handleToggle">{{ label }}</span>
-    <span v-if="showStatus" class="lu-switch-status">{{ statusText }}</span>
+      <input
+        ref="switchInput"
+        type="checkbox"
+        class="lu-switch-native"
+        :name="name || undefined"
+        :value="value"
+        :checked="initialChecked"
+        :disabled="disabled"
+        :required="required"
+        :data-lu-label="label || name || undefined"
+        tabindex="-1"
+        aria-hidden="true"
+      />
+      <button
+        :id="id || fallbackId"
+        type="button"
+        role="switch"
+        :aria-checked="ariaChecked"
+        :aria-label="label || statusText"
+        :disabled="disabled"
+        class="lu-switch"
+        :class="{ 'lu-switch--on': enabled }"
+        @click="handleToggle"
+      >
+        <span class="lu-switch-thumb" aria-hidden="true"></span>
+      </button>
+      <span v-if="label" class="lu-switch-label" @click="handleToggle">{{ label }}</span>
+      <span v-if="showStatus" class="lu-switch-status">{{ statusText }}</span>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.lu-switch-field {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  vertical-align: middle;
+}
 .lu-switch-wrap {
   --_sw-w: var(--lu-switch-width, 44px);
   --_sw-h: var(--lu-switch-height, 24px);
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   vertical-align: middle;
+}
+
+.lu-switch-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
 }
 
 .lu-switch-wrap--sm {
