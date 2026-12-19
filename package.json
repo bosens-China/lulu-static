@@ -1,7 +1,7 @@
 {
   "name": "@vue-static-template/lulu",
   "private": false,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LuLu Static — Official zero-VDOM LuLu UI (Edge) component library for vite-plugin-vue-static (Vue Static Template)",
   "license": "MIT",
   "author": "yliu",
@@ -32,6 +32,7 @@
     "!packages/lulu/src/**/*.stories.ts",
     "!packages/lulu/src/**/*.test.ts",
     "!packages/lulu/src/**/*.md",
+    "skills/lulu-static/SKILL.md",
     "LICENSE",
     "README.md"
   ],
