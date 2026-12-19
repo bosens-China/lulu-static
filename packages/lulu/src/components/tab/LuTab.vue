@@ -12,15 +12,18 @@ const {
     { key: 'tab1', label: '概览' },
     { key: 'tab2', label: '配置' },
   ],
+  modelValue = '',
   defaultActive = '',
   variant = 'line',
 } = defineProps<{
   items?: readonly LuTabItem[]
+  modelValue?: string
   defaultActive?: string
   variant?: 'line' | 'card' | 'pill'
 }>()
 
 const emit = defineEmits<{
+  'update:modelValue': [key: string]
   change: [key: string]
 }>()
 
@@ -34,11 +37,12 @@ defineSlots<{
 
 const baseId = useId()
 const tabListEl = useTemplateRef<HTMLDivElement>('tabListRef')
-const initialIndex = Math.max(
-  0,
-  defaultActive ? items.findIndex((item) => item.key === defaultActive) : 0,
-)
-const activeIndex = ref(initialIndex)
+const initialKey = modelValue || defaultActive
+const preferredIndex = initialKey
+  ? items.findIndex((item) => item.key === initialKey && !item.disabled)
+  : -1
+const firstEnabledIndex = items.findIndex((item) => !item.disabled)
+const activeIndex = ref(preferredIndex >= 0 ? preferredIndex : firstEnabledIndex)
 
 function focusTab(index: number) {
   const list = tabListEl.value
@@ -55,6 +59,7 @@ function selectByIndex(index: number, moveFocus = false) {
     return
   }
   activeIndex.value = index
+  emit('update:modelValue', target.key)
   emit('change', target.key)
   if (moveFocus) {
     focusTab(index)

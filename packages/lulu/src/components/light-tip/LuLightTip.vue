@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../utils/icons'
@@ -20,10 +20,10 @@ defineSlots<{
   trigger?: () => unknown
 }>()
 
+const toastEl = useTemplateRef<HTMLDivElement>('toastRef')
 const visible = ref(false)
 let timer: number | undefined
 
-const toastClass = `lu-lighttip-toast lu-lighttip-toast--${variant}`
 const iconMap: Record<'default' | 'success' | 'danger' | 'loading', LuIconName> = {
   default: 'info',
   success: 'check-circle',
@@ -31,7 +31,54 @@ const iconMap: Record<'default' | 'success' | 'danger' | 'loading', LuIconName> 
   loading: 'refresh-cw',
 }
 
+function isTriggerDisabled(event?: Event): boolean {
+  const target = event?.target instanceof Element ? event.target : null
+  if (target?.closest('[disabled], [aria-disabled="true"]')) {
+    return true
+  }
+  const current = event?.currentTarget instanceof Element ? event.currentTarget : null
+  if (current?.querySelector('[disabled], [aria-disabled="true"]')) {
+    const enabled = target?.closest(
+      'button:not([disabled]):not([aria-disabled="true"]), a[href]:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])',
+    )
+    if (!enabled) {
+      return true
+    }
+  }
+  return false
+}
+
+function showPopoverEl() {
+  const el = toastEl.value as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null
+  if (!el || typeof el.showPopover !== 'function') {
+    return
+  }
+  try {
+    if (el.matches(':popover-open')) {
+      el.hidePopover?.()
+    }
+    el.showPopover()
+  } catch {
+    // Fallback to v-show fixed positioning when Top Layer API is unavailable
+  }
+}
+
+function hidePopoverEl() {
+  const el = toastEl.value as (HTMLDivElement & { hidePopover?: () => void }) | null
+  if (!el || typeof el.hidePopover !== 'function') {
+    return
+  }
+  try {
+    if (el.matches(':popover-open')) {
+      el.hidePopover()
+    }
+  } catch {
+    // Ignore if already dismissed
+  }
+}
+
 function hideTip() {
+  hidePopoverEl()
   visible.value = false
   if (timer !== undefined) {
     window.clearTimeout(timer)
@@ -39,16 +86,19 @@ function hideTip() {
   }
 }
 
-function showTip() {
+function showTip(event?: Event) {
+  if (isTriggerDisabled(event)) {
+    return
+  }
   visible.value = true
+  showPopoverEl()
   if (timer !== undefined) {
     window.clearTimeout(timer)
     timer = undefined
   }
   if (duration > 0) {
     timer = window.setTimeout(() => {
-      visible.value = false
-      timer = undefined
+      hideTip()
     }, duration)
   }
 }
@@ -62,10 +112,12 @@ function showTip() {
       </slot>
     </span>
     <div
+      ref="toastRef"
       v-show="visible"
+      popover="manual"
       role="status"
       aria-live="polite"
-      :class="toastClass"
+      :class="['lu-lighttip-toast', `lu-lighttip-toast--${variant}`]"
       @click="hideTip"
     >
       <LuIcon :name="iconMap[variant]" :size="16" />
@@ -88,7 +140,11 @@ function showTip() {
 .lu-lighttip-toast {
   position: fixed;
   top: 24px;
+  right: auto;
+  bottom: auto;
   left: 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   z-index: calc(var(--ui-z-index, 100) + 900);
   display: inline-flex;

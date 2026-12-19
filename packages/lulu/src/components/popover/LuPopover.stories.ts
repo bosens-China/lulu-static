@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuPopover from './LuPopover.vue'
 
 const meta: Meta<typeof LuPopover> = {
-  title: 'Overlay/LuPopover',
+  title: '交互/LuPopover',
   component: LuPopover,
+  tags: ['autodocs'],
   args: {
     title: '原生 Popover 气泡卡片',
     description: '基于浏览器原生 popover="auto" 顶层渲染，点击外部或按 Esc 自动关闭。',

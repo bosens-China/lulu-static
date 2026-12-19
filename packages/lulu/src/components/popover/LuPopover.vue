@@ -44,6 +44,7 @@ const panelEl = useTemplateRef<HTMLElement>('panelRef')
 const isOpen = ref(false)
 
 let positionListenersAttached = false
+let wasOpenOnPress = false
 
 function placePanel() {
   const trigger = triggerWrap.value
@@ -106,13 +107,57 @@ function detachPositionListeners() {
   window.removeEventListener('resize', placePanel)
 }
 
-function togglePopover() {
+function isTriggerDisabled(event?: Event): boolean {
+  const target = event?.target instanceof Element ? event.target : null
+  if (target?.closest('[disabled], [aria-disabled="true"]')) {
+    return true
+  }
+  const current = event?.currentTarget instanceof Element ? event.currentTarget : null
+  if (current?.querySelector('[disabled], [aria-disabled="true"]')) {
+    const enabled = target?.closest(
+      'button:not([disabled]):not([aria-disabled="true"]), a[href]:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])',
+    )
+    if (!enabled) {
+      return true
+    }
+  }
+  return false
+}
+
+function onTriggerPointerDown() {
+  wasOpenOnPress = Boolean(isOpen.value || panelEl.value?.matches(':popover-open'))
+}
+
+function hidePanel() {
+  const panel = panelEl.value as (HTMLElement & { hidePopover?: () => void }) | null
+  detachPositionListeners()
+  if (panel && typeof panel.hidePopover === 'function') {
+    try {
+      if (panel.matches(':popover-open')) {
+        panel.hidePopover()
+      }
+    } catch {
+      // Ignore if already dismissed
+    }
+  }
+}
+
+function togglePopover(event?: Event) {
+  if (isTriggerDisabled(event)) {
+    wasOpenOnPress = false
+    return
+  }
   const panel = panelEl.value as (HTMLElement & { showPopover?: () => void; hidePopover?: () => void }) | null
   if (!panel) {
     return
   }
+  if (wasOpenOnPress) {
+    wasOpenOnPress = false
+    hidePanel()
+    return
+  }
   if (isOpen.value) {
-    panel.hidePopover?.()
+    hidePanel()
     return
   }
   panel.showPopover?.()
@@ -134,23 +179,26 @@ function onNativeToggle(event: Event) {
 }
 
 function handleCancel() {
-  const panel = panelEl.value as (HTMLElement & { hidePopover?: () => void }) | null
-  detachPositionListeners()
-  panel?.hidePopover?.()
+  wasOpenOnPress = false
+  hidePanel()
   emit('cancel')
 }
 
 function handleConfirm() {
-  const panel = panelEl.value as (HTMLElement & { hidePopover?: () => void }) | null
-  detachPositionListeners()
-  panel?.hidePopover?.()
+  wasOpenOnPress = false
+  hidePanel()
   emit('confirm')
 }
 </script>
 
 <template>
   <span class="lu-popover-host">
-    <span ref="triggerRef" class="lu-popover-trigger" @click="togglePopover">
+    <span
+      ref="triggerRef"
+      class="lu-popover-trigger"
+      @pointerdown="onTriggerPointerDown"
+      @click="togglePopover"
+    >
       <slot name="trigger">
         <LuButton
           :aria-expanded="isOpen ? 'true' : 'false'"
@@ -185,10 +233,12 @@ function handleConfirm() {
         <slot />
       </div>
 
-      <div v-if="confirm" class="lu-popover-footer">
+      <div class="lu-popover-footer">
         <slot name="footer">
-          <LuButton variant="default" size="sm" @click="handleCancel">{{ cancelText }}</LuButton>
-          <LuButton :variant="confirmVariant" size="sm" @click="handleConfirm">{{ confirmText }}</LuButton>
+          <template v-if="confirm">
+            <LuButton variant="default" size="sm" @click="handleCancel">{{ cancelText }}</LuButton>
+            <LuButton :variant="confirmVariant" size="sm" @click="handleConfirm">{{ confirmText }}</LuButton>
+          </template>
         </slot>
       </div>
     </div>
@@ -267,5 +317,9 @@ function handleConfirm() {
   justify-content: flex-end;
   gap: 8px;
   padding-top: 6px;
+
+  &:empty {
+    display: none;
+  }
 }
 </style>

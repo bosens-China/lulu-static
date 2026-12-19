@@ -16,7 +16,6 @@ defineSlots<{
 }>()
 
 const tipId = useId()
-const bubbleClass = `lu-tips-bubble lu-tips-bubble--${placement}`
 </script>
 
 <template>
@@ -24,7 +23,7 @@ const bubbleClass = `lu-tips-bubble lu-tips-bubble--${placement}`
     <span class="lu-tips-trigger">
       <slot />
     </span>
-    <span :id="tipId" role="tooltip" :class="bubbleClass">{{ content }}</span>
+    <span :id="tipId" role="tooltip" :class="['lu-tips-bubble', `lu-tips-bubble--${placement}`]">{{ content }}</span>
   </span>
 </template>
 
@@ -59,6 +58,7 @@ const bubbleClass = `lu-tips-bubble lu-tips-bubble--${placement}`
   --_tip-show-transform: translate(-50%, 0);
   position: absolute;
   z-index: var(--ui-z-index, 100);
+  width: max-content;
   max-width: 260px;
   padding: 6px 10px;
   border-radius: var(--ui-radius, 4px);
@@ -66,7 +66,8 @@ const bubbleClass = `lu-tips-bubble lu-tips-bubble--${placement}`
   color: var(--ui-tip-text, #ffffff);
   font-size: 12px;
   line-height: 1.5;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;

@@ -60,13 +60,25 @@ const isOpen = ref(false)
 const activeIdx = ref(0)
 const activeOptionId = ref('')
 const matchCount = ref(items.length)
+let backdropPressStarted = false
+
+function isSafeHref(raw: string): boolean {
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed.startsWith('//')) return false
+  if (trimmed.startsWith('./') || trimmed.startsWith('../') || trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return true
+  }
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
 
 function visibleButtons(): HTMLButtonElement[] {
   const box = listEl.value
-  if (!box) {
-    return []
-  }
-  return Array.from(box.querySelectorAll<HTMLButtonElement>('[data-cmd-item]')).filter((btn) => !btn.hidden)
+  return box ? Array.from(box.querySelectorAll<HTMLButtonElement>('[data-cmd-item]')).filter((btn) => !btn.hidden) : []
 }
 
 function highlightActive(index: number) {
@@ -83,25 +95,19 @@ function highlightActive(index: number) {
     const isAct = idx === safe
     btn.classList.toggle('lu-cmd-item--active', isAct)
     btn.setAttribute('aria-selected', isAct ? 'true' : 'false')
-    if (isAct) {
-      btn.scrollIntoView({ block: 'nearest' })
-    }
+    if (isAct) btn.scrollIntoView({ block: 'nearest' })
   })
 }
 
 function applyFilter(raw: string) {
   const q = raw.trim().toLowerCase()
   const box = listEl.value
-  if (!box) {
-    return
-  }
+  if (!box) return
   let count = 0
   box.querySelectorAll<HTMLButtonElement>('[data-cmd-item]').forEach((btn) => {
     const matched = !q || (btn.dataset.search ?? '').toLowerCase().includes(q)
     btn.hidden = !matched
-    if (matched) {
-      count += 1
-    }
+    if (matched) count += 1
   })
   matchCount.value = count
   highlightActive(0)
@@ -109,9 +115,8 @@ function applyFilter(raw: string) {
 
 function openPalette() {
   const dlg = dialogEl.value
-  if (!dlg || dlg.open) {
-    return
-  }
+  if (!dlg || dlg.open) return
+  backdropPressStarted = false
   dlg.showModal()
   isOpen.value = true
   if (inputEl.value) {
@@ -122,22 +127,26 @@ function openPalette() {
 }
 
 function closePalette() {
-  if (dialogEl.value?.open) {
-    dialogEl.value.close()
-  }
+  if (dialogEl.value?.open) dialogEl.value.close()
+  backdropPressStarted = false
   isOpen.value = false
   activeOptionId.value = ''
 }
 
 function onDialogClose() {
+  backdropPressStarted = false
   isOpen.value = false
   activeOptionId.value = ''
 }
 
+function onBackdropPointerDown(event: PointerEvent) {
+  backdropPressStarted = event.target === dialogEl.value
+}
+
 function onBackdropClick(event: MouseEvent) {
-  if (event.target === dialogEl.value) {
-    closePalette()
-  }
+  const shouldClose = backdropPressStarted && event.target === dialogEl.value
+  backdropPressStarted = false
+  if (shouldClose) closePalette()
 }
 
 function onInput(event: Event) {
@@ -147,25 +156,19 @@ function onInput(event: Event) {
 
 function selectByIndex(idx: number) {
   const item = items[idx]
-  if (!item) {
-    return
-  }
+  if (!item) return
   emit('select', item)
   closePalette()
-  if (item.href && typeof window !== 'undefined') {
+  if (item.href && typeof window !== 'undefined' && isSafeHref(item.href)) {
     window.location.href = item.href
   }
 }
 
 function onListClick(event: MouseEvent) {
   const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-cmd-item]')
-  if (!btn) {
-    return
-  }
+  if (!btn) return
   const idx = Number(btn.dataset.idx)
-  if (Number.isFinite(idx)) {
-    selectByIndex(idx)
-  }
+  if (Number.isFinite(idx)) selectByIndex(idx)
 }
 
 function onInputKeydown(event: KeyboardEvent) {
@@ -208,7 +211,7 @@ if (typeof window !== 'undefined' && allowGlobal) {
   if (!store.bound) {
     store.bound = true
     window.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (!event.metaKey && !event.ctrlKey) {
+      if ((!event.metaKey && !event.ctrlKey) || event.shiftKey || event.altKey) {
         return
       }
       const pressed = event.key.toLowerCase()
@@ -245,6 +248,7 @@ if (typeof window !== 'undefined' && allowGlobal) {
       ref="cmdDialog"
       class="lu-cmd-dialog"
       aria-label="全局组件搜索"
+      @pointerdown="onBackdropPointerDown"
       @click="onBackdropClick"
       @close="onDialogClose"
     >
@@ -277,6 +281,7 @@ if (typeof window !== 'undefined' && allowGlobal) {
             :id="`${baseId}-opt-${idx}`"
             type="button"
             role="option"
+            tabindex="-1"
             :aria-selected="idx === 0 ? 'true' : 'false'"
             class="lu-cmd-item"
             :class="idx === 0 ? 'lu-cmd-item--active' : undefined"

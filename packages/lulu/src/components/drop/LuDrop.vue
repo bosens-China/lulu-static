@@ -29,75 +29,162 @@ defineSlots<{
 }>()
 
 const menuId = useId()
-const rootEl = useTemplateRef<HTMLDivElement>('dropRoot')
 const triggerWrapEl = useTemplateRef<HTMLSpanElement>('triggerWrap')
 const panelEl = useTemplateRef<HTMLDivElement>('dropPanel')
 const open = ref(false)
 const ariaExpanded = computed(() => (open.value ? 'true' : 'false'))
-const triggerClass = `lu-drop-trigger lu-drop-trigger--${size}`
-const panelClass = `lu-drop-panel lu-drop-panel--${align}`
+
+let positionListenersAttached = false
+let wasOpenOnPress = false
+
+function isTriggerDisabled(event?: Event): boolean {
+  const target = event?.target instanceof Element ? event.target : null
+  if (target?.closest('[disabled], [aria-disabled="true"]')) return true
+  const current = event?.currentTarget instanceof Element ? event.currentTarget : null
+  if (!current?.querySelector('[disabled], [aria-disabled="true"]')) return false
+  return !target?.closest(
+    'button:not([disabled]):not([aria-disabled="true"]), a[href]:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])',
+  )
+}
 
 function getEnabledItems(): HTMLElement[] {
-  if (!panelEl.value) {
-    return []
-  }
-  return Array.from(panelEl.value.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'))
+  return panelEl.value
+    ? Array.from(panelEl.value.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'))
+    : []
 }
 
 function focusTrigger() {
-  const target = triggerWrapEl.value?.querySelector<HTMLElement>('button, a, [tabindex]')
-  target?.focus()
+  triggerWrapEl.value?.querySelector<HTMLElement>('button, a, [tabindex]')?.focus()
 }
 
 function focusMenuIndex(index: number) {
   const list = getEnabledItems()
-  if (list.length === 0) {
-    return
-  }
+  if (list.length === 0) return
   const safe = index < 0 ? list.length - 1 : ((index % list.length) + list.length) % list.length
   list[safe]?.focus()
 }
 
-function toggleDrop() {
-  open.value = !open.value
+function placePanel() {
+  const trigger = triggerWrapEl.value
+  const panel = panelEl.value
+  if (!trigger || !panel || typeof window === 'undefined') return
+  const rect = trigger.getBoundingClientRect()
+  const panelRect = panel.getBoundingClientRect()
+  const gap = 6
+  const pad = 8
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  let top = rect.bottom + gap
+  if (rect.bottom + gap + panelRect.height + pad > vh && rect.top > vh - rect.bottom) {
+    top = rect.top - panelRect.height - gap
+  }
+  const left = align === 'right' ? rect.right - panelRect.width : rect.left
+  const maxLeft = Math.max(pad, vw - panelRect.width - pad)
+  const maxTop = Math.max(pad, vh - panelRect.height - pad)
+  panel.style.left = `${Math.min(Math.max(pad, left), maxLeft)}px`
+  panel.style.top = `${Math.min(Math.max(pad, top), maxTop)}px`
+}
+
+function attachPositionListeners() {
+  if (positionListenersAttached || typeof window === 'undefined') return
+  positionListenersAttached = true
+  window.addEventListener('scroll', placePanel, true)
+  window.addEventListener('resize', placePanel)
+}
+
+function detachPositionListeners() {
+  if (!positionListenersAttached || typeof window === 'undefined') return
+  positionListenersAttached = false
+  window.removeEventListener('scroll', placePanel, true)
+  window.removeEventListener('resize', placePanel)
+}
+
+function openDrop() {
+  const panel = panelEl.value as (HTMLDivElement & { showPopover?: () => void }) | null
+  if (!panel) return
+  wasOpenOnPress = false
+  if (typeof panel.showPopover === 'function') {
+    try {
+      if (!panel.matches(':popover-open')) panel.showPopover()
+    } catch {
+      open.value = true
+    }
+    placePanel()
+  } else {
+    open.value = true
+    placePanel()
+    attachPositionListeners()
+  }
 }
 
 function closeDrop() {
+  const panel = panelEl.value as (HTMLDivElement & { hidePopover?: () => void }) | null
+  detachPositionListeners()
+  if (panel && typeof panel.hidePopover === 'function') {
+    try {
+      if (panel.matches(':popover-open')) panel.hidePopover()
+    } catch {
+      // Ignore if already dismissed
+    }
+  }
   open.value = false
 }
 
+function onTriggerPointerDown() {
+  wasOpenOnPress = Boolean(open.value || panelEl.value?.matches(':popover-open'))
+}
+
+function toggleDrop(event?: Event) {
+  if (isTriggerDisabled(event)) {
+    wasOpenOnPress = false
+    return
+  }
+  if (wasOpenOnPress) {
+    wasOpenOnPress = false
+    closeDrop()
+    return
+  }
+  if (open.value) closeDrop()
+  else openDrop()
+}
+
+function onNativeToggle(event: Event) {
+  const opened = (event as Event & { newState?: string }).newState === 'open'
+  open.value = opened
+  if (opened) {
+    placePanel()
+    attachPositionListeners()
+  } else {
+    detachPositionListeners()
+  }
+}
+
 function handleKeydown(event: KeyboardEvent) {
+  wasOpenOnPress = false
   if (!open.value) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (isTriggerDisabled(event)) return
       event.preventDefault()
-      open.value = true
+      openDrop()
       const targetIndex = event.key === 'ArrowUp' ? -1 : 0
-      queueMicrotask(() => {
-        focusMenuIndex(targetIndex)
-      })
+      queueMicrotask(() => { focusMenuIndex(targetIndex) })
     }
     return
   }
-
   if (event.key === 'Escape') {
     event.preventDefault()
     closeDrop()
     focusTrigger()
     return
   }
-
   if (event.key === 'Tab') {
     closeDrop()
     return
   }
-
   const list = getEnabledItems()
-  if (list.length === 0) {
-    return
-  }
+  if (list.length === 0) return
   const active = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null
   const currentIdx = active ? list.indexOf(active) : -1
-
   if (event.key === 'ArrowDown') {
     event.preventDefault()
     focusMenuIndex(currentIdx < 0 ? 0 : currentIdx + 1)
@@ -118,27 +205,20 @@ function handleSelect(value: string) {
   emit('select', value)
   focusTrigger()
 }
-
-if (typeof document !== 'undefined') {
-  document.addEventListener('click', (event: MouseEvent) => {
-    if (!open.value) {
-      return
-    }
-    const target = event.target as Node | null
-    if (target && rootEl.value && !rootEl.value.contains(target)) {
-      open.value = false
-    }
-  })
-}
 </script>
 
 <template>
-  <div ref="dropRoot" class="lu-drop" @keydown="handleKeydown">
-    <span ref="triggerWrap" class="lu-drop-trigger-wrap" @click="toggleDrop">
+  <div class="lu-drop" @keydown="handleKeydown">
+    <span
+      ref="triggerWrap"
+      class="lu-drop-trigger-wrap"
+      @pointerdown="onTriggerPointerDown"
+      @click="toggleDrop"
+    >
       <slot name="trigger">
         <button
           type="button"
-          :class="triggerClass"
+          :class="['lu-drop-trigger', `lu-drop-trigger--${size}`]"
           :aria-expanded="ariaExpanded"
           aria-haspopup="menu"
           :aria-controls="menuId"
@@ -149,7 +229,14 @@ if (typeof document !== 'undefined') {
       </slot>
     </span>
 
-    <div v-show="open" :id="menuId" ref="dropPanel" role="menu" :class="panelClass">
+    <div
+      :id="menuId"
+      ref="dropPanel"
+      popover="auto"
+      role="menu"
+      :class="['lu-drop-panel', `lu-drop-panel--${align}`]"
+      @toggle="onNativeToggle"
+    >
       <button
         v-for="item in items"
         type="button"
@@ -231,26 +318,24 @@ if (typeof document !== 'undefined') {
 }
 
 .lu-drop-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  z-index: var(--ui-z-index, 100);
+  position: fixed;
+  margin: 0;
+  z-index: var(--ui-z-popover, var(--ui-z-index, 100));
   min-width: var(--lu-drop-min-width, 196px);
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   padding: 6px;
   border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: var(--lu-drop-radius, var(--ui-radius, 4px));
   background-color: var(--ui-white, #ffffff);
   box-shadow: var(--ui-shadow-md, 0 8px 24px rgba(15, 23, 42, 0.14));
+}
+
+.lu-drop-panel:popover-open {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.lu-drop-panel--left {
-  left: 0;
-}
-
-.lu-drop-panel--right {
-  right: 0;
 }
 
 .lu-drop-item {

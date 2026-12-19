@@ -49,16 +49,34 @@ const sizeWidthMap: Record<'sm' | 'md' | 'lg', string> = {
   md: '480px',
   lg: '640px',
 }
-const dialogStyle = `width: min(${width || sizeWidthMap[size]}, calc(100vw - 32px))`
 
 let handledClose = false
+let backdropPressStarted = false
 
-function openDialog() {
-  if (!dialogEl.value) {
+function isTriggerDisabled(event?: Event): boolean {
+  const target = event?.target instanceof Element ? event.target : null
+  if (target?.closest('[disabled], [aria-disabled="true"]')) {
+    return true
+  }
+  const current = event?.currentTarget instanceof Element ? event.currentTarget : null
+  if (current?.querySelector('[disabled], [aria-disabled="true"]')) {
+    const enabled = target?.closest(
+      'button:not([disabled]):not([aria-disabled="true"]), a[href]:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])',
+    )
+    if (!enabled) {
+      return true
+    }
+  }
+  return false
+}
+
+function openDialog(event?: Event) {
+  if (isTriggerDisabled(event) || !dialogEl.value) {
     return
   }
   if (!dialogEl.value.open) {
     handledClose = false
+    backdropPressStarted = false
     dialogEl.value.showModal()
     emit('open')
   }
@@ -88,6 +106,7 @@ function handleNativeCancel(event: Event) {
 }
 
 function handleNativeClose() {
+  backdropPressStarted = false
   if (handledClose) {
     handledClose = false
     return
@@ -96,8 +115,14 @@ function handleNativeClose() {
   emit('close')
 }
 
+function handleBackdropPointerDown(event: PointerEvent) {
+  backdropPressStarted = event.target === dialogEl.value
+}
+
 function handleBackdropClick(event: MouseEvent) {
-  if (closeOnBackdrop && event.target === dialogEl.value) {
+  const shouldClose = backdropPressStarted && event.target === dialogEl.value
+  backdropPressStarted = false
+  if (closeOnBackdrop && shouldClose) {
     closeWithCancel()
   }
 }
@@ -114,8 +139,9 @@ function handleBackdropClick(event: MouseEvent) {
     <dialog
       ref="dialogEl"
       class="lu-dialog"
-      :style="dialogStyle"
+      :style="`width: min(${width || sizeWidthMap[size]}, calc(100vw - 32px))`"
       :aria-label="title"
+      @pointerdown="handleBackdropPointerDown"
       @click="handleBackdropClick"
       @cancel="handleNativeCancel"
       @close="handleNativeClose"
@@ -169,6 +195,7 @@ function handleBackdropClick(event: MouseEvent) {
 
 .lu-dialog {
   padding: 0;
+  max-height: min(85dvh, calc(100dvh - 32px));
   border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: var(--lu-dialog-radius, calc(var(--ui-radius, 4px) + 4px));
   background-color: var(--ui-white, #ffffff);
@@ -185,6 +212,8 @@ function handleBackdropClick(event: MouseEvent) {
 .lu-dialog-panel {
   display: flex;
   flex-direction: column;
+  max-height: inherit;
+  height: 100%;
 }
 
 .lu-dialog-header {
@@ -194,6 +223,7 @@ function handleBackdropClick(event: MouseEvent) {
   gap: 16px;
   padding: 18px var(--lu-dialog-padding, 20px) 14px;
   border-bottom: 1px solid var(--ui-light-border, #ededef);
+  flex-shrink: 0;
 }
 
 .lu-dialog-head-text {
@@ -239,6 +269,9 @@ function handleBackdropClick(event: MouseEvent) {
 }
 
 .lu-dialog-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
   padding: var(--lu-dialog-padding, 20px);
   font-size: var(--ui-font, 14px);
   line-height: 1.65;
@@ -252,5 +285,6 @@ function handleBackdropClick(event: MouseEvent) {
   padding: 12px var(--lu-dialog-padding, 20px);
   border-top: 1px solid var(--ui-light-border, #ededef);
   background-color: var(--ui-light, #f7f9fa);
+  flex-shrink: 0;
 }
 </style>

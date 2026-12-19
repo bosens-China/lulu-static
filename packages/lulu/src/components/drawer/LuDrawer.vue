@@ -50,14 +50,34 @@ defineSlots<{
 }>()
 
 const drawerEl = useTemplateRef<HTMLDialogElement>('drawerEl')
-const drawerClass = `lu-drawer lu-drawer--${placement} lu-drawer--${size}`
-const drawerStyle = width ? `--lu-drawer-width: ${width}` : undefined
 
 let handledClose = false
+let backdropPressStarted = false
 
-function openDrawer() {
+function isTriggerDisabled(event?: Event): boolean {
+  const target = event?.target instanceof Element ? event.target : null
+  if (target?.closest('[disabled], [aria-disabled="true"]')) {
+    return true
+  }
+  const current = event?.currentTarget instanceof Element ? event.currentTarget : null
+  if (current?.querySelector('[disabled], [aria-disabled="true"]')) {
+    const enabled = target?.closest(
+      'button:not([disabled]):not([aria-disabled="true"]), a[href]:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])',
+    )
+    if (!enabled) {
+      return true
+    }
+  }
+  return false
+}
+
+function openDrawer(event?: Event) {
+  if (isTriggerDisabled(event)) {
+    return
+  }
   if (drawerEl.value && !drawerEl.value.open) {
     handledClose = false
+    backdropPressStarted = false
     drawerEl.value.showModal()
     emit('open')
   }
@@ -87,6 +107,7 @@ function handleNativeCancel(event: Event) {
 }
 
 function handleNativeClose() {
+  backdropPressStarted = false
   if (handledClose) {
     handledClose = false
     return
@@ -95,8 +116,14 @@ function handleNativeClose() {
   emit('close')
 }
 
+function handleBackdropPointerDown(event: PointerEvent) {
+  backdropPressStarted = event.target === drawerEl.value
+}
+
 function handleBackdropClick(event: MouseEvent) {
-  if (closeOnBackdrop && event.target === drawerEl.value) {
+  const shouldClose = backdropPressStarted && event.target === drawerEl.value
+  backdropPressStarted = false
+  if (closeOnBackdrop && shouldClose) {
     closeDrawer()
   }
 }
@@ -120,9 +147,10 @@ function handleBackdropClick(event: MouseEvent) {
 
     <dialog
       ref="drawerEl"
-      :class="drawerClass"
-      :style="drawerStyle"
+      :class="['lu-drawer', `lu-drawer--${placement}`, `lu-drawer--${size}`]"
+      :style="width ? `--lu-drawer-width: ${width}` : undefined"
       :aria-label="title"
+      @pointerdown="handleBackdropPointerDown"
       @click="handleBackdropClick"
       @cancel="handleNativeCancel"
       @close="handleNativeClose"
