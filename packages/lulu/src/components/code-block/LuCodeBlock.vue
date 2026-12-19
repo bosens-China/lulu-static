@@ -95,6 +95,8 @@ async function handleCopy() {
 
 <style scoped>
 .lu-code-block {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: calc(var(--ui-radius, 4px) + 2px);
   background-color: var(--ui-code-bg, var(--ui-light, #f7f9fa));
@@ -102,6 +104,7 @@ async function handleCopy() {
 }
 
 .lu-code-head {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -160,6 +163,7 @@ async function handleCopy() {
 }
 
 .lu-code-scroll {
+  flex: 1 1 auto;
   width: 100%;
 }
 

@@ -91,6 +91,8 @@ defineSlots<{
   --_sb-track: var(--ui-scrollbar-track, transparent);
   min-width: 0;
   min-height: 0;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
 }
 
 @supports not selector(::-webkit-scrollbar) {

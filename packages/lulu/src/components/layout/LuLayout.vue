@@ -120,7 +120,9 @@ defineSlots<{
 .lu-layout--sticky-sider > .lu-layout-body > .lu-layout-sider {
   position: sticky;
   top: var(--_layout-header-offset);
+  align-self: flex-start;
   height: calc(100vh - var(--_layout-header-offset));
+  overflow: hidden;
 }
 
 .lu-layout--bordered > .lu-layout-body > .lu-layout-sider {
@@ -134,6 +136,8 @@ defineSlots<{
 
 .lu-layout-main {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -156,9 +160,11 @@ defineSlots<{
   .lu-layout-sider,
   .lu-layout--sticky-sider > .lu-layout-body > .lu-layout-sider {
     position: static;
+    align-self: stretch;
     width: 100%;
     flex: 0 0 auto;
     height: auto;
+    overflow: visible;
   }
 
   .lu-layout--bordered > .lu-layout-body > .lu-layout-sider,
