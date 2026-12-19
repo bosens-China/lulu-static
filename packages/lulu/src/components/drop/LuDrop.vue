@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch } from 'vite-plugin-vue-static'
 import type { LuDropItem, LuSize } from '../../../dist/types.js'
 
 export type { LuDropItem }
@@ -222,7 +222,7 @@ function syncOpenState(next: boolean | undefined) {
   else closeDrop()
 }
 
-watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
+watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { immediate: true })
 </script>
 
 <template>

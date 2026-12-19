@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vite-plugin-vue-static'
 import type { LuSize } from '../../../dist/types.js'
 
 const {

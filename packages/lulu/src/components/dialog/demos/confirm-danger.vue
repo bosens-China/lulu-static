@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
 import LuDialog from '@vue-static-template/lulu/LuDialog.vue'
 import { useLightTip } from '@vue-static-template/lulu/composables/useLightTip'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { useId } from 'vite-plugin-vue-static'
 
 const {
   content,

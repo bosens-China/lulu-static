@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef, watch } from 'vue'
+import { useTemplateRef, watch } from 'vite-plugin-vue-static'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuSize } from '../../../dist/types.js'
@@ -146,7 +146,7 @@ function syncOpenState(next: boolean | undefined) {
   }
 }
 
-watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
+watch([() => open, () => dialogEl.value], ([next]) => syncOpenState(next), { immediate: true })
 
 function handleBackdropPointerDown(event: PointerEvent) {
   backdropPressStarted = event.target === dialogEl.value

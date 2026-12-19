@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static'
 import LuForm from '@vue-static-template/lulu/LuForm.vue'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 import LuCheckbox from '@vue-static-template/lulu/LuCheckbox.vue'

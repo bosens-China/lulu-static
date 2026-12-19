@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static/reactivity'
 import {
   hideLightTip,
   showLightTip,

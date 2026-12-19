@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static'
 import LuIcon from '../icon/LuIcon.vue'
 import LuScrollbar from '../scrollbar/LuScrollbar.vue'
 import { showLightTip } from '../../../dist/utils/light-tip.js'

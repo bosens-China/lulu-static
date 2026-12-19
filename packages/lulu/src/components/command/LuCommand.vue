@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef, watch } from 'vue'
+import { ref, useId, useTemplateRef, watch } from 'vite-plugin-vue-static'
 import LuIcon from '../icon/LuIcon.vue'
 import LuKbd from '../kbd/LuKbd.vue'
 import {
@@ -185,7 +185,7 @@ function syncOpenState(next: boolean | undefined) {
   else hideDialog()
 }
 
-watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
+watch([() => open, () => dialogEl.value], ([next]) => syncOpenState(next), { immediate: true })
 
 function onBackdropPointerDown(event: PointerEvent) {
   backdropPressStarted = event.target === dialogEl.value

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static'
 import LuPopover from '@vue-static-template/lulu/LuPopover.vue'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
 import LuSpace from '@vue-static-template/lulu/LuSpace.vue'

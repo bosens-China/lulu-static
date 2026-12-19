@@ -61,6 +61,10 @@ const config: StorybookConfig = {
     viteConfig.resolve = viteConfig.resolve ?? {}
     viteConfig.resolve.alias = [
       {
+        find: /^vite-plugin-vue-static(?:\/reactivity)?$/,
+        replacement: 'vue',
+      },
+      {
         find: '@vue-static-template/lulu/tokens.css',
         replacement: path.resolve(rootDir, 'packages/lulu/src/tokens.css'),
       },

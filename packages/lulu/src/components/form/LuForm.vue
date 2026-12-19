@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
+import { ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuButton from '../button/LuButton.vue'
 import {
   validateFieldValue,

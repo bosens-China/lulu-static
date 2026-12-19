@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vite-plugin-vue-static'
 import { buildPaginationModel, clampPage } from '../../../dist/utils/pagination.js'
 import type { LuTableColumn } from '../../../dist/utils/table.js'
 

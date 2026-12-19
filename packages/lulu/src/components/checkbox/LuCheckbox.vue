@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { ref, useId } from 'vite-plugin-vue-static'
 import type { LuCheckboxOption, LuSize } from '../../../dist/types.js'
 
 export type { LuCheckboxOption }

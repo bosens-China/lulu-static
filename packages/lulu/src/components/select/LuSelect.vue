@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId, useTemplateRef, watch } from 'vue'
+import { useId, useTemplateRef, watch } from 'vite-plugin-vue-static'
 import type { LuSelectOption, LuSize } from '../../../dist/types.js'
 
 export type { LuSelectOption }
@@ -58,7 +58,7 @@ watch(
       selectEl.value.value = nextVal
     }
   },
-  { immediate: true, flush: 'post' },
+  { immediate: true },
 )
 
 function handleChange(event: Event) {

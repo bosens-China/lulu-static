@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vite-plugin-vue-static/reactivity'
 import {
   LU_THEME_PRESETS,
   buildThemeCssSnippet,

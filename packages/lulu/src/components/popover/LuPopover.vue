@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef, watch } from 'vue'
+import { ref, useId, useTemplateRef, watch } from 'vite-plugin-vue-static'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
 
@@ -244,7 +244,7 @@ function syncOpenState(next: boolean | undefined) {
   }
 }
 
-watch(() => open, syncOpenState, { immediate: true, flush: 'post' })
+watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { immediate: true })
 </script>
 
 <template>

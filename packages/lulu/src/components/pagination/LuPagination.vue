@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vite-plugin-vue-static'
 import { buildPaginationModel, clampPage } from '../../../dist/utils/pagination.js'
 import type { LuSize } from '../../../dist/types.js'
 

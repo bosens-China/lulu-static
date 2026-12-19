@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import { ref, useId, useTemplateRef, watch, watchEffect } from 'vite-plugin-vue-static'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuSegmentedOption, LuSize } from '../../../dist/types.js'
 

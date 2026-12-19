@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch, watchEffect } from 'vite-plugin-vue-static'
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../../dist/utils/icons.js'
 import type { LuSize } from '../../../dist/types.js'
@@ -101,7 +101,7 @@ watch(
       inputEl.value.value = nextVal
     }
   },
-  { immediate: true, flush: 'post' },
+  { immediate: true },
 )
 
 watchEffect((onCleanup) => {

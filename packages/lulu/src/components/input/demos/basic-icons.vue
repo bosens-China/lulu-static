@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from 'vite-plugin-vue-static'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 
 const keyword = ref('')

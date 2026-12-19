@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId, useTemplateRef, watch } from 'vue'
+import { ref, useId, useTemplateRef, watch } from 'vite-plugin-vue-static'
 import type { LuTabItem } from '../../../dist/types.js'
 
 export type { LuTabItem }
