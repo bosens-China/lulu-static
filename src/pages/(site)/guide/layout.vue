@@ -3,6 +3,7 @@ import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
+import SiteFooter from '@/components/SiteFooter.vue'
 import { GUIDE_GROUP_ORDER, GUIDES_CATALOG } from '@/data/guide-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
 
@@ -109,11 +110,14 @@ function handleMdCopy(event: Event) {
     <div class="guide-content" @click="handleMdCopy">
       <slot />
     </div>
+
+    <SiteFooter :compact="true" />
   </LuLayout>
 </template>
 
 <style scoped>
 .guide-sidebar-top {
+  flex-shrink: 0;
   padding: 16px 16px 12px;
   border-bottom: 1px solid var(--ui-light-border, #ededef);
 }
@@ -214,6 +218,7 @@ function handleMdCopy(event: Event) {
 }
 
 .guide-content {
+  flex: 1 0 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;

@@ -10,8 +10,8 @@ import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
 import LuSwitch from '@vue-static-template/lulu/LuSwitch.vue'
 import LuTab from '@vue-static-template/lulu/LuTab.vue'
 import LuTag from '@vue-static-template/lulu/LuTag.vue'
-import { COMPONENTS_CATALOG, QUICK_START_SNIPPET } from '@/data/components-catalog'
-import { QUICK_START_HTML } from '@/data/highlighted-catalog'
+import { COMPONENTS_CATALOG, QUICK_START_SNIPPET, VITE_CONFIG_SNIPPET } from '@/data/components-catalog'
+import { QUICK_START_HTML, VITE_CONFIG_HTML } from '@/data/highlighted-catalog'
 
 definePageMeta({
   title: 'LuLu Static — vite-plugin-vue-static 官方零 VDOM 组件库',
@@ -19,6 +19,7 @@ definePageMeta({
   lang: 'zh-CN',
 })
 
+const viteConfigHtml = VITE_CONFIG_HTML
 const quickStartHtml = QUICK_START_HTML
 
 const previewTabs = [
@@ -119,13 +120,33 @@ const previewTabs = [
   </section>
 
   <section class="page-section">
-    <div class="page-container quickstart-box">
-      <h2 class="section-heading">按需引入示例</h2>
+    <div class="page-container">
+      <h2 class="section-heading">快速接入与按需引入</h2>
       <p class="section-lead">
-        通过子路径直接导入单个组件 SFC，编译期自动按需产出静态 HTML 与最小交互脚本；完整安装与配置请参阅
-        <a href="./guide/index.html">快速上手</a> 与 <a href="./guide/on-demand.html">按需加载原理</a>。
+        在 Vite 中注册静态编译插件，并在页面按子路径导入单个组件 SFC；完整配置与主题说明请参阅
+        <a href="./guide/index.html">快速上手</a>、<a href="./guide/on-demand.html">按需加载原理</a> 与
+        <a href="./guide/custom-theme.html">定制主题</a>。
       </p>
-      <LuCodeBlock title="App.vue" lang="vue" :code="QUICK_START_SNIPPET" :highlighted-html="quickStartHtml" />
+      <div class="quickstart-grid">
+        <div class="quickstart-col">
+          <LuCodeBlock
+            class="quickstart-code"
+            title="vite.config.ts · 注册静态编译插件"
+            lang="ts"
+            :code="VITE_CONFIG_SNIPPET"
+            :highlighted-html="viteConfigHtml"
+          />
+        </div>
+        <div class="quickstart-col">
+          <LuCodeBlock
+            class="quickstart-code"
+            title="App.vue · 按需导入组件"
+            lang="vue"
+            :code="QUICK_START_SNIPPET"
+            :highlighted-html="quickStartHtml"
+          />
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -181,11 +202,27 @@ const previewTabs = [
 .pillar-item { display: flex; flex-direction: column; gap: 8px; }
 .pillar-title { margin: 0; font-family: var(--ui-font-display); font-size: 16px; font-weight: 700; color: var(--ui-heading, #1e2433); }
 .pillar-desc { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ui-gray, #767f90); }
-.quickstart-box { max-width: 820px; }
+.quickstart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.quickstart-col {
+  min-width: 0;
+  display: flex;
+}
+
+.quickstart-code {
+  width: 100%;
+  height: 100%;
+}
 
 @media (max-width: 900px) {
   .hero-band { padding: 36px 0; }
   .hero-grid { grid-template-columns: 1fr; gap: 28px; }
   .pillars-grid { grid-template-columns: 1fr; gap: 20px; }
+  .quickstart-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 </style>

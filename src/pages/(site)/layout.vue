@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import LuConfigProvider from '@vue-static-template/lulu/LuConfigProvider.vue'
+import LuButton from '@vue-static-template/lulu/LuButton.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
@@ -7,6 +8,7 @@ import BrandLogo from '@/components/BrandLogo.vue'
 import SiteSearch from '@/components/SiteSearch.vue'
 import HeaderThemeToggle from '@/components/HeaderThemeToggle.vue'
 import ThemeCustomizerDrawer from '@/components/ThemeCustomizerDrawer.vue'
+import SiteFooter from '@/components/SiteFooter.vue'
 
 const { currentPath = '/', rootPrefix = './' } = defineProps<{
   currentPath?: string
@@ -25,6 +27,7 @@ const isHome = currentPath === '/' || currentPath === '/index.html'
 const isGuide = currentPath.startsWith('/guide')
 const isComponents = currentPath.startsWith('/components')
 const showHeaderMobileNav = !isGuide && !isComponents
+const showOuterFooter = !isGuide && !isComponents
 </script>
 
 <template>
@@ -55,6 +58,15 @@ const showHeaderMobileNav = !isGuide && !isComponents
             <SiteSearch :root-prefix="rootPrefix" />
             <HeaderThemeToggle />
             <ThemeCustomizerDrawer />
+            <LuButton
+              class="site-github-link"
+              variant="ghost"
+              icon="github"
+              :icon-only="true"
+              href="https://github.com/bosens-China/lulu-static"
+              target="_blank"
+              aria-label="访问 GitHub 仓库"
+            />
             <span v-if="showHeaderMobileNav" class="site-mobile-drawer">
               <LuDrawer
                 title="导航菜单"
@@ -80,17 +92,7 @@ const showHeaderMobileNav = !isGuide && !isComponents
         <slot />
       </main>
 
-      <template #footer>
-        <div class="site-footer-inner">
-          <LuSpace size="sm" align="center" class="site-footer-info">
-            <span class="site-footer-brand">LuLu Static</span>
-            <span aria-hidden="true">·</span>
-            <span>@vue-static-template/lulu</span>
-            <span aria-hidden="true">·</span>
-            <span>MIT License · © 2026 yliu</span>
-          </LuSpace>
-        </div>
-      </template>
+      <template #footer><SiteFooter v-if="showOuterFooter" /></template>
     </LuLayout>
   </LuConfigProvider>
 </template>
@@ -124,14 +126,20 @@ body {
   font-size: 15px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18)) var(--ui-scrollbar-track, transparent);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  body {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18)) var(--ui-scrollbar-track, transparent);
+  }
 }
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
-  width: var(--ui-scrollbar-size, 6px);
-  height: var(--ui-scrollbar-size, 6px);
+  width: calc(var(--ui-scrollbar-size, 6px) + 2px);
+  height: calc(var(--ui-scrollbar-size, 6px) + 2px);
 }
 
 html::-webkit-scrollbar-track,
@@ -142,12 +150,26 @@ body::-webkit-scrollbar-track {
 html::-webkit-scrollbar-thumb,
 body::-webkit-scrollbar-thumb {
   border-radius: var(--ui-scrollbar-radius, 999px);
+  border: 1px solid transparent;
+  background-clip: padding-box;
   background-color: var(--ui-scrollbar-thumb, rgba(24, 24, 27, 0.18));
 }
 
 html::-webkit-scrollbar-thumb:hover,
 body::-webkit-scrollbar-thumb:hover {
   background-color: var(--ui-scrollbar-thumb-hover, rgba(24, 24, 27, 0.34));
+}
+
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 a {
@@ -257,6 +279,7 @@ pre {
 }
 
 .site-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.site-github-link { --lu-button-height: 36px; --lu-button-icon-size: 18px; }
 .site-mobile-drawer { display: none; align-items: center; }
 .site-mobile-nav { display: flex; flex-direction: column; gap: 4px; }
 
@@ -281,25 +304,10 @@ pre {
 
 .site-main { flex: 1 1 auto; width: 100%; max-width: 100%; min-width: 0; }
 
-.site-footer-inner {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 18px 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.site-footer-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--ui-gray, #767f90); }
-.site-footer-brand { font-family: var(--ui-font-display); font-weight: 600; color: var(--ui-heading, #1e2433); }
-
 @media (max-width: 768px) {
   .site-header-inner { padding: 0 14px; gap: 10px; }
   .site-brand-text { display: none; }
   .site-nav { display: none; }
   .site-mobile-drawer { display: inline-flex; }
-  .site-footer-inner { padding: 16px; }
 }
 </style>

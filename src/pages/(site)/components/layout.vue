@@ -3,6 +3,7 @@ import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
+import SiteFooter from '@/components/SiteFooter.vue'
 import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
 
@@ -125,11 +126,14 @@ function handleMdCopy(event: Event) {
     <div class="docs-content" @click="handleMdCopy">
       <slot />
     </div>
+
+    <SiteFooter :compact="true" />
   </LuLayout>
 </template>
 
 <style scoped>
 .docs-sidebar-top {
+  flex-shrink: 0;
   padding: 14px 14px 10px;
   border-bottom: 1px solid var(--ui-light-border, #ededef);
 }
@@ -257,6 +261,7 @@ function handleMdCopy(event: Event) {
 }
 
 .docs-content {
+  flex: 1 0 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
