@@ -14,7 +14,8 @@
     "url": "git+https://github.com/bosens-China/lulu-static.git"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "keywords": [
     "vite-plugin-vue-static",
@@ -102,7 +103,7 @@
     "build-storybook": "storybook build -o storybook-static",
     "clean": "rm -rf dist server.js storybook-static",
     "typecheck": "vue-tsc --noEmit",
-    "test": "tsx --test src/utils/markdown-docs.test.ts packages/lulu/src/components/*/*.test.ts packages/lulu/src/utils/lulu-utils.test.ts",
+    "test": "tsx --test src/utils/*.test.ts packages/lulu/src/components/*/*.test.ts packages/lulu/src/utils/lulu-utils.test.ts",
     "lint": "eslint . && vue-tsc --noEmit"
   },
   "peerDependencies": {
