@@ -1,4 +1,4 @@
-# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.6.2`）
+# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.11.0`）
 
 > 验证环境：`vite-plugin-vue-static@0.4.3` + `@vue-static-template/core@0.4.3` + Vite 8 + Rolldown（零原子化 CSS 框架，39 个 LuLu Edge 组件全部按文件夹组织并由 `index.md` 驱动文档自举，外加 6 篇独立使用指南，共 50 个静态 HTML 页面）。
 
@@ -152,3 +152,19 @@
 > 验证环境：`vite-plugin-vue-static@0.6.2` + `@vue-static-template/core@0.6.2` + Vite 8.4.4（Rolldown），全站 50 页静态构建。
 
 - **`[V061-01]` 已修复闭环**：上游 commit `0da0119`（`fix(core): transitively retain prop-derived consts and scan dynamic render functions`）已补齐 prop 派生链式 `const` 的传递闭包保留与动态渲染函数扫描；升级 `0.6.2` 后全站 50 页构建、全量 `dist/assets/js/**/*.js` 静态 `no-undef` 扫描与 8 维产物审计均 0 异常通过。
+
+---
+
+## 六、`vite-plugin-vue-static@0.11.0` 升级与全量产物审查
+
+> 验证环境：`vite-plugin-vue-static@0.11.0` + `@vue-static-template/core@0.11.0` + Vite `8.4.4`（Rolldown / Oxc `0.163`），全站 51 个静态 HTML 页面（含 7 篇指南、39 个组件文档、总览/首页/404 与 2 个最小基准页）。
+
+| 核验维度 | `0.11.0` 实测结果 | 说明 |
+| :--- | :--- | :--- |
+| 构建耗时 | **`6.66s`**（`buildStart: 5.8s`） | 较 `0.4.3`（`57.55s`）提速 88%，较 `0.6.1`（`~20s`）再提速约 67% |
+| 生产 CSS 合并（`build.cssCodeSplit: true`） | 全站 **46 份** CSS，每页严格 **2 个 `<link>`** | `common-719c7517.css` + 页面/批量共享 `pages/*.css`（指南页共享 `pages/shared.css`），单页请求数由 17～22 降至 2 |
+| 业务 JS 可读命名与去重 | **0 份**重复文件，组件变体零十六进制哈希 | `dist/assets/js/components/` 共 92 份，多变体统一采用 `lu-tab-2.js` / `lu-drawer-3.js` 等确定性命名 |
+| 0 B JS 底线与静态剪枝 | **通过** | `dist/minimal-button.html` 外部 `<script>` 为 `0`；22 个纯静态组件在 `dist/assets/js/components/` 均产出 `0 B JS` |
+| Vendor 与裸副作用检测 | **0 告警**，仅 1 份 `reactivity-BcIh489p.js` | 无构建期依赖（`shiki` / `markdown-it`）泄漏进客户端 |
+| 链接、锚点与 CSS 卫生 | **全部为 0** | 0 断链、0 坏锚点、0 孤立资源、0 残留 `:deep(`、0 未解析 `@import` |
+| 视觉抽检（桌面 1440px / H5 520px） | **通过** | 首页、`LuTable` 与 H5 `LuButton` 样式及属性卡片渲染完整，无横向溢出 |

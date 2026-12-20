@@ -8,7 +8,7 @@
 
 - **定位**：面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）的官方示范组件库，基于腾讯阅文 **LuLu UI (Edge)** 视觉与交互语义重构，共 39 个零 VDOM 现代组件（MIT License · © 2026 **yliu**）。
 - **核心目标**：以真实中大型组件库与自举文档站，验证并展示 `vite-plugin-vue-static` 的核心能力——标准 Vue 3.5 SFC 书写体验，静态组件编译为 **0 B JS**，交互组件编译为细粒度原生 DOM 绑定。
-- **核心依赖**：`vite-plugin-vue-static`（当前 `0.9.0`）、Vite 8（Rolldown）、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11（开发期预览，通过 `viteFinal` 正则将框架包映射至 `vue`）、`node:test` + `tsx`。
+- **核心依赖**：`vite-plugin-vue-static`（当前 `0.11.0`）、Vite 8（`>= 8.4.0` / Rolldown）、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11（开发期预览，通过 `viteFinal` 正则将框架包映射至 `vue`）、`node:test` + `tsx`。
 
 ---
 
@@ -45,7 +45,7 @@ src/
 修改任何 `.vue` 文件前，优先遵守 `.agents/skills/vue-static-template/SKILL.md` 与以下实测规范：
 
 1. **脚本块**：有脚本时必须写 `<script setup lang="ts">`，纯静态组件可省略脚本块；使用 Vue 3.5 `defineProps<...>()` 解构默认值，**禁止 `withDefaults()`、Options API、顶层 `await`、JSX/TSX**。
-2. **样式块与共享 CSS**：只写原生 CSS（`<style>` / `<style scoped>`），支持现代 CSS 嵌套、`:has()`、`color-mix()` 与相对路径 `@import`；跨路由/跨组件共享的外部 CSS 直接在 `<script setup lang="ts">` 写副作用导入（如 `import '@/styles/prose.css'`），自动去重输出至 `assets/css/shared/*.css` 且保持 **0 B JS**；**禁止 CSS 预处理器与原子化 CSS 框架**。
+2. **样式块与共享 CSS**：只写原生 CSS（`<style>` / `<style scoped>`），支持现代 CSS 嵌套、`:has()`、`color-mix()` 与相对路径 `@import`；跨路由/跨组件共享的外部 CSS 直接在 `<script setup lang="ts">` 写副作用导入（如 `import '@/styles/prose.css'`），按层叠顺序自动去重并入站点 CSS 产物（默认 `build.cssCodeSplit: true` 下产出 `assets/css/common-[hash].css` + `assets/css/pages/*.css`）且保持 **0 B JS**；**禁止 CSS 预处理器与原子化 CSS 框架**。
 3. **指令唯一短写**：属性只用 `:attr` / `v-bind="obj"`，原生表单与自定义组件均支持 `v-model` / `v-model:arg`（含 `.trim` / `.number`），事件只用 `@event="handler"` 或 `@event="handler(args)"`（修饰符仅 `.prevent` / `.stop` / `.once`），插槽只用 `#name` 与静态 `<slot :name="staticExpr">`；**禁止 `v-bind:`、`v-on:`、`v-slot:`、模板内联赋值与匿名箭头函数**。
 4. **零 VDOM 运行时边界与导入来源**：`.vue` 内按需从 `vite-plugin-vue-static` 显式导入 `ref`、`computed`、`watch`、`watchEffect`、`useTemplateRef`、`useId`、`definePageMeta`，`.ts` 组合式函数（`useTheme` / `useLightTip`）从 `vite-plugin-vue-static/reactivity` 导入（严禁从 `'vue'` 导入运行时符号，纯 `import type` 除外）；**禁止 `reactive`、`shallowRef`、`toRefs`、`onMounted` 等生命周期、自定义指令以及 `<Teleport>` / `<Transition>` / `<KeepAlive>` / `<component :is>`**。
 5. **自举实测避坑清单**：
@@ -103,7 +103,7 @@ pnpm run storybook        # 启动 Storybook 11 组件交互测试
 3. **产物深度审查（`pnpm run build`）**：
    - 验证 `dist/minimal-button.html` 严格包含 **0 个外部 `<script>` 标签**（0 B JS 底线）；
    - 检查 `dist/assets/js/components/` 是否存在纯静态组件泄漏 JS 或 SHA-256 字节完全一致的重复脚本变体；
-   - 检查 `dist/assets/js/vendor/` 无业务模块重复打包，检查 102+ 份组件 CSS 无残留 `:deep(` 或断链；
+   - 检查 `dist/assets/js/vendor/` 无业务模块重复打包且无裸副作用 vendor 导入告警，检查 `dist/assets/css/` 合并产物（`common-[hash].css` 与 `pages/*.css`）无残留 `:deep(`、无未解析 `@import` 或断链；
    - 检查 `src/` 与 `packages/lulu/src/` 无超过 400 行的源码文件。
 4. **真实浏览器回归**：
    - 桌面端（`1440×900`）与移动端（`390×844`）抽检核心路由（首页、指南、组件文档、交互 demo），核验控制台 **0 Error**、无横向溢出、交互（三态主题、⌘K 搜索、调色盘、分段器、分页表格、移动端抽屉）正常。
