@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.2](https://github.com/bosens-China/lulu-static/compare/v0.3.1...v0.3.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **lulu:** hide desktop keyboard hints in LuCommand footer on mobile and touch devices ([692c023](https://github.com/bosens-China/lulu-static/commit/692c023d504dccab449ac919923f9a2caf44254a))
+* **lulu:** sync native input DOM state on initial hydration for LuRange and LuSwitch ([92a4960](https://github.com/bosens-China/lulu-static/commit/92a496095ed32d0f616a25d127bcef4e9408ad93))
+
 ## [0.3.1](https://github.com/bosens-China/lulu-static/compare/v0.3.0...v0.3.1) (2026-12-20)
 
 
