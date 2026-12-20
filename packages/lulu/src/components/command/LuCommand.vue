@@ -392,4 +392,7 @@ if (typeof window !== 'undefined' && allowGlobal) {
   .lu-cmd-trigger { width: 34px; padding: 0; justify-content: center; }
   .lu-cmd-trigger-text, .lu-cmd-trigger-kbd { display: none; }
 }
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  .lu-cmd-hint { display: none; }
+}
 </style>
