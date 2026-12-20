@@ -42,6 +42,13 @@ const enabled = ref(initialChecked)
 const ariaChecked = computed(() => (enabled.value ? 'true' : 'false'))
 const statusText = computed(() => (enabled.value ? onLabel : offLabel))
 
+watchEffect(() => {
+  const el = switchInput.value
+  if (el && el.checked !== enabled.value) {
+    el.checked = enabled.value
+  }
+})
+
 watch(
   () => modelValue,
   (nextChecked) => {
@@ -56,6 +63,7 @@ watch(
       switchInput.value.checked = normalized
     }
   },
+  { immediate: true },
 )
 
 watchEffect((onCleanup) => {

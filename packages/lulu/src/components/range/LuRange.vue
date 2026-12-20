@@ -39,6 +39,14 @@ const percent = computed(() => computeRangePercent(currentValue.value, min, max)
 const displayValue = computed(() => `${currentValue.value}${unit}`)
 const trackStyle = computed(() => `--_range-percent: ${percent.value}%`)
 
+watchEffect(() => {
+  const el = inputEl.value
+  const next = String(currentValue.value)
+  if (el && el.value !== next) {
+    el.value = next
+  }
+})
+
 watch(
   () => modelValue,
   (nextVal) => {
@@ -53,6 +61,7 @@ watch(
       inputEl.value.value = String(clamped)
     }
   },
+  { immediate: true },
 )
 
 watchEffect((onCleanup) => {
