@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from 'vite-plugin-vue-static'
+import { ref, useId, useTemplateRef, watch, watchEffect } from 'vite-plugin-vue-static'
 import type { LuDropItem, LuSize } from '../../../dist/types.js'
 
 export type { LuDropItem }
@@ -33,7 +33,6 @@ const menuId = useId()
 const triggerWrapEl = useTemplateRef<HTMLSpanElement>('triggerWrap')
 const panelEl = useTemplateRef<HTMLDivElement>('dropPanel')
 const isOpen = ref(false)
-const ariaExpanded = computed(() => (isOpen.value ? 'true' : 'false'))
 
 let positionListenersAttached = false
 let wasOpenOnPress = false
@@ -216,11 +215,26 @@ function handleSelect(value: string) {
   focusTrigger()
 }
 
+function onPanelClick(event: MouseEvent) {
+  const target = event.target instanceof Element ? event.target : null
+  const btn = target?.closest<HTMLButtonElement>('[role="menuitem"]')
+  if (!btn || !panelEl.value?.contains(btn) || btn.disabled) return
+  const value = btn.dataset.value
+  if (value === undefined) return
+  handleSelect(value)
+}
+
 function syncOpenState(next: boolean | undefined) {
   if (next === undefined || !panelEl.value) return
   if (next) openDrop()
   else closeDrop()
 }
+
+watchEffect(() => {
+  const opened = isOpen.value
+  const triggerBtn = triggerWrapEl.value?.querySelector<HTMLElement>('button, [role="button"], a[href]')
+  triggerBtn?.setAttribute('aria-expanded', opened ? 'true' : 'false')
+})
 
 watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { immediate: true })
 </script>
@@ -231,6 +245,7 @@ watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { imme
       v-if="showTrigger"
       ref="triggerWrap"
       class="lu-drop-trigger-wrap"
+      :data-open="isOpen ? 'true' : undefined"
       @pointerdown="onTriggerPointerDown"
       @click="toggleDrop"
     >
@@ -238,12 +253,12 @@ watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { imme
         <button
           type="button"
           :class="['lu-drop-trigger', `lu-drop-trigger--${size}`]"
-          :aria-expanded="ariaExpanded"
+          aria-expanded="false"
           aria-haspopup="menu"
           :aria-controls="menuId"
         >
           <span>{{ triggerLabel }}</span>
-          <span class="lu-drop-caret" :class="{ 'lu-drop-caret--open': isOpen }" aria-hidden="true"></span>
+          <span class="lu-drop-caret" aria-hidden="true"></span>
         </button>
       </slot>
     </span>
@@ -255,14 +270,15 @@ watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { imme
       role="menu"
       :class="['lu-drop-panel', `lu-drop-panel--${align}`]"
       @toggle="onNativeToggle"
+      @click="onPanelClick"
     >
       <button
         v-for="item in items"
         type="button"
         role="menuitem"
         class="lu-drop-item"
+        :data-value="item.value"
         :disabled="item.disabled"
-        @click="handleSelect(item.value)"
       >
         <span class="lu-drop-item-label">{{ item.label }}</span>
         <span v-if="item.hint" class="lu-drop-item-hint">{{ item.hint }}</span>
@@ -292,8 +308,8 @@ watch([() => open, () => panelEl.value], ([next]) => syncOpenState(next), { imme
 .lu-drop-caret {
   width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor;
   transform: translateY(-2px) rotate(45deg); transition: transform var(--ui-animate-time, 0.2s) ease;
-  &.lu-drop-caret--open { transform: translateY(2px) rotate(225deg); }
 }
+.lu-drop-trigger-wrap[data-open='true'] .lu-drop-caret { transform: translateY(2px) rotate(225deg); }
 
 .lu-drop-panel {
   position: fixed; margin: 0; z-index: var(--ui-z-popover, var(--ui-z-index, 100));

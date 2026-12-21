@@ -42,41 +42,31 @@ defineSlots<{ toolbar?: () => unknown; tbody?: () => unknown; body?: () => unkno
 const pagedTbodyEl = useTemplateRef<HTMLTableSectionElement>('pagedTbody')
 const safeSize = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 5
 const safeTotalProp = total !== undefined && Number.isFinite(total) ? Math.max(0, Math.floor(total)) : undefined
-const resolvedTotal = computed(() => (safeTotalProp !== undefined ? safeTotalProp : rows.length))
-const totalPages = computed(() => Math.max(1, Math.ceil(resolvedTotal.value / safeSize)))
-const initialPage = clampPage(
-  defaultPage,
-  Math.max(1, Math.ceil((safeTotalProp !== undefined ? safeTotalProp : rows.length) / safeSize)),
-)
-const shouldSliceRows = rows.length > safeSize && !(safeTotalProp !== undefined && safeTotalProp > rows.length)
-const initialStart = shouldSliceRows ? (initialPage - 1) * safeSize : 0
-const initialEnd = shouldSliceRows ? Math.min(rows.length, initialStart + safeSize) : rows.length
-const currentPage = ref(initialPage)
+const staticTotal = safeTotalProp !== undefined ? safeTotalProp : rows.length
+const staticInitialPage = clampPage(defaultPage, Math.max(1, Math.ceil(staticTotal / safeSize)))
+const staticShouldSlice = rows.length > safeSize && !(safeTotalProp !== undefined && safeTotalProp > rows.length)
+const initialStart = staticShouldSlice ? (staticInitialPage - 1) * safeSize : 0
+const initialEnd = staticShouldSlice ? Math.min(rows.length, initialStart + safeSize) : rows.length
 
-const paginationModel = computed(() => buildPaginationModel(currentPage.value, totalPages.value))
+const currentPage = ref(Number.isFinite(defaultPage) ? Math.max(1, Math.floor(defaultPage)) : 1)
+const resolvedTotal = computed(() => (safeTotalProp !== undefined ? safeTotalProp : (pagedTbodyEl.value?.rows.length ?? 0)))
+const totalPages = computed(() => Math.max(1, Math.ceil(resolvedTotal.value / safeSize)))
+const activePage = computed(() => clampPage(currentPage.value, totalPages.value))
+const paginationModel = computed(() => buildPaginationModel(activePage.value, totalPages.value))
 
 const rangeSummary = computed(() => {
   const tot = resolvedTotal.value
-  if (tot === 0) {
-    return '共 0 条'
-  }
-  const start = (currentPage.value - 1) * safeSize + 1
-  const end = Math.min(tot, currentPage.value * safeSize)
+  if (tot === 0) return '共 0 条'
+  const start = (activePage.value - 1) * safeSize + 1
+  const end = Math.min(tot, activePage.value * safeSize)
   return `第 ${start}–${end} 条 / 共 ${tot} 条`
 })
 
 function syncVisibleRows(page: number) {
-  if (!shouldSliceRows) {
-    return
-  }
   const tbody = pagedTbodyEl.value
-  if (!tbody) {
-    return
-  }
+  if (!tbody) return
   const trList = tbody.querySelectorAll<HTMLTableRowElement>('tr')
-  if (trList.length <= safeSize) {
-    return
-  }
+  if (trList.length <= safeSize || (safeTotalProp !== undefined && safeTotalProp > trList.length)) return
   const startIdx = (page - 1) * safeSize
   const endIdx = Math.min(trList.length, startIdx + safeSize)
   trList.forEach((tr, idx) => {
@@ -89,20 +79,18 @@ function syncVisibleRows(page: number) {
 
 function goToPage(next: number) {
   const clamped = clampPage(next, totalPages.value)
-  if (clamped === currentPage.value) {
-    return
-  }
+  if (clamped === activePage.value) return
   currentPage.value = clamped
   syncVisibleRows(clamped)
   emit('pageChange', clamped)
 }
 
 function prevPage() {
-  goToPage(currentPage.value - 1)
+  goToPage(activePage.value - 1)
 }
 
 function nextPage() {
-  goToPage(currentPage.value + 1)
+  goToPage(activePage.value + 1)
 }
 </script>
 
@@ -139,7 +127,7 @@ function nextPage() {
           <tbody v-if="pagination && rows.length > 0" ref="pagedTbody">
             <tr
               v-for="(row, rowIdx) in rows"
-              :hidden="(shouldSliceRows && (rowIdx < initialStart || rowIdx >= initialEnd)) || undefined"
+              :hidden="(staticShouldSlice && (rowIdx < initialStart || rowIdx >= initialEnd)) || undefined"
               :class="[
                 rowIdx >= initialStart && rowIdx < initialEnd && (rowIdx - initialStart) % 2 === 1
                   ? 'lu-table-row--even'

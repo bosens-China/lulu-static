@@ -10,14 +10,18 @@ import LuButton from '@vue-static-template/lulu/LuButton.vue'
 </template>`
 
 const meta: Meta<typeof LuCodeBlock> = {
-  title: '数据/LuCodeBlock',
+  title: '内容与文档/LuCodeBlock',
   component: LuCodeBlock,
   tags: ['autodocs'],
   args: {
+    label: '',
     title: 'QuickStart.vue',
     lang: 'vue',
     code: sampleCode,
     showHeader: true,
+    lineNumbers: false,
+    maxHeight: '',
+    copyable: true,
   },
 }
 
@@ -25,3 +29,11 @@ export default meta
 type Story = StoryObj<typeof LuCodeBlock>
 
 export const Default: Story = {}
+
+export const WithLabelAndMaxHeight: Story = {
+  args: {
+    label: '类型签名',
+    lineNumbers: true,
+    maxHeight: '140px',
+  },
+}

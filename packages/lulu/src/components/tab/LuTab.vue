@@ -27,97 +27,104 @@ const emit = defineEmits<{
 defineSlots<Record<string, (() => unknown) | undefined>>()
 
 const baseId = useId()
+const rootEl = useTemplateRef<HTMLDivElement>('tabsRoot')
 const tabListEl = useTemplateRef<HTMLDivElement>('tabListRef')
 
-function resolveActiveIndex(key: string): number {
-  if (key) {
-    const matched = items.findIndex((item) => item.key === key && !item.disabled)
-    if (matched >= 0) {
-      return matched
-    }
-  }
-  return items.findIndex((item) => !item.disabled)
+const staticDefaultItem = defaultActive
+  ? items.find((item) => item.key === defaultActive && !item.disabled)
+  : undefined
+const staticInitKey = (staticDefaultItem ?? items.find((item) => !item.disabled))?.key ?? ''
+
+const activeKey = ref('')
+
+function getTabButtons(): HTMLButtonElement[] {
+  return tabListEl.value
+    ? Array.from(tabListEl.value.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]'))
+    : []
 }
 
-const activeIndex = ref(resolveActiveIndex(modelValue || defaultActive))
+function resolveDomTabKey(preferredKey: string): string {
+  const tabs = getTabButtons()
+  if (preferredKey) {
+    const matched = tabs.find((btn) => !btn.disabled && btn.dataset.tabKey === preferredKey)
+    if (matched) return preferredKey
+  }
+  const currentActive = tabs.find((btn) => !btn.disabled && btn.getAttribute('aria-selected') === 'true')
+  if (currentActive?.dataset.tabKey) return currentActive.dataset.tabKey
+  return tabs.find((btn) => !btn.disabled)?.dataset.tabKey ?? ''
+}
+
+function syncTabsDom(preferredKey: string) {
+  const root = rootEl.value
+  if (!root) return
+  const resolved = resolveDomTabKey(preferredKey)
+  activeKey.value = resolved
+  getTabButtons().forEach((btn) => {
+    const isAct = btn.dataset.tabKey === resolved && !btn.disabled
+    btn.classList.toggle('lu-tab-trigger--active', isAct)
+    btn.setAttribute('aria-selected', isAct ? 'true' : 'false')
+    btn.tabIndex = isAct ? 0 : -1
+  })
+  const panelsWrap = root.querySelector(':scope > .lu-tabs-panels')
+  const panels = panelsWrap
+    ? Array.from(panelsWrap.children).filter((el): el is HTMLElement => el instanceof HTMLElement)
+    : []
+  panels.forEach((panel) => {
+    panel.hidden = panel.dataset.panelKey !== resolved
+  })
+}
 
 watch(
-  () => modelValue,
-  (nextKey) => {
-    if (!nextKey) {
-      return
-    }
-    const nextIdx = items.findIndex((item) => item.key === nextKey && !item.disabled)
-    if (nextIdx >= 0 && nextIdx !== activeIndex.value) {
-      activeIndex.value = nextIdx
-    }
+  [() => modelValue, () => defaultActive, () => rootEl.value],
+  ([nextModel, nextDefault]) => {
+    if (!rootEl.value) return
+    syncTabsDom(nextModel || nextDefault || activeKey.value)
   },
+  { immediate: true },
 )
 
-function focusTab(index: number) {
-  const list = tabListEl.value
-  if (!list) {
-    return
-  }
-  const tabs = list.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-  tabs[index]?.focus()
+function activateTab(btn: HTMLButtonElement, moveFocus = false) {
+  const key = btn.dataset.tabKey ?? ''
+  if (!key || btn.disabled) return
+  syncTabsDom(key)
+  emit('update:modelValue', key)
+  emit('change', key)
+  if (moveFocus) btn.focus()
 }
 
-function selectByIndex(index: number, moveFocus = false) {
-  const target = items[index]
-  if (!target || target.disabled) {
-    return
-  }
-  activeIndex.value = index
-  emit('update:modelValue', target.key)
-  emit('change', target.key)
-  if (moveFocus) {
-    focusTab(index)
-  }
+function handleTabListClick(event: MouseEvent) {
+  const target = event.target instanceof Element ? event.target : null
+  const btn = target?.closest<HTMLButtonElement>('[role="tab"]')
+  if (!btn || btn.parentElement !== tabListEl.value || btn.disabled) return
+  activateTab(btn)
 }
 
 function handleTabKeydown(event: KeyboardEvent) {
-  const len = items.length
-  if (len <= 1) {
-    return
-  }
+  const enabledTabs = getTabButtons().filter((btn) => !btn.disabled)
+  if (enabledTabs.length <= 1) return
   if (event.key === 'Home') {
     event.preventDefault()
-    const firstEnabled = items.findIndex((item) => !item.disabled)
-    if (firstEnabled >= 0) {
-      selectByIndex(firstEnabled, true)
-    }
+    activateTab(enabledTabs[0], true)
     return
   }
   if (event.key === 'End') {
     event.preventDefault()
-    for (let i = len - 1; i >= 0; i -= 1) {
-      if (!items[i].disabled) {
-        selectByIndex(i, true)
-        break
-      }
-    }
+    activateTab(enabledTabs[enabledTabs.length - 1], true)
     return
   }
-  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
-    return
-  }
-
-  const dir = event.key === 'ArrowRight' ? 1 : -1
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
   event.preventDefault()
-  for (let step = 1; step <= len; step += 1) {
-    const nextIdx = (activeIndex.value + dir * step + len) % len
-    if (!items[nextIdx].disabled) {
-      selectByIndex(nextIdx, true)
-      break
-    }
-  }
+  const dir = event.key === 'ArrowRight' ? 1 : -1
+  const curIdx = enabledTabs.findIndex((btn) => btn.dataset.tabKey === activeKey.value)
+  const baseIdx = curIdx >= 0 ? curIdx : 0
+  const nextIdx = (baseIdx + dir + enabledTabs.length) % enabledTabs.length
+  activateTab(enabledTabs[nextIdx], true)
 }
 </script>
 
 <template>
-  <div class="lu-tabs" :class="`lu-tabs--${variant}`">
-    <div ref="tabListRef" class="lu-tabs-list" role="tablist" @keydown="handleTabKeydown">
+  <div ref="tabsRoot" class="lu-tabs" :class="`lu-tabs--${variant}`">
+    <div ref="tabListRef" class="lu-tabs-list" role="tablist" @click="handleTabListClick" @keydown="handleTabKeydown">
       <button
         v-for="(item, idx) in items"
         :id="`${baseId}-tab-${idx}`"
@@ -125,14 +132,14 @@ function handleTabKeydown(event: KeyboardEvent) {
         role="tab"
         class="lu-tab-trigger"
         :class="[
-          activeIndex === idx ? 'lu-tab-trigger--active' : '',
+          item.key === staticInitKey ? 'lu-tab-trigger--active' : '',
           item.disabled ? 'lu-tab-trigger--disabled' : '',
         ]"
-        :aria-selected="activeIndex === idx ? 'true' : 'false'"
+        :data-tab-key="item.key"
+        :aria-selected="item.key === staticInitKey ? 'true' : 'false'"
         :aria-controls="`${baseId}-panel-${idx}`"
         :disabled="item.disabled || undefined"
-        :tabindex="activeIndex === idx ? 0 : -1"
-        @click="selectByIndex(idx)"
+        :tabindex="item.key === staticInitKey ? 0 : -1"
       >
         {{ item.label }}
       </button>
@@ -141,11 +148,12 @@ function handleTabKeydown(event: KeyboardEvent) {
     <div class="lu-tabs-panels">
       <div
         v-for="(item, idx) in items"
-        v-show="activeIndex === idx"
         :id="`${baseId}-panel-${idx}`"
         class="lu-tab-panel"
         role="tabpanel"
+        :data-panel-key="item.key"
         :aria-labelledby="`${baseId}-tab-${idx}`"
+        :hidden="item.key !== staticInitKey || undefined"
       >
         <slot :name="item.key"><slot :name="`panel${idx + 1}`" /></slot>
       </div>
@@ -274,6 +282,7 @@ function handleTabKeydown(event: KeyboardEvent) {
   padding-top: 16px;
 }
 
+.lu-tab-panel[hidden],
 .lu-tab-panel:empty {
   display: none;
 }

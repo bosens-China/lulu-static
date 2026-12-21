@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { filterAndSortRows, paginateRows } from '../../utils/table'
@@ -18,4 +20,10 @@ test('LuTable pagination and sorting helpers slice and sort deterministically', 
   assert.equal(page2.totalPages, 3)
   assert.equal(page2.items.length, 2)
   assert.equal(page2.items[0].name, 'LuDrawer')
+})
+
+test('LuTable derives runtime pagination row count from pagedTbody DOM instead of serializing rows prop', () => {
+  const sfc = fs.readFileSync(path.resolve(import.meta.dirname, 'LuTable.vue'), 'utf8')
+  assert.ok(sfc.includes('pagedTbodyEl.value?.rows.length ?? 0'))
+  assert.ok(!/:\s*rows\.length\b/.test(sfc.match(/const resolvedTotal = [^\n]+/)?.[0] ?? ''))
 })

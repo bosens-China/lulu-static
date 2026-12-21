@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuTab from './LuTab.vue'
 
 const meta: Meta<typeof LuTab> = {
-  title: '交互/LuTab',
+  title: '导航/LuTab',
   component: LuTab,
   tags: ['autodocs'],
   argTypes: {

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuDrop from './LuDrop.vue'
 
 const meta: Meta<typeof LuDrop> = {
-  title: '交互/LuDrop',
+  title: '浮层/LuDrop',
   component: LuDrop,
   tags: ['autodocs'],
   argTypes: {

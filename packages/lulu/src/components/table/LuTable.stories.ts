@@ -15,7 +15,7 @@ const rows = [
   { name: 'LuTag', category: '基础', tier: '纯静态', js: '0 B' },
   { name: 'LuCard', category: '布局', tier: '纯静态', js: '0 B' },
   { name: 'LuCollapse', category: '布局', tier: '纯静态', js: '0 B' },
-  { name: 'LuDrawer', category: '交互', tier: '细粒度 JS', js: '1.3 KB' },
+  { name: 'LuDrawer', category: '浮层', tier: '细粒度 JS', js: '1.3 KB' },
   { name: 'LuTable', category: '数据', tier: '细粒度 JS', js: '2.4 KB' },
   { name: 'LuForm', category: '表单', tier: '细粒度 JS', js: '3.6 KB' },
 ]

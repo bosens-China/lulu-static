@@ -1,55 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vite-plugin-vue-static'
+import { ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuIcon from '../icon/LuIcon.vue'
 import LuScrollbar from '../scrollbar/LuScrollbar.vue'
+import { copyText } from '../../../dist/utils/clipboard.js'
 import { showLightTip } from '../../../dist/utils/light-tip.js'
 
 const {
   title = '',
+  label = '',
   lang = 'vue',
   code = '',
   highlightedHtml = '',
   showHeader = true,
+  lineNumbers = false,
+  maxHeight = '',
+  copyable = true,
 } = defineProps<{
   title?: string
+  label?: string
   lang?: string
   code?: string
   highlightedHtml?: string
   showHeader?: boolean
+  lineNumbers?: boolean
+  maxHeight?: string
+  copyable?: boolean
 }>()
 
+const rootEl = useTemplateRef<HTMLDivElement>('codeRoot')
 const copied = ref(false)
 let resetTimer: number | undefined
 
 async function handleCopy() {
-  if (!code) {
+  const rawText = rootEl.value?.querySelector('pre code, code')?.textContent ?? ''
+  const text = rawText.replace(/\r?\n$/, '')
+  if (!text) {
     return
   }
-  let ok = false
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(code)
-      ok = true
-    }
-  } catch {
-    ok = false
-  }
-  if (!ok) {
-    const area = document.createElement('textarea')
-    area.value = code
-    area.setAttribute('readonly', '')
-    area.style.position = 'fixed'
-    area.style.opacity = '0'
-    document.body.appendChild(area)
-    area.select()
-    try {
-      ok = document.execCommand('copy')
-    } catch {
-      ok = false
-    } finally {
-      document.body.removeChild(area)
-    }
-  }
+  const ok = await copyText(text)
   if (!ok) {
     showLightTip('复制失败，请手动复制', 'danger')
     return
@@ -67,15 +55,20 @@ async function handleCopy() {
 </script>
 
 <template>
-  <div class="lu-code-block">
+  <div
+    ref="codeRoot"
+    class="lu-code-block"
+    :class="lineNumbers ? 'lu-code-block--line-numbers' : undefined"
+  >
     <div v-if="showHeader" class="lu-code-head">
       <div class="lu-code-meta">
+        <span v-if="label" class="lu-code-label">{{ label }}</span>
         <span v-if="title" class="lu-code-title">{{ title }}</span>
         <span v-if="title && lang" class="lu-code-dot" aria-hidden="true">·</span>
         <span v-if="lang" class="lu-code-lang">{{ lang }}</span>
       </div>
       <button
-        v-show="Boolean(code)"
+        v-if="copyable && Boolean(code || highlightedHtml)"
         type="button"
         class="lu-code-copy"
         :aria-label="copied ? '已复制代码' : '复制代码'"
@@ -86,7 +79,12 @@ async function handleCopy() {
       </button>
     </div>
 
-    <LuScrollbar axis="x" overscroll="auto" class="lu-code-scroll">
+    <LuScrollbar
+      :axis="maxHeight ? 'both' : 'x'"
+      :max-height="maxHeight"
+      overscroll="auto"
+      class="lu-code-scroll"
+    >
       <div v-if="highlightedHtml" class="lu-code-body" v-html="highlightedHtml" />
       <pre v-else class="lu-code-fallback"><code>{{ code }}</code></pre>
     </LuScrollbar>
@@ -115,19 +113,42 @@ async function handleCopy() {
 }
 
 .lu-code-meta {
+  flex: 1 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 12.5px;
   color: var(--ui-gray, #767f90);
 }
 
+.lu-code-label {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background-color: var(--ui-list-selected, #e0f0ff);
+  color: var(--ui-blue, #2a80eb);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .lu-code-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   color: var(--ui-heading, #1e2433);
 }
 
 .lu-code-lang {
+  flex-shrink: 0;
   font-family: var(--ui-font-mono, ui-monospace, monospace);
   font-size: 11.5px;
   text-transform: uppercase;
@@ -135,6 +156,7 @@ async function handleCopy() {
 }
 
 .lu-code-copy {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -147,6 +169,7 @@ async function handleCopy() {
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--ui-animate-time, 0.2s) ease, color var(--ui-animate-time, 0.2s) ease;
 
@@ -160,6 +183,7 @@ async function handleCopy() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .lu-code-scroll {
@@ -191,5 +215,24 @@ async function handleCopy() {
   font-size: 13px;
   line-height: 1.65;
   color: var(--ui-dark, #4c5161);
+}
+
+/* Pure CSS line numbers for Shiki pre > code > .line (0 B JS) */
+.lu-code-block--line-numbers :deep(pre.shiki code) {
+  counter-reset: lu-code-line;
+}
+
+.lu-code-block--line-numbers :deep(pre.shiki .line) {
+  counter-increment: lu-code-line;
+}
+
+.lu-code-block--line-numbers :deep(pre.shiki .line::before) {
+  content: counter(lu-code-line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 14px;
+  text-align: right;
+  color: var(--ui-dark-gray, #a2a9b6);
+  user-select: none;
 }
 </style>

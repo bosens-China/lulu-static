@@ -17,8 +17,8 @@ const rows: readonly Record<string, string | number>[] = [
   { name: 'LuBreadcrumb', title: '面包屑导航', category: '布局', status: '0 B' },
   { name: 'LuEmpty', title: '空状态', category: '反馈', status: '0 B' },
   { name: 'LuForm', title: '表单验证', category: '表单', status: '细粒度 JS' },
-  { name: 'LuDrawer', title: '抽屉', category: '交互', status: '细粒度 JS' },
-  { name: 'LuCommand', title: '命令搜索面板', category: '交互', status: '细粒度 JS' },
+  { name: 'LuDrawer', title: '抽屉', category: '浮层', status: '细粒度 JS' },
+  { name: 'LuCommand', title: '命令搜索面板', category: '导航', status: '细粒度 JS' },
   { name: 'LuCodeBlock', title: '高亮代码块', category: '数据', status: '细粒度 JS' },
   { name: 'LuTable', title: '数据表格', category: '数据', status: '细粒度 JS' },
 ]
