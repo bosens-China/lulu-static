@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/bosens-China/lulu-static/compare/v0.4.0...v0.4.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **lulu:** build LuScrollbar into LuLayout and LuDrawer, fix header flicker, and widen peer range ([1735ae0](https://github.com/bosens-China/lulu-static/commit/1735ae0bc035dbe931f8e78794151cb647dece7c))
+
 ## [0.4.0](https://github.com/bosens-China/lulu-static/compare/v0.3.2...v0.4.0) (2026-12-21)
 
 
