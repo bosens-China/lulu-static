@@ -16,6 +16,13 @@ const SHORTCUT_STORE_KEY = '__luCommandShortcuts__'
 const indexCache = new Map<string, readonly LuCommandItem[]>()
 const inflightRequests = new Map<string, Promise<readonly LuCommandItem[]>>()
 
+function isSafeRelativePrefix(prefix: string): boolean {
+  if (!prefix || prefix.startsWith('//') || prefix.startsWith('/\\') || prefix.includes('\\')) {
+    return false
+  }
+  return prefix.startsWith('./') || prefix.startsWith('../') || prefix.startsWith('/')
+}
+
 export function isSafeCommandHref(raw: string): boolean {
   const trimmed = raw.trim()
   if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
@@ -35,6 +42,29 @@ export function isSafeCommandHref(raw: string): boolean {
   } catch {
     return false
   }
+}
+
+export function resolveCommandHref(raw: string, hrefPrefix = ''): string {
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
+    return ''
+  }
+  if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
+    return isSafeCommandHref(trimmed) ? trimmed : ''
+  }
+  if (trimmed.startsWith('#') || trimmed.startsWith('/') || trimmed.startsWith('../')) {
+    return isSafeCommandHref(trimmed) ? trimmed : ''
+  }
+  const prefix = hrefPrefix.trim()
+  if (isSafeRelativePrefix(prefix)) {
+    if (trimmed.includes('\\')) {
+      return ''
+    }
+    const base = prefix.endsWith('/') ? prefix : `${prefix}/`
+    const rel = trimmed.startsWith('./') ? trimmed.slice(2) : trimmed
+    return `${base}${rel}`
+  }
+  return isSafeCommandHref(trimmed) ? trimmed : ''
 }
 
 export function normalizeCommandItems(payload: unknown): LuCommandItem[] {

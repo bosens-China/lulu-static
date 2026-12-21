@@ -36,6 +36,7 @@ defineSlots<{
 <style scoped>
 .lu-tag {
   --_tag-color: var(--ui-dark, #4c5161);
+  --_tag-text: var(--_tag-color);
   --_tag-solid-text: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -71,10 +72,12 @@ defineSlots<{
 
 .lu-tag--success {
   --_tag-color: var(--ui-green, #1cad70);
+  --_tag-text: color-mix(in srgb, var(--ui-green, #1cad70) 62%, var(--ui-heading, #1e2433));
 }
 
 .lu-tag--warning {
   --_tag-color: var(--ui-orange, #f59b00);
+  --_tag-text: color-mix(in srgb, var(--ui-orange, #f59b00) 55%, var(--ui-heading, #1e2433));
   --_tag-solid-text: #18181b;
 }
 
@@ -83,13 +86,13 @@ defineSlots<{
 }
 
 .lu-tag--subtle {
-  color: var(--_tag-color);
+  color: var(--_tag-text);
   background-color: color-mix(in srgb, var(--_tag-color) 11%, transparent);
   border-color: color-mix(in srgb, var(--_tag-color) 24%, transparent);
 }
 
 .lu-tag--outline {
-  color: var(--_tag-color);
+  color: var(--_tag-text);
   background-color: transparent;
   border-color: color-mix(in srgb, var(--_tag-color) 55%, var(--ui-border, #d0d0d5));
 }

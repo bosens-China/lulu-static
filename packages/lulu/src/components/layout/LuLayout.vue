@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {
+  buildSiderPersistHtml,
+  deriveSiderViewTransitionIdent,
+  sanitizeViewTransitionIdent,
+} from '../../../dist/utils/layout.js'
+import type { LuLayoutProps } from '../../../dist/types.js'
+
+export type { LuLayoutProps }
+
 const {
   siderWidth = '264px',
   siderPosition = 'left',
@@ -10,18 +19,9 @@ const {
   minHeight = '',
   siderAriaLabel = '侧边导航',
   hideSiderOnMobile = false,
-} = defineProps<{
-  siderWidth?: string
-  siderPosition?: 'left' | 'right'
-  headerOffset?: string
-  maxWidth?: string
-  stickyHeader?: boolean
-  stickySider?: boolean
-  bordered?: boolean
-  minHeight?: string
-  siderAriaLabel?: string
-  hideSiderOnMobile?: boolean
-}>()
+  siderPersistKey = '',
+  headerTransitionName = '',
+} = defineProps<LuLayoutProps>()
 
 defineSlots<{
   header?: () => unknown
@@ -29,6 +29,8 @@ defineSlots<{
   default?: () => unknown
   footer?: () => unknown
 }>()
+
+const siderPersistHtml = buildSiderPersistHtml(siderPersistKey)
 </script>
 
 <template>
@@ -41,18 +43,27 @@ defineSlots<{
       stickySider ? 'lu-layout--sticky-sider' : '',
       maxWidth ? 'lu-layout--boxed' : '',
       hideSiderOnMobile ? 'lu-layout--hide-sider-mobile' : '',
+      sanitizeViewTransitionIdent(headerTransitionName) ? 'lu-layout--vt-header' : '',
+      deriveSiderViewTransitionIdent(siderPersistKey) ? 'lu-layout--vt-sider' : '',
     ]"
     :style="[
       `--_layout-sider-width: ${siderWidth}`,
       `--_layout-header-offset: ${headerOffset}`,
       maxWidth ? `--_layout-max-width: ${maxWidth}` : '',
       minHeight ? `min-height: ${minHeight}` : '',
+      sanitizeViewTransitionIdent(headerTransitionName)
+        ? `--_layout-header-vt: ${sanitizeViewTransitionIdent(headerTransitionName)}`
+        : '',
+      deriveSiderViewTransitionIdent(siderPersistKey)
+        ? `--_layout-sider-vt: ${deriveSiderViewTransitionIdent(siderPersistKey)}`
+        : '',
     ].filter(Boolean).join('; ')"
   >
     <header class="lu-layout-header"><slot name="header" /></header>
 
     <div class="lu-layout-body">
       <aside class="lu-layout-sider" :aria-label="siderAriaLabel"><slot name="sider" /></aside>
+      <span v-if="siderPersistHtml" class="lu-layout-sider-restore" hidden v-html="siderPersistHtml" />
       <div class="lu-layout-main"><slot /></div>
     </div>
 
@@ -60,10 +71,24 @@ defineSlots<{
   </div>
 </template>
 
+<style>
+::view-transition-group(.lu-layout-pin),
+::view-transition-old(.lu-layout-pin),
+::view-transition-new(.lu-layout-pin) {
+  animation: none;
+}
+
+::view-transition-old(.lu-layout-pin) {
+  display: none;
+}
+</style>
+
 <style scoped>
 .lu-layout {
   --_layout-sider-width: 264px;
   --_layout-header-offset: 0px;
+  --_layout-header-vt: none;
+  --_layout-sider-vt: none;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -78,8 +103,19 @@ defineSlots<{
 
 .lu-layout-header:empty,
 .lu-layout-sider:empty,
-.lu-layout-footer:empty {
-  display: none;
+.lu-layout-footer:empty,
+.lu-layout-sider-restore {
+  display: none !important;
+}
+
+.lu-layout--vt-header > .lu-layout-header:not(:empty) {
+  view-transition-name: var(--_layout-header-vt, none);
+  view-transition-class: lu-layout-pin;
+}
+
+.lu-layout--vt-sider > .lu-layout-body > .lu-layout-sider:not(:empty) {
+  view-transition-name: var(--_layout-sider-vt, none);
+  view-transition-class: lu-layout-pin;
 }
 
 .lu-layout-header {
@@ -174,8 +210,14 @@ defineSlots<{
     border-bottom: 1px solid var(--ui-border, #d0d0d5);
   }
 
-  .lu-layout--hide-sider-mobile > .lu-layout-body > .lu-layout-sider {
+  .lu-layout--hide-sider-mobile {
+    --_layout-sider-vt: none;
+  }
+
+  .lu-layout--hide-sider-mobile > .lu-layout-body > .lu-layout-sider,
+  .lu-layout--hide-sider-mobile.lu-layout--vt-sider > .lu-layout-body > .lu-layout-sider:not(:empty) {
     display: none;
+    view-transition-name: none;
   }
 }
 </style>

@@ -3,7 +3,7 @@ name: LuCommand
 slug: lu-command
 title: 命令搜索面板
 category: 导航
-order: 18
+order: 19
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuCommand.vue"
 usageCode: "<LuCommand :items=\"searchItems\" trigger-label=\"搜索组件...\" shortcut-key=\"K\" />"
@@ -27,6 +27,7 @@ description: 点击下方触发按钮（或直接按 Ctrl+K / ⌘K）打开搜�
 | `showTrigger` | `boolean` | `true` | 是否渲染内置触发按钮（设为 `false` 时配合 `v-model:open` 或全局快捷键打开） |
 | `items` | `readonly LuCommandItem[]` | `[]` | 静态检索条目数组（`id`、`title`、`subtitle?`、`group`、`href?`、`keywords?`） |
 | `indexUrl` | `string` | `''` | 异步搜索索引 JSON 地址（首次打开弹窗时按需 `fetch` 并缓存，支持返回 `LuCommandItem[]` 或 `{ items: LuCommandItem[] }`） |
+| `hrefPrefix` | `string` | `''` | 相对链接跳转前缀（如传入布局 `rootPrefix`，自动将远程索引中的 `./guide/*` 等站点相对路径解析为当前路由层级对应的 `./` 或 `../`） |
 | `triggerLabel` | `string` | `'搜索组件...'` | 触发按钮文案（`<= 640px` 窄屏与快捷键徽标一并隐藏） |
 | `placeholder` | `string` | `'输入组件名、中文名或场景关键词...'` | 输入框占位文案 |
 | `shortcut` | `string` | `'⌘K'` | 触发按钮右侧展示的快捷键角标文本 |

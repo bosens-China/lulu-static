@@ -7,15 +7,27 @@ import {
   fetchCommandIndex,
   isSafeCommandHref,
   normalizeCommandItems,
+  resolveCommandHref,
 } from './command'
 
-test('command helpers validate safe hrefs, normalize payloads, and cache fetched index', async () => {
+test('command helpers validate safe hrefs, resolve relative prefixes, normalize payloads, and cache fetched index', async () => {
   assert.equal(isSafeCommandHref('/guide/theming.html'), true)
   assert.equal(isSafeCommandHref('./lu-button.html'), true)
   assert.equal(isSafeCommandHref('https://example.com/post'), true)
   assert.equal(isSafeCommandHref('javascript:alert(1)'), false)
   assert.equal(isSafeCommandHref('//evil.example/x'), false)
   assert.equal(isSafeCommandHref('/\\evil.example/x'), false)
+
+  assert.equal(resolveCommandHref('./components/lu-button.html', './'), './components/lu-button.html')
+  assert.equal(resolveCommandHref('./components/lu-button.html', '../'), '../components/lu-button.html')
+  assert.equal(resolveCommandHref('./guide/index.html', '../'), '../guide/index.html')
+  assert.equal(resolveCommandHref('components/lu-button.html', '../'), '../components/lu-button.html')
+  assert.equal(resolveCommandHref('./components/lu-button.html', '/lulu-static/'), '/lulu-static/components/lu-button.html')
+  assert.equal(resolveCommandHref('https://example.com/docs', '../'), 'https://example.com/docs')
+  assert.equal(resolveCommandHref('#props', '../'), '#props')
+  assert.equal(resolveCommandHref('/guide/theming.html', '../'), '/guide/theming.html')
+  assert.equal(resolveCommandHref('javascript:alert(1)', '../'), '')
+  assert.equal(resolveCommandHref('//evil.example/x', '../'), '')
 
   const fromArray = normalizeCommandItems([
     { id: 'p1', title: 'Hello', group: '文章', href: '/p1' },

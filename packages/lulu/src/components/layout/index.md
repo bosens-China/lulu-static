@@ -3,7 +3,7 @@ name: LuLayout
 slug: lu-layout
 title: 页面布局
 category: 布局
-order: 5
+order: 8
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuLayout.vue"
 usageCode: "<LuLayout sider-width=\"260px\"><template #sider>侧边栏</template><main>主内容区</main></LuLayout>"
@@ -33,6 +33,8 @@ description: 配合 LuScrollbar 在侧边栏内提供独立细滚动条，支持
 | `bordered` | `boolean` | `true` | 是否渲染区域之间的 `1px` 发丝分割线 |
 | `hideSiderOnMobile` | `boolean` | `false` | 窄屏（`<= 960px`）自动隐藏静态侧边栏，便于改为抽屉唤出 |
 | `siderAriaLabel` | `string` | `'侧边导航'` | 侧边栏 `<aside>` 的无障碍区域名称 |
+| `siderPersistKey` | `string` | `''` | 侧边栏跨页滚动记忆键名（非空时输出同步首帧前恢复脚本并固定侧栏 View Transition，为空时严格 0 B JS） |
+| `headerTransitionName` | `string` | `''` | 顶栏自定义 `view-transition-name` 标识（非空时在多页跳转期间固定吸顶顶栏避免交叉淡入闪烁） |
 
 ## Slots
 

@@ -4,9 +4,9 @@ import LuIcon from '../icon/LuIcon.vue'
 import LuKbd from '../kbd/LuKbd.vue'
 import {
   fetchCommandIndex,
-  isSafeCommandHref,
   registerCommandShortcut,
   renderRemoteCommandItems,
+  resolveCommandHref,
 } from '../../../dist/utils/command.js'
 import type { LuCommandItem } from '../../../dist/types.js'
 
@@ -17,6 +17,7 @@ const {
   showTrigger = true,
   items = [],
   indexUrl = '',
+  hrefPrefix = '',
   triggerLabel = '搜索组件...',
   placeholder = '输入组件名、中文名或场景关键词...',
   shortcut = '⌘K',
@@ -29,6 +30,7 @@ const {
   showTrigger?: boolean
   items?: readonly LuCommandItem[]
   indexUrl?: string
+  hrefPrefix?: string
   triggerLabel?: string
   placeholder?: string
   shortcut?: string
@@ -138,24 +140,15 @@ function showDialog(): boolean {
   backdropPressStarted = false
   dlg.showModal()
   isOpen.value = true
-  if (inputEl.value) {
-    inputEl.value.value = ''
-    inputEl.value.focus()
-  }
-  if (indexUrl.trim() && loadedUrl !== indexUrl.trim()) {
-    void ensureRemoteIndex()
-  } else {
-    applyFilter('')
-  }
+  if (inputEl.value) { inputEl.value.value = ''; inputEl.value.focus() }
+  if (indexUrl.trim() && loadedUrl !== indexUrl.trim()) void ensureRemoteIndex()
+  else applyFilter('')
   return true
 }
 
 function hideDialog(): boolean {
   const wasOpen = Boolean(dialogEl.value?.open || isOpen.value)
-  if (dialogEl.value?.open) {
-    handledClose = true
-    dialogEl.value.close()
-  }
+  if (dialogEl.value?.open) { handledClose = true; dialogEl.value.close() }
   backdropPressStarted = false
   isOpen.value = false
   activeOptionId.value = ''
@@ -207,9 +200,8 @@ function selectByIndex(idx: number) {
   if (!item) return
   emit('select', item)
   closePalette()
-  if (item.href && typeof window !== 'undefined' && isSafeCommandHref(item.href)) {
-    window.location.href = item.href
-  }
+  const targetHref = item.href ? resolveCommandHref(item.href, hrefPrefix) : ''
+  if (targetHref && typeof window !== 'undefined') window.location.href = targetHref
 }
 
 function onListClick(event: MouseEvent) {

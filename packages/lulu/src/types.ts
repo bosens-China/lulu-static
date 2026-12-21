@@ -34,6 +34,13 @@ export type {
 } from './utils/theme.js'
 
 export type { LightTipType, LuLightTipVariant } from './utils/light-tip.js'
+export type { UseClipboardOptions } from './composables/useClipboard.js'
+export type {
+  LuTocHeadingPosition,
+  LuTocItem,
+  LuTocResolveContext,
+  LuTocScrollSpyOptions,
+} from './utils/toc.js'
 
 export type {
   LuTableColumn,
@@ -58,6 +65,21 @@ export type {
 export interface LuBreadcrumbItem {
   label: string
   href?: string
+}
+
+export interface LuLayoutProps {
+  siderWidth?: string
+  siderPosition?: 'left' | 'right'
+  headerOffset?: string
+  maxWidth?: string
+  stickyHeader?: boolean
+  stickySider?: boolean
+  bordered?: boolean
+  minHeight?: string
+  siderAriaLabel?: string
+  hideSiderOnMobile?: boolean
+  siderPersistKey?: string
+  headerTransitionName?: string
 }
 
 export interface LuCheckboxOption {
@@ -105,4 +127,78 @@ export interface LuCommandItem {
   group: string
   href?: string
   keywords?: string
+}
+
+export interface LuMenuItem {
+  label: string
+  href: string
+  active?: boolean
+  badge?: string
+  icon?: LuIconName
+  external?: boolean
+  disabled?: boolean
+  prerender?: boolean | 'eager' | 'hover'
+}
+
+export interface LuMenuGroup {
+  title?: string
+  items: readonly LuMenuItem[]
+}
+
+export interface LuPagerLink {
+  title: string
+  href: string
+  label?: string
+  description?: string
+}
+
+export type LuStepStatus = 'wait' | 'process' | 'finish' | 'error'
+
+export interface LuStepItem {
+  readonly title: string
+  readonly description?: string
+  readonly badge?: string
+  readonly status?: LuStepStatus
+  readonly icon?: LuIconName
+}
+
+export type LuCompareTone = 'positive' | 'negative' | 'neutral'
+
+export interface LuCompareColumn {
+  readonly title: string
+  readonly badge?: string
+  readonly tone?: LuCompareTone
+  readonly items?: readonly string[]
+}
+
+export type LuTimelineVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+
+export interface LuTimelineItem {
+  readonly time?: string
+  readonly title: string
+  readonly description?: string
+  readonly badge?: string
+  readonly variant?: LuTimelineVariant
+  readonly href?: string
+}
+
+export type LuStatisticVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+export type LuStatisticTrend = 'up' | 'down' | 'neutral'
+
+export interface LuCarouselSlide {
+  readonly title?: string
+  readonly description?: string
+  readonly badge?: string
+  readonly image?: string
+  readonly alt?: string
+  readonly href?: string
+  readonly meta?: string
+}
+
+export interface LuMarqueeItem {
+  readonly label: string
+  readonly subtitle?: string
+  readonly badge?: string
+  readonly icon?: LuIconName
+  readonly href?: string
 }

@@ -9,13 +9,21 @@ const meta: Meta<typeof LuCard> = {
   tags: ['autodocs'],
   argTypes: {
     hoverable: { control: 'boolean' },
+    bordered: { control: 'boolean' },
     padding: { control: 'select', options: ['none', 'sm', 'md', 'lg'] },
+    icon: { control: 'text' },
+    badge: { control: 'text' },
+    href: { control: 'text' },
   },
   args: {
     title: '静态构建配置',
     subtitle: '零运行时多页编译策略',
     hoverable: true,
+    bordered: true,
     padding: 'md',
+    icon: 'zap',
+    badge: '0 B JS',
+    href: '',
   },
 }
 
@@ -39,6 +47,24 @@ export const Default: Story = {
               <LuButton size="sm" variant="primary">保存配置</LuButton>
             </div>
           </template>
+        </LuCard>
+      </div>
+    `,
+  }),
+}
+
+export const CoverAndLink: Story = {
+  render: () => ({
+    components: { LuCard },
+    template: `
+      <div style="max-width:360px;">
+        <LuCard title="零 VDOM 编译指南" subtitle="整卡链接与封面图示例" icon="book-open" badge="推荐" href="#demo" padding="sm">
+          <template #cover>
+            <div style="height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(42,128,235,.18),rgba(28,173,112,.14));font-weight:600;">
+              Cover Area
+            </div>
+          </template>
+          <p style="margin:0;font-size:13.5px;line-height:1.6;">支持整卡点击跳转，并保持 0 B 运行时脚本。</p>
         </LuCard>
       </div>
     `,
