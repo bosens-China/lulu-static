@@ -73,7 +73,34 @@ test('parseComponentFrontmatter extracts metadata and body cleanly', () => {
 
 test('loadAllComponentMetas orders components strictly by CATEGORY_ORDER then order', () => {
   const metas = loadAllComponentMetas()
-  assert.equal(metas.length, 39)
+  assert.equal(metas.length, 54)
+  assert.ok(CATEGORY_ORDER.includes('浮层'))
+
+  const layoutNames = metas.filter((m) => m.category === '布局').map((m) => m.name)
+  assert.deepEqual(layoutNames, [
+    'LuLayout',
+    'LuContainer',
+    'LuGrid',
+    'LuSpace',
+    'LuCard',
+    'LuDivider',
+    'LuScrollbar',
+  ])
+
+  const contentNames = metas.filter((m) => m.category === '内容与文档').map((m) => m.name)
+  assert.deepEqual(contentNames, [
+    'LuProse',
+    'LuCodeBlock',
+    'LuImage',
+    'LuCollapse',
+    'LuTimeline',
+    'LuSteps',
+    'LuCompare',
+    'LuDemoBlock',
+  ])
+
+  const overlayNames = metas.filter((m) => m.category === '浮层').map((m) => m.name)
+  assert.deepEqual(overlayNames, ['LuDrawer', 'LuDialog', 'LuDrop', 'LuPopover'])
 
   const rank = new Map(CATEGORY_ORDER.map((cat, idx) => [cat, idx]))
   for (let i = 1; i < metas.length; i += 1) {
@@ -88,9 +115,9 @@ test('loadAllComponentMetas orders components strictly by CATEGORY_ORDER then or
   }
 })
 
-test('all 39 component folders have valid index.md, SFC, stories, runnable demos, and unique TOC ids', async () => {
+test('all 54 component folders have valid index.md, SFC, stories, runnable demos, and unique TOC ids', async () => {
   const metas = loadAllComponentMetas()
-  assert.equal(metas.length, 39)
+  assert.equal(metas.length, 54)
 
   const compRoot = path.resolve(import.meta.dirname, '../../packages/lulu/src/components')
   for (const meta of metas) {
@@ -144,16 +171,17 @@ test('compileComponentMarkdown applies semantic highlighting to Props, Events, S
   assert.ok(!html.includes('type _T'), 'API type highlighting must not leak type probe prefix')
 })
 
-test('all 7 Guide markdown articles use clean 01..07 numbering, 2 groups, TOC anchors, and copyable code blocks', async () => {
+test('all 8 Guide markdown articles use clean 01..08 numbering, 3 groups, TOC anchors, and copyable code blocks', async () => {
   const { GUIDE_GROUP_ORDER, compileGuideMarkdown, loadAllGuideMetas } = await import('./guide-docs')
   const guides = loadAllGuideMetas()
-  assert.equal(guides.length, 7)
-  assert.deepEqual(GUIDE_GROUP_ORDER, ['快速开始', '主题与架构'])
+  assert.equal(guides.length, 8)
+  assert.deepEqual(GUIDE_GROUP_ORDER, ['快速开始', '内容与建站', '主题与架构'])
   assert.deepEqual(
     guides.map((g) => g.file),
     [
       '01-getting-started.md',
       '02-on-demand.md',
+      '08-markdown-and-blog.md',
       '03-theming.md',
       '04-custom-theme.md',
       '05-config-provider.md',

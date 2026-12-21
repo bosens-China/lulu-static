@@ -2,7 +2,7 @@
 name: LuPopover
 slug: lu-popover
 title: 气泡卡片
-category: 交互
+category: 浮层
 order: 31
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuPopover.vue"

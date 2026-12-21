@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuPopover from './LuPopover.vue'
 
 const meta: Meta<typeof LuPopover> = {
-  title: '交互/LuPopover',
+  title: '浮层/LuPopover',
   component: LuPopover,
   tags: ['autodocs'],
   args: {

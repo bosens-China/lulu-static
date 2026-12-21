@@ -4,6 +4,9 @@ import LuButton from '@vue-static-template/lulu/LuButton.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
+import LuMenu from '@vue-static-template/lulu/LuMenu.vue'
+import LuBackTop from '@vue-static-template/lulu/LuBackTop.vue'
+import type { LuMenuItem } from '@vue-static-template/lulu/types'
 import BrandLogo from '@/components/BrandLogo.vue'
 import SiteSearch from '@/components/SiteSearch.vue'
 import HeaderThemeToggle from '@/components/HeaderThemeToggle.vue'
@@ -28,11 +31,23 @@ const isGuide = currentPath.startsWith('/guide')
 const isComponents = currentPath.startsWith('/components')
 const showHeaderMobileNav = !isGuide && !isComponents
 const showOuterFooter = !isGuide && !isComponents
+
+const topNavItems: LuMenuItem[] = [
+  { label: '概览', href: homeHref, active: isHome },
+  { label: '指南', href: guideHref, active: isGuide },
+  { label: '组件', href: componentsHref, active: isComponents },
+]
 </script>
 
 <template>
   <LuConfigProvider tag="div" class="site-shell">
-    <LuLayout :sticky-header="true" :sticky-sider="false" :bordered="true" min-height="100vh">
+    <LuLayout
+      :sticky-header="true"
+      :sticky-sider="false"
+      :bordered="true"
+      min-height="100vh"
+      header-transition-name="lulu-site-header"
+    >
       <template #header>
         <div class="site-header-inner">
           <LuSpace size="lg" align="center" :wrap="false" class="site-header-left">
@@ -41,17 +56,9 @@ const showOuterFooter = !isGuide && !isComponents
               <span class="site-brand-text">LuLu Static</span>
             </a>
 
-            <nav class="site-nav" aria-label="主导航">
-              <a :href="homeHref" class="site-nav-link" :class="isHome ? 'site-nav-link--active' : undefined">概览</a>
-              <a :href="guideHref" class="site-nav-link" :class="isGuide ? 'site-nav-link--active' : undefined">指南</a>
-              <a
-                :href="componentsHref"
-                class="site-nav-link"
-                :class="isComponents ? 'site-nav-link--active' : undefined"
-              >
-                组件
-              </a>
-            </nav>
+            <div class="site-nav">
+              <LuMenu mode="horizontal" :items="topNavItems" aria-label="主导航" />
+            </div>
           </LuSpace>
 
           <LuSpace :size="6" align="center" :wrap="false" class="site-header-right">
@@ -94,6 +101,7 @@ const showOuterFooter = !isGuide && !isComponents
 
       <template #footer><SiteFooter v-if="showOuterFooter" /></template>
     </LuLayout>
+    <LuBackTop :visibility-height="360" />
   </LuConfigProvider>
 </template>
 
@@ -262,21 +270,7 @@ pre {
   &:focus-visible { outline: 2px solid var(--ui-blue, #2a80eb); outline-offset: 4px; border-radius: 4px; }
 }
 
-.site-nav { display: flex; align-items: center; gap: 22px; }
-
-.site-nav-link {
-  padding: 6px 2px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ui-gray, #767f90);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color var(--ui-animate-time, 0.2s) ease;
-
-  &:hover { color: var(--ui-heading, #1e2433); }
-  &:focus-visible { outline: 2px solid var(--ui-blue, #2a80eb); outline-offset: 4px; border-radius: 3px; }
-  &.site-nav-link--active { color: var(--ui-blue, #2a80eb); font-weight: 600; }
-}
+.site-nav { display: flex; align-items: center; --lu-menu-font-size: 14px; }
 
 .site-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .site-github-link { --lu-button-height: 36px; --lu-button-icon-size: 18px; }

@@ -8,7 +8,7 @@ summary: 基于 Global (--ui-*) -> Semantic (--ui-*) -> Component (--lu-*) 三�
 
 ## 三层 CSS 设计令牌
 
-全部 39 个组件采用三层原生 CSS 自定义属性（Design Tokens）驱动，不依赖 Sass 变量重编译或原子化 CSS 框架：
+全部 54 个组件采用三层原生 CSS 自定义属性（Design Tokens）驱动，不依赖 Sass 变量重编译或原子化 CSS 框架：
 
 ```text
 Layer 1 · Global Tokens (--ui-*)      品牌色板、语义色、间距阶梯、圆角、基准高度、字号与动效

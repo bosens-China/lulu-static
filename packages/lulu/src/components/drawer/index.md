@@ -2,7 +2,7 @@
 name: LuDrawer
 slug: lu-drawer
 title: 抽屉
-category: 交互
+category: 浮层
 order: 19
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuDrawer.vue"

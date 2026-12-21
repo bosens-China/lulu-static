@@ -2,7 +2,7 @@
 name: lulu-release-verify
 description: >-
   Run full pre-release, post-refactor, or post-compiler-upgrade verification for
-  LuLu Static (@vue-static-template/lulu): pnpm 12 lockfile updates, lint, tests, 50-page build,
+  LuLu Static (@vue-static-template/lulu): pnpm 12 lockfile updates, lint, tests, 67-page build,
   8-point dist/ asset audit, pnpm pack dry-run, and headless Edge/Chrome CLI
   visual screenshot inspection when interactive Chrome remote debugging is unavailable.
 ---
@@ -25,18 +25,18 @@ Run and require exit code 0 for all four checks:
 
 1. `pnpm run lint` (`eslint . && vue-tsc --noEmit`)
 2. `pnpm test`
-3. `pnpm run build` (verify all 50 static HTML pages build cleanly)
+3. `pnpm run build` (verify all 67 static HTML pages build cleanly)
 4. `pnpm pack --dry-run` (verify 0 demos/stories/tests/component-md leaked and every `package.json#exports` target exists)
 
 ## 3. Automated `dist/` 8-Point Artifact Audit
 
 Verify all 8 invariants against built `dist/`:
 
-1. **0 B JS baseline**: `dist/minimal-button.html` has strictly `0` external `<script src=...>`; pure-static components, `DocToc.vue`, non-indeterminate `LuCheckbox`, non-paged `LuTable`, and headerless `LuCodeBlock` emit 0 JS.
+1. **0 B JS baseline**: `dist/minimal-button.html` has strictly `0` external `<script src=...>`; pure-static components (`LuContainer`/`LuGrid`/`LuCard`/`LuMenu`/`LuPager`/`LuSteps`/`LuCompare`/`LuTimeline`/`LuStatistic`/`LuMarquee`, etc.), static `LuProse`/`LuImage`, non-indeterminate `LuCheckbox`, non-paged `LuTable`, and headerless `LuCodeBlock` emit 0 JS.
 2. **Zero broken references**: 0 broken internal HTML `href`/`src`, 0 broken `#anchor` IDs (including TOC), and 0 broken top-level JS ESM `import` paths.
 3. **Zero orphaned assets**: every file under `dist/assets/` is reachable from built HTML/JS.
 4. **Zero duplicate files**: 0 SHA-256 identical file pairs across `dist/assets/js/` and `dist/assets/css/`.
-5. **CSS hygiene**: 0 raw `:deep(` and 0 unresolved `@import` in `dist/assets/css/`.
+5. **CSS hygiene**: 0 raw `:deep(` and 0 unresolved `@import` in `dist/assets/css/` (including `@vue-static-template/lulu/prose.css`).
 6. **Demo copyability**: 0 internal relative imports (`from './'` or `from '../'`) inside `packages/lulu/src/components/*/demos/*.vue`.
 7. **Line-count redline**: every source file under `src/` and `packages/lulu/src/` is `<= 400` lines.
 8. **GitHub Pages relative paths**: built `dist/index.html` asset links use relative `./assets/...` paths.

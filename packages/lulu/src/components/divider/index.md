@@ -3,7 +3,7 @@ name: LuDivider
 slug: lu-divider
 title: 分割线
 category: 布局
-order: 11
+order: 13
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuDivider.vue"
 usageCode: "<LuDivider label=\"基本配置\" />"

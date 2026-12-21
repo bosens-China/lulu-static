@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import '@/styles/prose.css'
-import DocToc from '@/components/DocToc.vue'
+import LuToc from '@vue-static-template/lulu/LuToc.vue'
+import LuPager from '@vue-static-template/lulu/LuPager.vue'
+import type { LuPagerLink } from '@vue-static-template/lulu/types'
 import type { GuideMeta } from '@/utils/guide-docs'
 import type { TocItem } from '@/utils/markdown-docs'
 
@@ -21,6 +23,9 @@ const {
   nextHref?: string
   nextTitle?: string
 }>()
+
+const prevLink: LuPagerLink | null = prevHref ? { title: prevTitle, href: prevHref } : null
+const nextLink: LuPagerLink | null = nextHref ? { title: nextTitle, href: nextHref } : null
 </script>
 
 <template>
@@ -34,20 +39,18 @@ const {
 
       <div class="md-prose" v-html="html"></div>
 
-      <nav class="guide-pager" aria-label="相邻指南导航">
-        <a v-if="prevHref" :href="prevHref" class="guide-pager-link">
-          <span class="guide-pager-dir">← 上一篇</span>
-          <span class="guide-pager-name">{{ prevTitle }}</span>
-        </a>
-        <span v-else></span>
-        <a v-if="nextHref" :href="nextHref" class="guide-pager-link guide-pager-link--next">
-          <span class="guide-pager-dir">下一篇 →</span>
-          <span class="guide-pager-name">{{ nextTitle }}</span>
-        </a>
-      </nav>
+      <div class="guide-pager-wrap">
+        <LuPager
+          :prev="prevLink"
+          :next="nextLink"
+          prev-label="上一篇"
+          next-label="下一篇"
+          aria-label="相邻指南导航"
+        />
+      </div>
     </article>
 
-    <DocToc :items="toc" />
+    <LuToc :items="toc" />
   </div>
 </template>
 
@@ -103,48 +106,15 @@ const {
   color: var(--ui-gray, #767f90);
 }
 
-.guide-pager {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+.guide-pager-wrap {
   padding-top: 24px;
   border-top: 1px solid var(--ui-light-border, #ededef);
 }
 
-.guide-pager-link {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--ui-border, #d0d0d5);
-  border-radius: var(--ui-radius, 4px);
-  background-color: var(--ui-white, #ffffff);
-  text-decoration: none;
-  transition: border-color var(--ui-animate-time, 0.2s) ease;
-
-  &:hover {
-    border-color: var(--ui-blue, #2a80eb);
-  }
-}
-
-.guide-pager-link--next {
-  text-align: right;
-}
-
-.guide-pager-dir {
-  font-size: 12px;
-  color: var(--ui-gray, #767f90);
-}
-
-.guide-pager-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ui-heading, #1e2433);
-}
-
-@media (max-width: 640px) {
-  .guide-pager {
-    grid-template-columns: 1fr;
+@media (max-width: 1024px) {
+  .guide-shell {
+    flex-direction: column-reverse;
+    gap: 18px;
   }
 }
 </style>

@@ -2,7 +2,7 @@
 name: LuDrop
 slug: lu-drop
 title: 下拉菜单
-category: 交互
+category: 浮层
 order: 21
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuDrop.vue"

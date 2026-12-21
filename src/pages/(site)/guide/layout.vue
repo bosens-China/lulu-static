@@ -3,6 +3,8 @@ import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
+import LuMenu from '@vue-static-template/lulu/LuMenu.vue'
+import type { LuMenuGroup } from '@vue-static-template/lulu/types'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { GUIDE_GROUP_ORDER, GUIDES_CATALOG } from '@/data/guide-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
@@ -35,6 +37,15 @@ const groups = GUIDE_GROUP_ORDER.map((group) => ({
 const activeGuide = groups.flatMap((g) => g.items).find((item) => item.active)
 const mobileBarMeta = activeGuide ? `指南 · ${activeGuide.group}` : '使用指南'
 
+const menuGroups: LuMenuGroup[] = groups.map((entry) => ({
+  title: entry.group,
+  items: entry.items.map((item) => ({
+    label: item.title,
+    href: `${rootPrefix}guide/${item.href}`,
+    active: item.active,
+  })),
+}))
+
 function handleMdCopy(event: Event) {
   void handleMdCodeCopyClick(event)
 }
@@ -47,6 +58,7 @@ function handleMdCopy(event: Event) {
     header-offset="var(--site-header-height, 60px)"
     min-height="calc(100vh - var(--site-header-height, 60px))"
     sider-aria-label="使用指南目录"
+    sider-persist-key="lulu-guide"
     :hide-sider-on-mobile="true"
   >
     <template #sider>
@@ -58,18 +70,8 @@ function handleMdCopy(event: Event) {
         <p class="guide-sidebar-sub">vite-plugin-vue-static 实战文档</p>
       </div>
 
-      <LuScrollbar tag="nav" class="guide-sidebar-nav" size="thin" aria-label="指南文章导航">
-        <div v-for="entry in groups" class="guide-group">
-          <div class="guide-group-label">{{ entry.group }}</div>
-          <a
-            v-for="item in entry.items"
-            :href="`${rootPrefix}guide/${item.href}`"
-            class="guide-link"
-            :class="item.active ? 'guide-link--active' : undefined"
-          >
-            {{ item.title }}
-          </a>
-        </div>
+      <LuScrollbar tag="div" class="guide-sidebar-nav" size="thin">
+        <LuMenu mode="vertical" :groups="menuGroups" aria-label="指南文章导航" />
       </LuScrollbar>
     </template>
 
@@ -90,19 +92,9 @@ function handleMdCopy(event: Event) {
           <a :href="`${rootPrefix}components/index.html`" class="mobile-site-link">组件</a>
         </div>
 
-        <nav class="mobile-toc-nav" aria-label="移动端指南目录">
-          <div v-for="entry in groups" class="guide-group">
-            <div class="guide-group-label">{{ entry.group }}</div>
-            <a
-              v-for="item in entry.items"
-              :href="`${rootPrefix}guide/${item.href}`"
-              class="guide-link"
-              :class="item.active ? 'guide-link--active' : undefined"
-            >
-              {{ item.title }}
-            </a>
-          </div>
-        </nav>
+        <div class="mobile-toc-nav">
+          <LuMenu mode="vertical" :groups="menuGroups" aria-label="移动端指南目录" />
+        </div>
       </LuDrawer>
       <span class="mobile-toc-current">{{ mobileBarMeta }}</span>
     </div>
@@ -141,39 +133,6 @@ function handleMdCopy(event: Event) {
 .guide-sidebar-nav {
   flex: 1 1 auto;
   padding: 12px 10px 24px;
-}
-
-.guide-group {
-  margin-bottom: 14px;
-}
-
-.guide-group-label {
-  padding: 6px 10px 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ui-gray, #767f90);
-}
-
-.guide-link {
-  display: flex;
-  align-items: center;
-  padding: 7px 10px;
-  border-radius: var(--ui-radius, 4px);
-  text-decoration: none;
-  color: var(--ui-dark, #4c5161);
-  font-size: 13.5px;
-  transition: background-color var(--ui-animate-time, 0.2s) ease, color var(--ui-animate-time, 0.2s) ease;
-
-  &:hover {
-    background-color: var(--ui-list-hover, #f0f7ff);
-    color: var(--ui-blue, #2a80eb);
-  }
-}
-
-.guide-link--active {
-  background-color: var(--ui-list-selected, #e0f0ff);
-  color: var(--ui-blue, #2a80eb);
-  font-weight: 600;
 }
 
 .mobile-toc-bar {

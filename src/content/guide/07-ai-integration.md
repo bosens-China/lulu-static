@@ -37,7 +37,7 @@ npx skills add bosens-China/lulu-static -g -y
 
 | 端点 | 地址 | 适用场景 |
 | :--- | :--- | :--- |
-| 轻量索引 | `https://bosens-china.github.io/lulu-static/llms.txt` | 默认入口，列出全部指南与 39 个组件的简介和 Markdown 地址 |
+| 轻量索引 | `https://bosens-china.github.io/lulu-static/llms.txt` | 默认入口，列出全部指南与 54 个组件的简介和 Markdown 地址 |
 | 完整单文件 | `https://bosens-china.github.io/lulu-static/llms-full.txt` | 需要一次性通览全站所有指南与组件 API 时读取 |
 | 单篇指南 Markdown | `https://bosens-china.github.io/lulu-static/llms/guide/<slug>.md` | 按需查阅单篇使用指南（如 `getting-started.md`、`theming.md`） |
 | 单篇组件 Markdown | `https://bosens-china.github.io/lulu-static/llms/components/<slug>.md` | 按需查阅单个组件的示例源码、Props、Events、Slots 与 CSS Tokens（如 `lu-button.md`） |

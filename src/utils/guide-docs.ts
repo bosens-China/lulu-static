@@ -9,10 +9,11 @@ import {
   type TocItem,
 } from './markdown-docs'
 
-export type GuideGroup = '快速开始' | '主题与架构'
+export type GuideGroup = '快速开始' | '内容与建站' | '主题与架构'
 
 export const GUIDE_GROUP_ORDER: readonly GuideGroup[] = [
   '快速开始',
+  '内容与建站',
   '主题与架构',
 ]
 

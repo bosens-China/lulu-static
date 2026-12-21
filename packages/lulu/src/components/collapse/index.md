@@ -2,8 +2,8 @@
 name: LuCollapse
 slug: lu-collapse
 title: 折叠面板
-category: 数据
-order: 37
+category: 内容与文档
+order: 31
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuCollapse.vue"
 usageCode: "<LuCollapse title=\"为什么使用原生 details？\" accordion-group=\"faq\" :open=\"true\"><p>0 B JS 且支持原生手风琴互斥。</p></LuCollapse>"

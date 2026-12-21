@@ -8,7 +8,7 @@ summary: 了解 LuLu Static（@vue-static-template/lulu）的定位与安装方�
 
 ## 简介
 
-**LuLu Static**（npm 包名 `@vue-static-template/lulu`）是面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static) 构建的官方 Vue 3.5 SFC 组件库，基于 LuLu UI (Edge) 设计语义实现，包含 39 个常用组件。
+**LuLu Static**（npm 包名 `@vue-static-template/lulu`）是面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static) 构建的官方 Vue 3.5 SFC 组件库，基于 LuLu UI (Edge) 设计语义实现，包含 54 个常用组件。
 
 - **标准 Vue 3.5 SFC 语法**：使用 `<script setup lang="ts">`、类型化 `defineProps` / `defineEmits`、插槽与按需响应式 API。
 - **按需静态编译**：静态组件在构建期编译为纯 HTML + CSS（0 B JS），交互组件编译为细粒度原生 DOM 绑定，不引入 VDOM 运行时。
@@ -80,4 +80,4 @@ import LuPopover from '@vue-static-template/lulu/LuPopover.vue'
 - [主题切换与暗黑模式](./theming.html)：配置默认 `auto` 三态主题与首屏防闪烁脚本。
 - [定制主题](./custom-theme.html)：查阅 `--ui-*` 与 `--lu-*` 三层设计令牌。
 - [接入 AI](./ai-integration.html)：安装内置 Skill 并通过 `llms.txt` 让 AI 按需读取最新文档。
-- [组件总览](../components/index.html)：浏览全部 39 个组件的示例与 API。
+- [组件总览](../components/index.html)：浏览全部 54 个组件的示例与 API。

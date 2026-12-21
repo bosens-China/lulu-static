@@ -3,7 +3,7 @@ import LuDrawer from './LuDrawer.vue'
 import LuButton from '../button/LuButton.vue'
 
 const meta: Meta<typeof LuDrawer> = {
-  title: '交互/LuDrawer',
+  title: '浮层/LuDrawer',
   component: LuDrawer,
   tags: ['autodocs'],
   argTypes: {

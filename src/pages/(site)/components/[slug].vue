@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import '@/styles/prose.css'
-import DemoBlock from '@/components/DemoBlock.vue'
-import DocToc from '@/components/DocToc.vue'
+import LuDemoBlock from '@vue-static-template/lulu/LuDemoBlock.vue'
+import LuToc from '@vue-static-template/lulu/LuToc.vue'
+import LuPager from '@vue-static-template/lulu/LuPager.vue'
+import type { LuPagerLink } from '@vue-static-template/lulu/types'
 import ImportBar from '@/components/ImportBar.vue'
 import BasicDemos from '@/components/demos/BasicDemos.vue'
 import LayoutDemos from '@/components/demos/LayoutDemos.vue'
 import NavDemos from '@/components/demos/NavDemos.vue'
 import FormDemos from '@/components/demos/FormDemos.vue'
+import ContentDemos from '@/components/demos/ContentDemos.vue'
 import OverlayDemos from '@/components/demos/OverlayDemos.vue'
 import FeedbackDemos from '@/components/demos/FeedbackDemos.vue'
 import DataDemos from '@/components/demos/DataDemos.vue'
@@ -21,6 +24,9 @@ const { doc, sections, toc = [], prevSlug, prevName, nextSlug, nextName } = defi
   nextSlug: string
   nextName: string
 }>()
+
+const prevLink: LuPagerLink | null = prevSlug ? { title: prevName, href: `./${prevSlug}.html` } : null
+const nextLink: LuPagerLink | null = nextSlug ? { title: nextName, href: `./${nextSlug}.html` } : null
 </script>
 
 <template>
@@ -38,7 +44,7 @@ const { doc, sections, toc = [], prevSlug, prevName, nextSlug, nextName } = defi
       <div class="doc-body">
         <template v-for="(block, idx) in sections">
           <div v-if="block.kind === 'markdown'" :key="`md-${idx}`" class="md-prose" v-html="block.html"></div>
-          <DemoBlock
+          <LuDemoBlock
             v-else
             :key="`demo-${block.demoId}-${idx}`"
             :anchor-id="block.anchorId"
@@ -46,38 +52,38 @@ const { doc, sections, toc = [], prevSlug, prevName, nextSlug, nextName } = defi
             :description="block.description"
             :code="block.code"
             :highlighted-html="block.highlightedHtml"
+            lang="vue"
           >
             <BasicDemos v-if="doc.category === '基础'" :slug="doc.slug" :demo-id="block.demoId" />
             <LayoutDemos v-else-if="doc.category === '布局'" :slug="doc.slug" :demo-id="block.demoId" />
             <NavDemos v-else-if="doc.category === '导航'" :slug="doc.slug" :demo-id="block.demoId" />
             <FormDemos v-else-if="doc.category === '表单'" :slug="doc.slug" :demo-id="block.demoId" />
-            <OverlayDemos v-else-if="doc.category === '交互'" :slug="doc.slug" :demo-id="block.demoId" />
-            <FeedbackDemos v-else-if="doc.category === '反馈'" :slug="doc.slug" :demo-id="block.demoId" />
-            <DataDemos
-              v-else
+            <ContentDemos
+              v-else-if="doc.category === '内容与文档'"
               :slug="doc.slug"
               :demo-id="block.demoId"
               :code="block.code"
               :highlighted-html="block.highlightedHtml"
             />
-          </DemoBlock>
+            <OverlayDemos v-else-if="doc.category === '浮层'" :slug="doc.slug" :demo-id="block.demoId" />
+            <FeedbackDemos v-else-if="doc.category === '反馈'" :slug="doc.slug" :demo-id="block.demoId" />
+            <DataDemos v-else :slug="doc.slug" :demo-id="block.demoId" />
+          </LuDemoBlock>
         </template>
       </div>
 
-      <nav class="doc-pager" aria-label="相邻组件导航">
-        <a v-if="prevSlug" :href="`./${prevSlug}.html`" class="doc-pager-link">
-          <span class="doc-pager-dir">← 上一个组件</span>
-          <span class="doc-pager-name">{{ prevName }}</span>
-        </a>
-        <span v-else></span>
-        <a v-if="nextSlug" :href="`./${nextSlug}.html`" class="doc-pager-link doc-pager-link--next">
-          <span class="doc-pager-dir">下一个组件 →</span>
-          <span class="doc-pager-name">{{ nextName }}</span>
-        </a>
-      </nav>
+      <div class="doc-pager-wrap">
+        <LuPager
+          :prev="prevLink"
+          :next="nextLink"
+          prev-label="上一个组件"
+          next-label="下一个组件"
+          aria-label="相邻组件导航"
+        />
+      </div>
     </article>
 
-    <DocToc :items="toc" />
+    <LuToc :items="toc" />
   </div>
 </template>
 
@@ -154,48 +160,15 @@ const { doc, sections, toc = [], prevSlug, prevName, nextSlug, nextName } = defi
   max-width: 100%;
 }
 
-.doc-pager {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+.doc-pager-wrap {
   padding-top: 24px;
   border-top: 1px solid var(--ui-light-border, #ededef);
 }
 
-.doc-pager-link {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--ui-border, #d0d0d5);
-  border-radius: var(--ui-radius, 4px);
-  background-color: var(--ui-white, #ffffff);
-  text-decoration: none;
-  transition: border-color var(--ui-animate-time, 0.2s) ease;
-
-  &:hover {
-    border-color: var(--ui-blue, #2a80eb);
-  }
-}
-
-.doc-pager-link--next {
-  text-align: right;
-}
-
-.doc-pager-dir {
-  font-size: 12px;
-  color: var(--ui-gray, #767f90);
-}
-
-.doc-pager-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ui-heading, #1e2433);
-}
-
-@media (max-width: 640px) {
-  .doc-pager {
-    grid-template-columns: 1fr;
+@media (max-width: 1024px) {
+  .doc-shell {
+    flex-direction: column-reverse;
+    gap: 18px;
   }
 }
 </style>

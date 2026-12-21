@@ -3,7 +3,7 @@ name: LuScrollbar
 slug: lu-scrollbar
 title: 滚动条
 category: 布局
-order: 4
+order: 14
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuScrollbar.vue"
 usageCode: "<LuScrollbar height=\"240px\" size=\"thin\"><div>可滚动列表内容</div></LuScrollbar>"

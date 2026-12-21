@@ -11,7 +11,7 @@
 
 # LuLu Static (`@vue-static-template/lulu`)
 
-面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）打造的零 VDOM Vue 3.5 SFC 组件库，基于 LuLu UI (Edge) 视觉与交互语义重构，内置 **39 个按需编译组件**。
+面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）打造的零 VDOM Vue 3.5 SFC 组件库，基于 LuLu UI (Edge) 视觉与交互语义重构，内置 **54 个按需编译组件**，覆盖 **基础、布局、导航、表单、内容与文档、数据与营销、浮层、反馈** 8 大分类。
 
 在保持标准 Vue 3.5 SFC 写法的前提下，静态组件于构建期擦除为 **0 B JS**，交互组件编译为细粒度原生 DOM 绑定，无需引入运行时虚拟 DOM 或原子化 CSS 框架。
 
@@ -22,7 +22,8 @@
 
 | 维度 | 说明 |
 | :--- | :--- |
-| 按需静态编译 | 39 个组件均提供独立子路径导出（`@vue-static-template/lulu/Lu*.vue`），纯展示组件严格产出 0 B JS |
+| 按需静态编译 | 54 个组件均提供独立子路径导出（`@vue-static-template/lulu/Lu*.vue`），纯展示组件严格产出 0 B JS |
+| 文档与建站开箱即用 | 内置 `@vue-static-template/lulu/prose.css`、`LuProse`、`LuImage`、`LuDemoBlock`、`LuToc`、`LuPager`、`LuMenu`、`LuContainer`、`LuGrid`、`LuBackTop` 等全套内容站与官网组件 |
 | 原生 CSS 令牌 | 基于 `--ui-*` 与 `--lu-*` 三层 CSS 变量，不依赖 Tailwind / UnoCSS / 预处理器，支持 `<LuConfigProvider>` 零 JS 局部覆写 |
 | 默认 `auto` 三态主题 | 内置 `useTheme()` 与首屏防闪烁脚本 `buildThemeInitScript()`，支持跟随系统 / 浅色 / 现代纯黑暗黑实时切换 |
 | AI 友好 | 仓库内置 Agent Skill（`skills/lulu-static/SKILL.md`），文档站同步提供 `llms.txt`、`llms-full.txt` 与单篇 Markdown 端点 |

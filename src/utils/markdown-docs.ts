@@ -5,16 +5,25 @@ import MarkdownIt from 'markdown-it'
 import { createHighlighter, type Highlighter } from 'shiki'
 import { highlightApiTables } from './api-table-highlight'
 
-export type ComponentCategory = '基础' | '布局' | '导航' | '表单' | '交互' | '反馈' | '数据'
+export type ComponentCategory =
+  | '基础'
+  | '布局'
+  | '导航'
+  | '表单'
+  | '内容与文档'
+  | '数据与营销'
+  | '浮层'
+  | '反馈'
 
 export const CATEGORY_ORDER: readonly ComponentCategory[] = [
   '基础',
   '布局',
   '导航',
   '表单',
-  '交互',
+  '内容与文档',
+  '数据与营销',
+  '浮层',
   '反馈',
-  '数据',
 ]
 
 export interface TocItem {

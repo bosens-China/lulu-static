@@ -6,7 +6,7 @@
 
 ## 1. 项目定位与技术栈
 
-- **定位**：面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）的官方示范组件库，基于腾讯阅文 **LuLu UI (Edge)** 视觉与交互语义重构，共 39 个零 VDOM 现代组件（MIT License · © 2026 **yliu**）。
+- **定位**：面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）的官方示范组件库，基于腾讯阅文 **LuLu UI (Edge)** 视觉与交互语义重构，共 54 个零 VDOM 现代组件，分为 8 大分类：`基础`、`布局`、`导航`、`表单`、`内容与文档`、`数据与营销`、`浮层`、`反馈`（MIT License · © 2026 **yliu**）。
 - **核心目标**：以真实中大型组件库与自举文档站，验证并展示 `vite-plugin-vue-static` 的核心能力——标准 Vue 3.5 SFC 书写体验，静态组件编译为 **0 B JS**，交互组件编译为细粒度原生 DOM 绑定。
 - **核心依赖**：`vite-plugin-vue-static`（当前 `0.11.0`）、Vite 8（`>= 8.4.0` / Rolldown）、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11（开发期预览，通过 `viteFinal` 正则将框架包映射至 `vue`）、`node:test` + `tsx`。
 
@@ -17,9 +17,10 @@
 ```text
 packages/lulu/src/
   tokens.css                       # 三层设计令牌：Global / Semantic (--ui-*) -> Component (--lu-*)
+  prose.css                        # 共享 Markdown 与 API 表格排版样式（@vue-static-template/lulu/prose.css）
   types.ts                         # 零运行时纯 TypeScript 公开类型汇总入口（@vue-static-template/lulu/types）
-  composables/                     # useTheme（默认 auto 三态）、useLightTip
-  utils/                           # 纯逻辑/命令式工具（config / display / icons / light-tip / pagination / range / table / theme / validate）
+  composables/                     # useTheme（默认 auto 三态）、useLightTip、useClipboard
+  utils/                           # 纯逻辑/命令式工具（clipboard / command / config / display / icons / layout / light-tip / pagination / prose / range / table / theme / toc / validate）
   components/<name>/               # 按文件夹组织每个组件
     Lu<Name>.vue                   # 组件实现（样式中所有 var(--lu-*, var(--ui-*, fallback)) 必须带兜底值）
     index.md                       # 组件文档与 frontmatter（驱动目录、搜索、ImportBar、API/Token 表与 demo 渲染）
@@ -28,10 +29,10 @@ packages/lulu/src/
     *.test.ts                      # 可选单元测试
 
 src/
-  content/guide/*.md               # 6 篇独立「使用指南」（01..06 编号，归为「快速开始」「主题与架构」2 组）
-  styles/prose.css                 # 指南与组件文档共享 Prose / API 表格（含 H5 属性卡片）/ 代码复制样式
-  components/                      # 文档站壳层组件（SiteSearch ⌘K、ThemeCustomizerDrawer、DemoBlock、DocToc、ImportBar 等）
-  utils/                           # Markdown 解析、Shiki 与 API 表语义高亮、代码复制委托、组件/指南索引、demo 注册表
+  content/guide/*.md               # 8 篇独立「使用指南」（01..08 编号，归为「快速开始」「内容与建站」「主题与架构」3 组）
+  styles/prose.css                 # 复用 @vue-static-template/lulu/prose.css 的共享 Prose / API 表格样式
+  components/                      # 文档站壳层组件（SiteSearch ⌘K、HeaderThemeToggle、ThemeCustomizerDrawer、ImportBar、SiteFooter 等）
+  utils/                           # Markdown 解析、Shiki 与 API 表语义高亮、代码复制委托、组件/指南/搜索索引、llms 文档生成
   pages/
     (site)/                        # 文档站主路由组（layout.vue + index.vue + guide/* + components/*）
     minimal-button.vue             # 0 B JS 严格基准验证页（禁止引入任何交互脚本）
@@ -88,9 +89,9 @@ src/
 
 ```bash
 pnpm run dev              # 启动文档站（端口 3000，容器内 DISABLE_HMR=true 时改动后需重启服务）
-pnpm test                 # node:test + tsx：全量工具单测 + 39 组件/6 指南 Markdown 完整性校验
+pnpm test                 # node:test + tsx：全量工具单测 + 54 组件/8 指南 Markdown 完整性校验
 pnpm run lint             # ESLint（强制短写指令/无 any/无未使用变量）+ vue-tsc --noEmit
-pnpm run build            # 全站静态构建至 dist/（验证 50 页与产物体积）
+pnpm run build            # 全站静态构建至 dist/（验证 67 页与产物体积）
 pnpm run storybook        # 启动 Storybook 11 组件交互测试
 ```
 

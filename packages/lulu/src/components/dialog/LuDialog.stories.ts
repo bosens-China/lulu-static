@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuDialog from './LuDialog.vue'
 
 const meta: Meta<typeof LuDialog> = {
-  title: '交互/LuDialog',
+  title: '浮层/LuDialog',
   component: LuDialog,
   tags: ['autodocs'],
   argTypes: {

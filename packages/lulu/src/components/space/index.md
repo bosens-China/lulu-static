@@ -3,7 +3,7 @@ name: LuSpace
 slug: lu-space
 title: 间距
 category: 布局
-order: 6
+order: 11
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuSpace.vue"
 usageCode: "<LuSpace size=\"md\"><LuButton variant=\"primary\">确定</LuButton><LuButton>取消</LuButton></LuSpace>"

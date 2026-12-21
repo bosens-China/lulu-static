@@ -2,15 +2,35 @@
 import { definePageMeta, ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 import LuEmpty from '@vue-static-template/lulu/LuEmpty.vue'
+import LuGrid from '@vue-static-template/lulu/LuGrid.vue'
 import OverviewThumbA from '@/components/OverviewThumbA.vue'
 import OverviewThumbB from '@/components/OverviewThumbB.vue'
+import OverviewThumbC from '@/components/OverviewThumbC.vue'
 import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 
 definePageMeta({
   title: '组件总览 — LuLu Static',
-  description: '浏览全部 39 个 LuLu Static 零 VDOM 组件，按 7 个分类快速定位组件演示与 API 文档。',
+  description: '浏览全部 54 个 LuLu Static 零 VDOM 组件，按 8 个分类快速定位组件演示与 API 文档。',
   lang: 'zh-CN',
 })
+
+const NEW_THUMB_SLUGS = new Set([
+  'lu-container',
+  'lu-grid',
+  'lu-menu',
+  'lu-toc',
+  'lu-pager',
+  'lu-back-top',
+  'lu-prose',
+  'lu-image',
+  'lu-demo-block',
+  'lu-steps',
+  'lu-compare',
+  'lu-timeline',
+  'lu-statistic',
+  'lu-carousel',
+  'lu-marquee',
+])
 
 const grouped = CATEGORY_ORDER.map((category) => ({
   category,
@@ -95,7 +115,7 @@ function onSearchInput(event: Event) {
     <div ref="overviewGrid" class="ov-groups">
       <section v-for="group in grouped" class="ov-group" data-ov-group="true">
         <h2 class="ov-group-title">{{ group.category }}</h2>
-        <div class="ov-grid">
+        <LuGrid min-width="252px" gap="md">
           <a
             v-for="item in group.items"
             :href="`./${item.slug}.html`"
@@ -105,7 +125,8 @@ function onSearchInput(event: Event) {
             :data-ov-search="`${item.name} ${item.title} ${item.category} ${item.summary}`.toLowerCase()"
           >
             <div class="ov-thumb" aria-hidden="true">
-              <OverviewThumbA v-if="item.category === '基础' || item.category === '布局' || item.category === '表单'" :slug="item.slug" />
+              <OverviewThumbC v-if="NEW_THUMB_SLUGS.has(item.slug)" :slug="item.slug" />
+              <OverviewThumbA v-else-if="item.category === '基础' || item.category === '布局' || item.category === '表单'" :slug="item.slug" />
               <OverviewThumbB v-else :slug="item.slug" />
             </div>
             <div class="ov-meta">
@@ -116,7 +137,7 @@ function onSearchInput(event: Event) {
               <p class="ov-summary">{{ item.summary }}</p>
             </div>
           </a>
-        </div>
+        </LuGrid>
       </section>
     </div>
 
@@ -157,7 +178,6 @@ function onSearchInput(event: Event) {
 .ov-group { display: flex; flex-direction: column; gap: 14px; }
 .ov-group[hidden], .ov-card[hidden] { display: none; }
 .ov-group-title { margin: 0; font-family: var(--ui-font-display); font-size: 15.5px; font-weight: 700; color: var(--ui-heading, #1e2433); }
-.ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 16px; }
 .ov-card {
   display: flex; flex-direction: column; border: 1px solid var(--ui-border, #d0d0d5);
   border-radius: calc(var(--ui-radius, 4px) + 2px); background: var(--ui-white, #ffffff);

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import TableFusedPaginationDemo from '@lulu/components/table/demos/fused-pagination.vue'
 import TableLoadingEmptyDemo from '@lulu/components/table/demos/loading-empty.vue'
-import CollapseVariantsDemo from '@lulu/components/collapse/demos/collapse-variants.vue'
-import CodeBlockHighlightDemo from '@lulu/components/code-block/demos/highlight.vue'
+import StatisticBasicDemo from '@lulu/components/statistic/demos/statistic-basic.vue'
+import StatisticVariantsDemo from '@lulu/components/statistic/demos/statistic-variants.vue'
+import CarouselBasicDemo from '@lulu/components/carousel/demos/carousel-basic.vue'
+import CarouselMultiDemo from '@lulu/components/carousel/demos/carousel-multi.vue'
+import MarqueeBasicDemo from '@lulu/components/marquee/demos/marquee-basic.vue'
+import MarqueeCustomDemo from '@lulu/components/marquee/demos/marquee-custom.vue'
 
-const { slug, demoId, code = '', highlightedHtml = '' } = defineProps<{
+const { slug, demoId } = defineProps<{
   slug: string
   demoId: string
-  code?: string
-  highlightedHtml?: string
 }>()
 </script>
 
@@ -16,11 +18,11 @@ const { slug, demoId, code = '', highlightedHtml = '' } = defineProps<{
   <div class="demo-host">
     <TableFusedPaginationDemo v-if="slug === 'lu-table' && demoId === 'fused-pagination'" />
     <TableLoadingEmptyDemo v-else-if="slug === 'lu-table' && demoId === 'loading-empty'" />
-    <CollapseVariantsDemo v-else-if="slug === 'lu-collapse' && demoId === 'collapse-variants'" />
-    <CodeBlockHighlightDemo
-      v-else-if="slug === 'lu-code-block' && demoId === 'highlight'"
-      :code="code"
-      :highlighted-html="highlightedHtml"
-    />
+    <StatisticBasicDemo v-else-if="slug === 'lu-statistic' && demoId === 'statistic-basic'" />
+    <StatisticVariantsDemo v-else-if="slug === 'lu-statistic' && demoId === 'statistic-variants'" />
+    <CarouselBasicDemo v-else-if="slug === 'lu-carousel' && demoId === 'carousel-basic'" />
+    <CarouselMultiDemo v-else-if="slug === 'lu-carousel' && demoId === 'carousel-multi'" />
+    <MarqueeBasicDemo v-else-if="slug === 'lu-marquee' && demoId === 'marquee-basic'" />
+    <MarqueeCustomDemo v-else-if="slug === 'lu-marquee' && demoId === 'marquee-custom'" />
   </div>
 </template>

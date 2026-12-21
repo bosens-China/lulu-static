@@ -3,7 +3,7 @@ name: LuPagination
 slug: lu-pagination
 title: 分页
 category: 导航
-order: 17
+order: 18
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuPagination.vue"
 usageCode: "<LuPagination v-model=\"page\" :total=\"128\" :page-size=\"10\" />"

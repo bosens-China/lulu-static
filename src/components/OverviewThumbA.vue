@@ -165,8 +165,8 @@ const { slug } = defineProps<{ slug: string }>()
 .m-icons { display: inline-flex; gap: 10px; color: var(--ui-heading, #1e2433); }
 .m-tag { padding: 2px 7px; border-radius: var(--ui-radius, 4px); font-size: 10.5px; font-weight: 600; }
 .m-tag--blue { background: color-mix(in srgb, var(--ui-blue, #2a80eb) 14%, transparent); color: var(--ui-blue, #2a80eb); }
-.m-tag--green { background: color-mix(in srgb, var(--ui-green, #1cad70) 14%, transparent); color: var(--ui-green, #1cad70); }
-.m-tag--orange { background: color-mix(in srgb, var(--ui-orange, #f59b00) 16%, transparent); color: var(--ui-orange, #f59b00); }
+.m-tag--green { background: color-mix(in srgb, var(--ui-green, #1cad70) 14%, transparent); color: color-mix(in srgb, var(--ui-green, #1cad70) 62%, var(--ui-heading, #1e2433)); }
+.m-tag--orange { background: color-mix(in srgb, var(--ui-orange, #f59b00) 16%, transparent); color: color-mix(in srgb, var(--ui-orange, #f59b00) 55%, var(--ui-heading, #1e2433)); }
 .m-kbd {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 22px; height: 22px; padding: 0 6px;

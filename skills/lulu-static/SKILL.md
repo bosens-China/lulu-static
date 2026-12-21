@@ -1,11 +1,11 @@
 ---
 name: lulu-static
-description: 'Use LuLu Static (@vue-static-template/lulu) — the official 39-component zero-VDOM Vue 3.5 SFC component library for vite-plugin-vue-static — with subpath imports, native CSS design tokens (--ui-* / --lu-*), auto/light/dark theming, and LuConfigProvider. Trigger whenever installing, configuring, styling, or building pages with @vue-static-template/lulu.'
+description: 'Use LuLu Static (@vue-static-template/lulu) — the official 54-component zero-VDOM Vue 3.5 SFC component library for vite-plugin-vue-static across 8 categories — with subpath imports, prose.css, native CSS design tokens (--ui-* / --lu-*), auto/light/dark theming, and LuConfigProvider. Trigger whenever installing, configuring, styling, or building pages with @vue-static-template/lulu.'
 ---
 
 # LuLu Static (`@vue-static-template/lulu`)
 
-面向 `vite-plugin-vue-static` 的官方零 VDOM Vue 3.5 SFC 组件库（39 个按需编译组件，原生 CSS 变量驱动亮暗双色主题）。
+面向 `vite-plugin-vue-static` 的官方零 VDOM Vue 3.5 SFC 组件库（54 个按需编译组件，覆盖基础、布局、导航、表单、内容与文档、数据与营销、浮层、反馈 8 大分类，原生 CSS 变量驱动亮暗双色主题）。
 
 ## 查阅最新线上文档（唯一权威来源）
 
@@ -21,7 +21,7 @@ description: 'Use LuLu Static (@vue-static-template/lulu) — the official 39-co
 
 ## 核心使用约定
 
-1. **按子路径独立导入**：组件统一按 `@vue-static-template/lulu/Lu<Name>.vue` 导入（静态组件构建期保持 0 B JS），并在根布局或全局样式中引入一次 `@vue-static-template/lulu/tokens.css`。
+1. **按子路径独立导入**：组件统一按 `@vue-static-template/lulu/Lu<Name>.vue` 导入（静态组件构建期保持 0 B JS），并在根布局或全局样式中引入一次 `@vue-static-template/lulu/tokens.css`（渲染 Markdown / 文档页面时可按需引入 `@vue-static-template/lulu/prose.css`）。
 2. **遵循零 VDOM SFC 边界**：页面与组件必须使用 `<script setup lang="ts">` 与 Vue 3.5 短写指令（`:attr` / `@event` / `#slot` / `v-model`），响应式原语与编译期宏须从 `vite-plugin-vue-static`（组合式函数可用 `vite-plugin-vue-static/reactivity`）导入，不要从 `'vue'` 导入运行时 API；不使用 Options API、`reactive`、`onMounted`、Tailwind / UnoCSS 或 `<Teleport>` / `<Transition>`。
 3. **主题与全局配置**：通过 `@vue-static-template/lulu/composables/useTheme`（默认 `auto` 跟随系统）与 `buildThemeInitScript()` 管理亮暗切换和首屏防闪烁；通过 0 B JS 的 `<LuConfigProvider>` 进行全局或局部密度、主色、圆角与 Token 覆盖。
 4. **配套编译器约束**：涉及 `vite-plugin-vue-static` 路由、布局或编译语法时，可结合其线上文档 `https://bosens-china.github.io/Vue-static-template/llms.txt` 一并核对。

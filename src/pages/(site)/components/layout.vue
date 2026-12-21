@@ -3,6 +3,8 @@ import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
+import LuMenu from '@vue-static-template/lulu/LuMenu.vue'
+import type { LuMenuGroup } from '@vue-static-template/lulu/types'
 import SiteFooter from '@/components/SiteFooter.vue'
 import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
@@ -36,6 +38,16 @@ const mobileBarMeta = isOverview
     ? `组件 · ${activeComponent.category}`
     : '组件目录'
 
+const menuGroups: LuMenuGroup[] = groups.map((group) => ({
+  title: group.category,
+  items: group.items.map((item) => ({
+    label: item.name,
+    badge: item.title,
+    href: `${rootPrefix}components/${item.slug}.html`,
+    active: item.active,
+  })),
+}))
+
 function handleMdCopy(event: Event) {
   void handleMdCodeCopyClick(event)
 }
@@ -48,6 +60,7 @@ function handleMdCopy(event: Event) {
     header-offset="var(--site-header-height, 60px)"
     min-height="calc(100vh - var(--site-header-height, 60px))"
     sider-aria-label="组件目录"
+    sider-persist-key="lulu-components"
     :hide-sider-on-mobile="true"
   >
     <template #sider>
@@ -63,19 +76,8 @@ function handleMdCopy(event: Event) {
         </a>
       </div>
 
-      <LuScrollbar tag="nav" class="docs-sidebar-nav" size="thin" aria-label="组件导航列表">
-        <div v-for="group in groups" class="docs-group">
-          <div class="docs-group-label">{{ group.category }}</div>
-          <a
-            v-for="item in group.items"
-            :href="`${rootPrefix}components/${item.slug}.html`"
-            class="docs-link"
-            :class="item.active ? 'docs-link--active' : undefined"
-          >
-            <span class="docs-link-name">{{ item.name }}</span>
-            <span class="docs-link-zh">{{ item.title }}</span>
-          </a>
-        </div>
+      <LuScrollbar tag="div" class="docs-sidebar-nav" size="thin">
+        <LuMenu class="docs-menu" mode="vertical" :groups="menuGroups" aria-label="组件导航列表" />
       </LuScrollbar>
     </template>
 
@@ -96,7 +98,7 @@ function handleMdCopy(event: Event) {
           <a :href="`${rootPrefix}components/index.html`" class="mobile-site-link mobile-site-link--active">组件</a>
         </div>
 
-        <nav class="mobile-toc-nav" aria-label="移动端组件目录">
+        <div class="mobile-toc-nav">
           <a
             :href="`${rootPrefix}components/index.html`"
             class="docs-overview-link"
@@ -106,19 +108,8 @@ function handleMdCopy(event: Event) {
             <span>组件总览</span>
             <span class="docs-overview-num">{{ COMPONENTS_CATALOG.length }}</span>
           </a>
-          <div v-for="group in groups" class="docs-group">
-            <div class="docs-group-label">{{ group.category }}</div>
-            <a
-              v-for="item in group.items"
-              :href="`${rootPrefix}components/${item.slug}.html`"
-              class="docs-link"
-              :class="item.active ? 'docs-link--active' : undefined"
-            >
-              <span class="docs-link-name">{{ item.name }}</span>
-              <span class="docs-link-zh">{{ item.title }}</span>
-            </a>
-          </div>
-        </nav>
+          <LuMenu class="docs-menu" mode="vertical" :groups="menuGroups" aria-label="移动端组件目录" />
+        </div>
       </LuDrawer>
       <span class="mobile-toc-current">{{ mobileBarMeta }}</span>
     </div>
@@ -169,53 +160,24 @@ function handleMdCopy(event: Event) {
   padding: 10px 10px 24px;
 }
 
-.docs-group {
-  margin-bottom: 14px;
+.docs-menu :deep(.lu-menu-label) {
+  font-family: var(--ui-font-mono, monospace);
+  font-size: 12.5px;
 }
 
-.docs-group-label {
-  padding: 6px 10px 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ui-gray, #767f90);
-}
-
-.docs-link {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--ui-radius, 4px);
-  text-decoration: none;
-  color: var(--ui-dark, #4c5161);
-  font-size: 13.5px;
-  transition: background-color var(--ui-animate-time, 0.2s) ease, color var(--ui-animate-time, 0.2s) ease;
-
-  &:hover {
-    background-color: var(--ui-list-hover, #f0f7ff);
-    color: var(--ui-blue, #2a80eb);
-  }
+.docs-menu :deep(.lu-menu-badge) {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font-size: 11.5px;
+  font-weight: 400;
+  flex-shrink: 0;
 }
 
 .docs-link--active {
   background-color: var(--ui-list-selected, #e0f0ff);
   color: var(--ui-blue, #2a80eb);
   font-weight: 600;
-}
-
-.docs-link-name {
-  font-family: var(--ui-font-mono, monospace);
-  font-size: 12.5px;
-}
-
-.docs-link-zh {
-  font-size: 12px;
-  color: var(--ui-gray, #767f90);
-}
-
-.docs-link--active .docs-link-zh {
-  color: var(--ui-blue, #2a80eb);
 }
 
 .mobile-toc-bar {

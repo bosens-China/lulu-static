@@ -2,7 +2,7 @@
 name: LuDialog
 slug: lu-dialog
 title: 对话框
-category: 交互
+category: 浮层
 order: 20
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuDialog.vue"

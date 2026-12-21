@@ -4,7 +4,9 @@ import BrandLogo from '@/components/BrandLogo.vue'
 import LuAlert from '@vue-static-template/lulu/LuAlert.vue'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
 import LuCodeBlock from '@vue-static-template/lulu/LuCodeBlock.vue'
+import LuContainer from '@vue-static-template/lulu/LuContainer.vue'
 import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
+import LuGrid from '@vue-static-template/lulu/LuGrid.vue'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 import LuSpace from '@vue-static-template/lulu/LuSpace.vue'
 import LuSwitch from '@vue-static-template/lulu/LuSwitch.vue'
@@ -15,7 +17,7 @@ import { QUICK_START_HTML, VITE_CONFIG_HTML } from '@/data/highlighted-catalog'
 
 definePageMeta({
   title: 'LuLu Static — vite-plugin-vue-static 官方零 VDOM 组件库',
-  description: 'LuLu Static（@vue-static-template/lulu）：面向 vite-plugin-vue-static 打造的零 VDOM 组件库，提供 39 个按需编译的现代 Vue 3.5 SFC 组件。',
+  description: 'LuLu Static（@vue-static-template/lulu）：面向 vite-plugin-vue-static 打造的零 VDOM 组件库，提供 54 个按需编译的现代 Vue 3.5 SFC 组件。',
   lang: 'zh-CN',
 })
 
@@ -30,7 +32,7 @@ const previewTabs = [
 
 <template>
   <section class="hero-band">
-    <div class="page-container hero-grid">
+    <LuContainer size="lg" padding="md" class="hero-grid">
       <div class="hero-copy">
         <div class="hero-brand-row">
           <BrandLogo :size="36" />
@@ -97,12 +99,12 @@ const previewTabs = [
           </LuTab>
         </div>
       </div>
-    </div>
+    </LuContainer>
   </section>
 
   <section class="page-section">
-    <div class="page-container">
-      <div class="pillars-grid">
+    <LuContainer size="lg" padding="md">
+      <LuGrid :cols="3" :md-cols="2" :sm-cols="1" gap="lg">
         <article class="pillar-item">
           <h2 class="pillar-title">0 B JS 起步</h2>
           <p class="pillar-desc">保持标准 Vue 3.5 SFC 书写方式，由编译器在构建期剔除虚拟 DOM。纯展示组件产出零运行时脚本，按子路径独立引入，无冗余代码进入产物。</p>
@@ -115,19 +117,19 @@ const previewTabs = [
           <h2 class="pillar-title">原生浏览器语义优先</h2>
           <p class="pillar-desc">优先采用 &lt;dialog&gt;、Popover API、&lt;details&gt; 等现代浏览器原生能力，配合细粒度事件绑定与无障碍属性，兼顾体积与交互体验。</p>
         </article>
-      </div>
-    </div>
+      </LuGrid>
+    </LuContainer>
   </section>
 
   <section class="page-section">
-    <div class="page-container">
+    <LuContainer size="lg" padding="md">
       <h2 class="section-heading">快速接入与按需引入</h2>
       <p class="section-lead">
         在 Vite 中注册静态编译插件，并在页面按子路径导入单个组件 SFC；完整配置与主题说明请参阅
         <a href="./guide/index.html">快速上手</a>、<a href="./guide/on-demand.html">按需加载原理</a> 与
         <a href="./guide/custom-theme.html">定制主题</a>。
       </p>
-      <div class="quickstart-grid">
+      <LuGrid :cols="2" :sm-cols="1" gap="lg" align="stretch">
         <div class="quickstart-col">
           <LuCodeBlock
             class="quickstart-code"
@@ -146,8 +148,8 @@ const previewTabs = [
             :highlighted-html="quickStartHtml"
           />
         </div>
-      </div>
-    </div>
+      </LuGrid>
+    </LuContainer>
   </section>
 </template>
 
@@ -177,6 +179,7 @@ const previewTabs = [
   line-height: 1.16;
   letter-spacing: -0.03em;
   color: var(--ui-heading, #1e2433);
+  text-wrap: balance;
 }
 
 .hero-accent { color: var(--ui-blue, #2a80eb); }
@@ -198,16 +201,9 @@ const previewTabs = [
 .hero-card-title { font-size: 14px; font-weight: 600; color: var(--ui-heading, #1e2433); }
 .stage-stack { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
 
-.pillars-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .pillar-item { display: flex; flex-direction: column; gap: 8px; }
 .pillar-title { margin: 0; font-family: var(--ui-font-display); font-size: 16px; font-weight: 700; color: var(--ui-heading, #1e2433); }
 .pillar-desc { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ui-gray, #767f90); }
-.quickstart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  align-items: stretch;
-}
 
 .quickstart-col {
   min-width: 0;
@@ -222,7 +218,5 @@ const previewTabs = [
 @media (max-width: 900px) {
   .hero-band { padding: 36px 0; }
   .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-  .pillars-grid { grid-template-columns: 1fr; gap: 20px; }
-  .quickstart-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 </style>

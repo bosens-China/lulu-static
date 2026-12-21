@@ -3,7 +3,7 @@ name: LuTab
 slug: lu-tab
 title: 选项卡
 category: 导航
-order: 16
+order: 17
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuTab.vue"
 usageCode: "<LuTab v-model=\"activeTab\" :items=\"[{ key: 'a', label: '概览' }, { key: 'b', label: '配置' }]\" variant=\"line\"><template #a>概览内容</template><template #b>配置内容</template></LuTab>"

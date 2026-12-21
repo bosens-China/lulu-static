@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vite-plugin-vue-static'
+import { ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import { copyTextToClipboard } from '@/utils/doc-copy'
 
@@ -8,15 +8,16 @@ const { name, importPath } = defineProps<{
   importPath: string
 }>()
 
-const statement = `import ${name} from '${importPath}'`
+const codeEl = useTemplateRef<HTMLElement>('importCode')
 const copied = ref(false)
 let copyTimer: number | undefined
 
 async function handleCopy() {
-  if (!importPath) {
+  const text = codeEl.value?.textContent?.trim() ?? ''
+  if (!text) {
     return
   }
-  await copyTextToClipboard(statement)
+  await copyTextToClipboard(text)
   copied.value = true
   if (copyTimer !== undefined) {
     window.clearTimeout(copyTimer)
@@ -30,11 +31,11 @@ async function handleCopy() {
 
 <template>
   <div v-if="importPath" class="import-bar">
-    <code class="import-bar-code">
-      <span class="import-kw">import</span>
-      <span class="import-id"> {{ name }} </span>
-      <span class="import-kw">from</span>
-      <span class="import-str"> '{{ importPath }}'</span>
+    <code ref="importCode" class="import-bar-code">
+      <span class="import-kw">{{ 'import ' }}</span>
+      <span class="import-id">{{ name }}</span>
+      <span class="import-kw">{{ ' from ' }}</span>
+      <span class="import-str">'{{ importPath }}'</span>
     </code>
     <button
       type="button"
@@ -98,13 +99,11 @@ async function handleCopy() {
 }
 
 .import-id {
-  margin: 0 0.5ch;
   font-weight: 600;
   color: var(--ui-heading, #1e2433);
 }
 
 .import-str {
-  margin-left: 0.5ch;
   color: var(--ui-green, #1cad70);
 }
 

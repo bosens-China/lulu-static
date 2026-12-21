@@ -2,8 +2,8 @@
 name: LuTable
 slug: lu-table
 title: 数据表格
-category: 数据
-order: 27
+category: 数据与营销
+order: 36
 tier: 细粒度交互 JS
 importPath: "@vue-static-template/lulu/LuTable.vue"
 usageCode: "<LuTable :columns=\"cols\" :rows=\"rows\" :pagination=\"true\" :page-size=\"4\" />"

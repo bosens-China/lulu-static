@@ -12,14 +12,15 @@ import {
   rewriteRelativeDocLinks,
 } from './llms-docs'
 
-test('generateLlmsIndex lists all 7 guides, 39 components, subpaths, tiers, props, events, and llms-full.txt', () => {
+test('generateLlmsIndex lists all 8 guides, 54 components, subpaths, tiers, props, events, and llms-full.txt', () => {
   const index = generateLlmsIndex()
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms-full.txt`))
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/guide/getting-started.md`))
+  assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/guide/markdown-and-blog.md`))
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/guide/ai-integration.md`))
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/components/lu-button.md`))
   assert.ok(index.includes(`${DOCS_SITE_ORIGIN}/llms/components/lu-config-provider.md`))
-  assert.ok(index.includes('组件文档（39 个）'))
+  assert.ok(index.includes('组件文档（54 个）'))
   assert.ok(index.includes('@vue-static-template/lulu/utils/theme'))
   assert.ok(index.includes('@vue-static-template/lulu/types'))
   assert.ok(index.includes('[纯静态 · 0 B JS]'))
@@ -41,7 +42,7 @@ test('generateLlmsFullText expands :::demo directives and normalizes LF line end
 test('generateLlmsStaticFiles rewrites relative guide/component links to absolute URLs without 404 paths', () => {
   const files = generateLlmsStaticFiles()
   const keys = Object.keys(files)
-  assert.equal(keys.length, 2 + 7 + 39)
+  assert.equal(keys.length, 2 + 8 + 54)
   assert.equal(files['llms.txt'].contentType, 'text/plain; charset=utf-8')
   assert.equal(files['llms-full.txt'].contentType, 'text/plain; charset=utf-8')
   assert.equal(files['llms/guide/ai-integration.md'].contentType, 'text/markdown; charset=utf-8')
