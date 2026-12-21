@@ -41,6 +41,7 @@ description: 配合 LuScrollbar 在侧边栏内提供独立细滚动条，支持
 | 插槽名 | 说明 |
 | :--- | :--- |
 | `#header` | 顶部导航区域（不传时自动隐藏） |
-| `#sider` | 左侧或右侧边栏区域（不传时自动隐藏） |
+| `#sider-header` | 侧边栏顶部固定非滚动区（位于内置 `LuScrollbar` 上方，不传时自动隐藏） |
+| `#sider` | 左侧或右侧边栏主体滚动区（默认内置 `LuScrollbar` 细滚动条；与 `#sider-header` 均为空时整列自动隐藏） |
 | `#default` | 主体内容区域 |
 | `#footer` | 底部页脚区域（不传时自动隐藏） |

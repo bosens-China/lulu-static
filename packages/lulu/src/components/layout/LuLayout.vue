@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LuScrollbar from '../scrollbar/LuScrollbar.vue'
 import {
   buildSiderPersistHtml,
   deriveSiderViewTransitionIdent,
@@ -25,6 +26,7 @@ const {
 
 defineSlots<{
   header?: () => unknown
+  'sider-header'?: () => unknown
   sider?: () => unknown
   default?: () => unknown
   footer?: () => unknown
@@ -62,7 +64,10 @@ const siderPersistHtml = buildSiderPersistHtml(siderPersistKey)
     <header class="lu-layout-header"><slot name="header" /></header>
 
     <div class="lu-layout-body">
-      <aside class="lu-layout-sider" :aria-label="siderAriaLabel"><slot name="sider" /></aside>
+      <aside class="lu-layout-sider" :aria-label="siderAriaLabel">
+        <div class="lu-layout-sider-header"><slot name="sider-header" /></div>
+        <LuScrollbar tag="div" size="thin" class="lu-layout-sider-scroll"><div class="lu-sider-in"><slot name="sider" /></div></LuScrollbar>
+      </aside>
       <span v-if="siderPersistHtml" class="lu-layout-sider-restore" hidden v-html="siderPersistHtml" />
       <div class="lu-layout-main"><slot /></div>
     </div>
@@ -76,6 +81,7 @@ const siderPersistHtml = buildSiderPersistHtml(siderPersistKey)
 ::view-transition-old(.lu-layout-pin),
 ::view-transition-new(.lu-layout-pin) {
   animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-old(.lu-layout-pin) {
@@ -102,10 +108,41 @@ const siderPersistHtml = buildSiderPersistHtml(siderPersistKey)
 }
 
 .lu-layout-header:empty,
-.lu-layout-sider:empty,
 .lu-layout-footer:empty,
+.lu-layout-sider-header:empty,
+.lu-sider-in:empty,
+.lu-layout-sider-scroll:empty,
+.lu-layout-sider-scroll:has(> .lu-sider-in:empty),
 .lu-layout-sider-restore {
   display: none !important;
+}
+
+.lu-sider-in {
+  display: contents;
+}
+
+.lu-layout-sider:empty,
+.lu-layout-sider:not(:has(> .lu-layout-sider-header:not(:empty), > .lu-layout-sider-scroll > .lu-sider-in:not(:empty))) {
+  display: none !important;
+  view-transition-name: none !important;
+}
+
+.lu-layout-sider-header {
+  flex-shrink: 0;
+}
+
+.lu-layout-sider-scroll {
+  flex: 1 1 auto;
+}
+
+.lu-layout-sider-scroll:has(> .lu-sider-in > .lu-scrollbar) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lu-layout-sider-scroll > .lu-sider-in > :deep(.lu-scrollbar) {
+  flex: 1 1 auto;
 }
 
 .lu-layout--vt-header > .lu-layout-header:not(:empty) {
@@ -120,8 +157,7 @@ const siderPersistHtml = buildSiderPersistHtml(siderPersistKey)
 
 .lu-layout-header {
   z-index: 30;
-  background-color: color-mix(in srgb, var(--ui-page-bg, #ffffff) 92%, transparent);
-  backdrop-filter: blur(10px);
+  background-color: var(--lu-layout-header-bg, var(--ui-page-bg, #ffffff));
 }
 
 .lu-layout--sticky-header > .lu-layout-header {

@@ -36,9 +36,7 @@ defineSlots<{
     ]"
     :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
     :aria-label="ariaLabel || undefined"
-  >
-    <slot />
-  </nav>
+  ><slot /></nav>
   <section
     v-else-if="tag === 'section'"
     class="lu-scrollbar"
@@ -50,9 +48,7 @@ defineSlots<{
     ]"
     :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
     :aria-label="ariaLabel || undefined"
-  >
-    <slot />
-  </section>
+  ><slot /></section>
   <aside
     v-else-if="tag === 'aside'"
     class="lu-scrollbar"
@@ -64,9 +60,7 @@ defineSlots<{
     ]"
     :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
     :aria-label="ariaLabel || undefined"
-  >
-    <slot />
-  </aside>
+  ><slot /></aside>
   <div
     v-else
     class="lu-scrollbar"
@@ -78,9 +72,7 @@ defineSlots<{
     ]"
     :style="[height ? `height: ${height}` : '', maxHeight ? `max-height: ${maxHeight}` : ''].filter(Boolean).join('; ') || undefined"
     :aria-label="ariaLabel || undefined"
-  >
-    <slot />
-  </div>
+  ><slot /></div>
 </template>
 
 <style scoped>

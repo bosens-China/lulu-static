@@ -52,7 +52,7 @@ export function buildSiderPersistScript(siderPersistKey: string): string {
     'var cs=document.currentScript;',
     'var aside=cs&&cs.parentElement&&cs.parentElement.previousElementSibling;',
     'if(!aside)return;',
-    'var scroller=aside.querySelector(".lu-scrollbar")||aside;',
+    'var scroller=aside.querySelector(".lu-sider-in > .lu-scrollbar")||aside.querySelector(".lu-scrollbar")||aside;',
     'var saved=null;',
     'try{saved=sessionStorage.getItem(k)}catch(e){}',
     'var hasSaved=saved!==null&&saved!==""&&!isNaN(Number(saved));',

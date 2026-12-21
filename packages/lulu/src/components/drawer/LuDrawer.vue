@@ -2,6 +2,7 @@
 import { useTemplateRef, watch } from 'vite-plugin-vue-static'
 import LuButton from '../button/LuButton.vue'
 import LuIcon from '../icon/LuIcon.vue'
+import LuScrollbar from '../scrollbar/LuScrollbar.vue'
 import type { LuSize } from '../../../dist/types.js'
 import type { LuIconName } from '../../../dist/utils/icons.js'
 
@@ -206,9 +207,7 @@ function handleBackdropClick(event: MouseEvent) {
           </button>
         </header>
 
-        <div class="lu-drawer-body">
-          <slot />
-        </div>
+        <LuScrollbar tag="div" size="thin" class="lu-drawer-body"><slot /></LuScrollbar>
 
         <footer v-if="showFooter" class="lu-drawer-footer">
           <slot name="footer">
