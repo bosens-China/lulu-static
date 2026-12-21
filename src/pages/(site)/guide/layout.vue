@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
-import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
 import LuMenu from '@vue-static-template/lulu/LuMenu.vue'
 import type { LuMenuGroup } from '@vue-static-template/lulu/types'
@@ -62,17 +60,9 @@ function handleMdCopy(event: Event) {
     :hide-sider-on-mobile="true"
   >
     <template #sider>
-      <div class="guide-sidebar-top">
-        <div class="guide-sidebar-title">
-          <LuIcon name="book-open" :size="16" />
-          <span>使用指南</span>
-        </div>
-        <p class="guide-sidebar-sub">vite-plugin-vue-static 实战文档</p>
-      </div>
-
-      <LuScrollbar tag="div" class="guide-sidebar-nav" size="thin">
+      <div class="guide-sidebar-nav">
         <LuMenu mode="vertical" :groups="menuGroups" aria-label="指南文章导航" />
-      </LuScrollbar>
+      </div>
     </template>
 
     <div class="mobile-toc-bar">
@@ -108,31 +98,8 @@ function handleMdCopy(event: Event) {
 </template>
 
 <style scoped>
-.guide-sidebar-top {
-  flex-shrink: 0;
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid var(--ui-light-border, #ededef);
-}
-
-.guide-sidebar-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ui-heading, #1e2433);
-}
-
-.guide-sidebar-sub {
-  margin: 4px 0 0;
-  font-family: var(--ui-font-mono, monospace);
-  font-size: 11.5px;
-  color: var(--ui-gray, #767f90);
-}
-
 .guide-sidebar-nav {
-  flex: 1 1 auto;
-  padding: 12px 10px 24px;
+  padding: 14px 10px 24px;
 }
 
 .mobile-toc-bar {

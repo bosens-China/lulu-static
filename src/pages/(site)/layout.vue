@@ -124,6 +124,10 @@ const topNavItems: LuMenuItem[] = [
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   margin: 0;

@@ -5,10 +5,6 @@ import { useTheme } from '@vue-static-template/lulu/composables/useTheme'
 
 const { mode, toggleMode } = useTheme()
 
-const isAutoMode = computed(() => mode.value === 'auto')
-const isLightMode = computed(() => mode.value === 'light')
-const isDarkMode = computed(() => mode.value === 'dark')
-
 const ariaLabel = computed(() => {
   if (mode.value === 'auto') {
     return '主题：跟随系统（点击切换为浅色模式）'
@@ -28,13 +24,13 @@ const ariaLabel = computed(() => {
     :title="ariaLabel"
     @click="toggleMode"
   >
-    <span v-show="isAutoMode" class="icon-layer" aria-hidden="true">
+    <span class="icon-layer icon-layer--auto" aria-hidden="true">
       <LuIcon name="monitor" :size="18" />
     </span>
-    <span v-show="isLightMode" class="icon-layer" aria-hidden="true">
+    <span class="icon-layer icon-layer--light" aria-hidden="true">
       <LuIcon name="sun" :size="18" />
     </span>
-    <span v-show="isDarkMode" class="icon-layer" aria-hidden="true">
+    <span class="icon-layer icon-layer--dark" aria-hidden="true">
       <LuIcon name="moon" :size="18" />
     </span>
   </button>
@@ -70,8 +66,15 @@ const ariaLabel = computed(() => {
 }
 
 .icon-layer {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
+}
+
+:global(html:not([data-theme-mode])) .icon-layer--auto,
+:global(html[data-theme-mode='auto']) .icon-layer--auto,
+:global(html[data-theme-mode='light']) .icon-layer--light,
+:global(html[data-theme-mode='dark']) .icon-layer--dark {
+  display: inline-flex;
 }
 </style>

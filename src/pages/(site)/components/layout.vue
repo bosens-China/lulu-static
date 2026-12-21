@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
-import LuScrollbar from '@vue-static-template/lulu/LuScrollbar.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
 import LuMenu from '@vue-static-template/lulu/LuMenu.vue'
 import type { LuMenuGroup } from '@vue-static-template/lulu/types'
@@ -63,7 +62,7 @@ function handleMdCopy(event: Event) {
     sider-persist-key="lulu-components"
     :hide-sider-on-mobile="true"
   >
-    <template #sider>
+    <template #sider-header>
       <div class="docs-sidebar-top">
         <a
           :href="`${rootPrefix}components/index.html`"
@@ -75,10 +74,12 @@ function handleMdCopy(event: Event) {
           <span class="docs-overview-num">{{ COMPONENTS_CATALOG.length }}</span>
         </a>
       </div>
+    </template>
 
-      <LuScrollbar tag="div" class="docs-sidebar-nav" size="thin">
+    <template #sider>
+      <div class="docs-sidebar-nav">
         <LuMenu class="docs-menu" mode="vertical" :groups="menuGroups" aria-label="组件导航列表" />
-      </LuScrollbar>
+      </div>
     </template>
 
     <div class="mobile-toc-bar">
@@ -156,7 +157,6 @@ function handleMdCopy(event: Event) {
 }
 
 .docs-sidebar-nav {
-  flex: 1 1 auto;
   padding: 10px 10px 24px;
 }
 
