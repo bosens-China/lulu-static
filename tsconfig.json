@@ -17,6 +17,7 @@
     }
   },
   "include": [
+    ".vue-static/**/*.d.ts",
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.vue",

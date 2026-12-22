@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import globals from 'globals'
 import pluginVue from 'eslint-plugin-vue'
+import vueStaticEslint from '@vue-static-template/eslint-plugin'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
@@ -10,6 +11,7 @@ export default tseslint.config(
       '**/storybook-static/**',
       '**/node_modules/**',
       '.agents/**',
+      '.vue-static/**',
       '.playwright-cli/**',
       'coverage/**',
       '**/*.d.ts',
@@ -20,6 +22,9 @@ export default tseslint.config(
   ...pluginVue.configs['flat/essential'],
   {
     files: ['**/*.vue'],
+    plugins: {
+      'vue-static': vueStaticEslint,
+    },
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -29,6 +34,7 @@ export default tseslint.config(
       },
     },
     rules: {
+      'vue-static/valid-sfc': 'error',
       'vue/multi-word-component-names': 'off',
       'vue/require-v-for-key': 'off',
       'vue/no-v-html': 'off',
@@ -37,6 +43,15 @@ export default tseslint.config(
       'vue/v-bind-style': ['error', 'shorthand'],
       'vue/v-on-style': ['error', 'shorthand'],
       'vue/v-slot-style': ['error', 'shorthand'],
+    },
+  },
+  {
+    files: ['**/*.{ts,mts,js,mjs}'],
+    plugins: {
+      'vue-static': vueStaticEslint,
+    },
+    rules: {
+      'vue-static/no-external-compile-macro': 'error',
     },
   },
   {

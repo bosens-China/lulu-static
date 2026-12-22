@@ -10,6 +10,7 @@ server.js
 
 # Caches & tool artifacts
 .vite/
+.vue-static/
 .cache/
 .playwright-cli/
 *.tsbuildinfo
