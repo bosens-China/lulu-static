@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { definePageMeta, ref, useTemplateRef } from 'vite-plugin-vue-static'
+import { definePageMeta, href, ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 import LuEmpty from '@vue-static-template/lulu/LuEmpty.vue'
 import LuGrid from '@vue-static-template/lulu/LuGrid.vue'
@@ -118,7 +118,7 @@ function onSearchInput(event: Event) {
         <LuGrid min-width="252px" gap="md">
           <a
             v-for="item in group.items"
-            :href="`./${item.slug}.html`"
+            :href="href('/components/[slug]', { slug: item.slug })"
             class="ov-card"
             data-ov-card="true"
             :data-ov-category="item.category"

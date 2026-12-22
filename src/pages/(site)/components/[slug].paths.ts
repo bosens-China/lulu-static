@@ -1,6 +1,7 @@
+import { definePaths } from 'vite-plugin-vue-static'
 import { compileComponentMarkdown, loadAllComponentMetas } from '../../../utils/markdown-docs'
 
-export default async function getComponentPaths() {
+export default definePaths(async function getComponentPaths() {
   const metas = loadAllComponentMetas()
   return Promise.all(
     metas.map(async (item, index) => {
@@ -26,4 +27,4 @@ export default async function getComponentPaths() {
       }
     }),
   )
-}
+})

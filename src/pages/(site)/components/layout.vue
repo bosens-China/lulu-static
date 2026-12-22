@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { href, usePage } from 'vite-plugin-vue-static'
 import LuIcon from '@vue-static-template/lulu/LuIcon.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
@@ -8,17 +9,16 @@ import SiteFooter from '@/components/SiteFooter.vue'
 import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
 
-const { currentPath = '/components/index', rootPrefix = '../' } = defineProps<{
-  currentPath?: string
-  pageTitle?: string
-  rootPrefix?: string
-}>()
-
 defineSlots<{
   default?: () => unknown
 }>()
 
-const normalizedPath = currentPath.replace(/\.html$/, '').replace(/\/+$/, '')
+const page = usePage()
+const normalizedPath = page.pathname.replace(/\.html$/, '').replace(/\/+$/, '')
+
+const homeHref = href('/')
+const guideHref = href('/guide/')
+const componentsHref = href('/components/')
 
 const groups = CATEGORY_ORDER.map((category) => ({
   category,
@@ -42,7 +42,7 @@ const menuGroups: LuMenuGroup[] = groups.map((group) => ({
   items: group.items.map((item) => ({
     label: item.name,
     badge: item.title,
-    href: `${rootPrefix}components/${item.slug}.html`,
+    href: href('/components/[slug]', { slug: item.slug }),
     active: item.active,
   })),
 }))
@@ -65,7 +65,7 @@ function handleMdCopy(event: Event) {
     <template #sider-header>
       <div class="docs-sidebar-top">
         <a
-          :href="`${rootPrefix}components/index.html`"
+          :href="componentsHref"
           class="docs-overview-link"
           :class="isOverview ? 'docs-link--active' : undefined"
         >
@@ -94,14 +94,14 @@ function handleMdCopy(event: Event) {
         trigger-aria-label="打开组件目录"
       >
         <div class="mobile-site-links" aria-label="站点导航">
-          <a :href="`${rootPrefix}index.html`" class="mobile-site-link">概览</a>
-          <a :href="`${rootPrefix}guide/index.html`" class="mobile-site-link">指南</a>
-          <a :href="`${rootPrefix}components/index.html`" class="mobile-site-link mobile-site-link--active">组件</a>
+          <a :href="homeHref" class="mobile-site-link">概览</a>
+          <a :href="guideHref" class="mobile-site-link">指南</a>
+          <a :href="componentsHref" class="mobile-site-link mobile-site-link--active">组件</a>
         </div>
 
         <div class="mobile-toc-nav">
           <a
-            :href="`${rootPrefix}components/index.html`"
+            :href="componentsHref"
             class="docs-overview-link"
             :class="isOverview ? 'docs-link--active' : undefined"
           >

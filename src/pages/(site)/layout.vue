@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { href, usePage } from 'vite-plugin-vue-static'
 import LuConfigProvider from '@vue-static-template/lulu/LuConfigProvider.vue'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
@@ -13,19 +14,16 @@ import HeaderThemeToggle from '@/components/HeaderThemeToggle.vue'
 import ThemeCustomizerDrawer from '@/components/ThemeCustomizerDrawer.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 
-const { currentPath = '/', rootPrefix = './' } = defineProps<{
-  currentPath?: string
-  pageTitle?: string
-  rootPrefix?: string
-}>()
-
 defineSlots<{
   default?: () => unknown
 }>()
 
-const homeHref = `${rootPrefix}index.html`
-const guideHref = `${rootPrefix}guide/index.html`
-const componentsHref = `${rootPrefix}components/index.html`
+const page = usePage()
+const currentPath = page.pathname
+const rootPrefix = page.rootPrefix
+const homeHref = href('/')
+const guideHref = href('/guide/')
+const componentsHref = href('/components/')
 const isHome = currentPath === '/' || currentPath === '/index.html'
 const isGuide = currentPath.startsWith('/guide')
 const isComponents = currentPath.startsWith('/components')

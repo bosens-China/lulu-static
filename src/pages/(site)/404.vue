@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { definePageMeta } from 'vite-plugin-vue-static'
+import { definePageMeta, href } from 'vite-plugin-vue-static'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
 
 definePageMeta({
@@ -15,8 +15,8 @@ definePageMeta({
     <h1 class="not-found-title">未找到对应页面</h1>
     <p class="not-found-desc">当前路径未命中任何静态页面或组件文档，你可以返回首页或继续浏览组件目录。</p>
     <div class="not-found-actions">
-      <LuButton variant="primary" href="./index.html">返回概览首页</LuButton>
-      <LuButton href="./components/index.html">浏览 54 个组件</LuButton>
+      <LuButton variant="primary" :href="href('/')">返回概览首页</LuButton>
+      <LuButton :href="href('/components/')">浏览 54 个组件</LuButton>
     </div>
   </div>
 </template>

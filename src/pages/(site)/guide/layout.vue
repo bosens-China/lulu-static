@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { href, usePage } from 'vite-plugin-vue-static'
 import LuLayout from '@vue-static-template/lulu/LuLayout.vue'
 import LuDrawer from '@vue-static-template/lulu/LuDrawer.vue'
 import LuMenu from '@vue-static-template/lulu/LuMenu.vue'
@@ -7,17 +8,16 @@ import SiteFooter from '@/components/SiteFooter.vue'
 import { GUIDE_GROUP_ORDER, GUIDES_CATALOG } from '@/data/guide-catalog'
 import { handleMdCodeCopyClick } from '@/utils/doc-copy'
 
-const { currentPath = '/guide/index', rootPrefix = '../' } = defineProps<{
-  currentPath?: string
-  pageTitle?: string
-  rootPrefix?: string
-}>()
-
 defineSlots<{
   default?: () => unknown
 }>()
 
-const normalizedPath = currentPath.replace(/\.html$/, '').replace(/\/+$/, '')
+const page = usePage()
+const normalizedPath = page.pathname.replace(/\.html$/, '').replace(/\/+$/, '')
+
+const homeHref = href('/')
+const guideHref = href('/guide/')
+const componentsHref = href('/components/')
 
 const isIndexPath =
   normalizedPath === '/guide' ||
@@ -39,7 +39,7 @@ const menuGroups: LuMenuGroup[] = groups.map((entry) => ({
   title: entry.group,
   items: entry.items.map((item) => ({
     label: item.title,
-    href: `${rootPrefix}guide/${item.href}`,
+    href: item.isIndex ? guideHref : href('/guide/[slug]', { slug: item.slug }),
     active: item.active,
   })),
 }))
@@ -77,9 +77,9 @@ function handleMdCopy(event: Event) {
         trigger-aria-label="打开使用指南目录"
       >
         <div class="mobile-site-links" aria-label="站点导航">
-          <a :href="`${rootPrefix}index.html`" class="mobile-site-link">概览</a>
-          <a :href="`${rootPrefix}guide/index.html`" class="mobile-site-link mobile-site-link--active">指南</a>
-          <a :href="`${rootPrefix}components/index.html`" class="mobile-site-link">组件</a>
+          <a :href="homeHref" class="mobile-site-link">概览</a>
+          <a :href="guideHref" class="mobile-site-link mobile-site-link--active">指南</a>
+          <a :href="componentsHref" class="mobile-site-link">组件</a>
         </div>
 
         <div class="mobile-toc-nav">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { definePageMeta } from 'vite-plugin-vue-static'
+import { definePageMeta, href } from 'vite-plugin-vue-static'
 import GuideArticle from '@/components/GuideArticle.vue'
 import { GETTING_STARTED_DOC, GUIDES_CATALOG } from '@/data/guide-catalog'
 
@@ -17,7 +17,7 @@ const nextGuide = GUIDES_CATALOG[1]
     :doc="GETTING_STARTED_DOC.meta"
     :html="GETTING_STARTED_DOC.html"
     :toc="GETTING_STARTED_DOC.toc"
-    :next-href="nextGuide ? `./${nextGuide.href}` : ''"
+    :next-href="nextGuide ? href('/guide/[slug]', { slug: nextGuide.slug }) : ''"
     :next-title="nextGuide ? nextGuide.title : ''"
   />
 </template>

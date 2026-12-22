@@ -1,6 +1,7 @@
+import { definePaths } from 'vite-plugin-vue-static'
 import { compileGuideMarkdown, loadAllGuideMetas } from '../../../utils/guide-docs'
 
-export default async function getGuidePaths() {
+export default definePaths(async function getGuidePaths() {
   const metas = loadAllGuideMetas()
   const nonIndex = metas.filter((item) => !item.isIndex)
   return Promise.all(
@@ -15,9 +16,11 @@ export default async function getGuidePaths() {
           doc: compiled.meta,
           html: compiled.html,
           toc: compiled.toc,
-          prevHref: prev ? `./${prev.href}` : '',
+          prevSlug: prev?.slug ?? '',
+          prevIsIndex: Boolean(prev?.isIndex),
           prevTitle: prev?.title ?? '',
-          nextHref: next ? `./${next.href}` : '',
+          nextSlug: next?.slug ?? '',
+          nextIsIndex: Boolean(next?.isIndex),
           nextTitle: next?.title ?? '',
         },
         meta: {
@@ -28,4 +31,4 @@ export default async function getGuidePaths() {
       }
     }),
   )
-}
+})

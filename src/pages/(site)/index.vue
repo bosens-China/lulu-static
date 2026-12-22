@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { definePageMeta } from 'vite-plugin-vue-static'
+import { definePageMeta, href } from 'vite-plugin-vue-static'
 import BrandLogo from '@/components/BrandLogo.vue'
 import LuAlert from '@vue-static-template/lulu/LuAlert.vue'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
@@ -36,7 +36,7 @@ const previewTabs = [
       <div class="hero-copy">
         <div class="hero-brand-row">
           <BrandLogo :size="36" />
-          <span class="hero-meta">vite-plugin-vue-static 0.11.0 · Vue 3.5 SFC</span>
+          <span class="hero-meta">vite-plugin-vue-static 0.15.0 · Vue 3.5 SFC</span>
         </div>
 
         <h1 class="hero-title">
@@ -48,10 +48,10 @@ const previewTabs = [
         </p>
 
         <LuSpace size="md" class="hero-actions">
-          <LuButton variant="primary" size="lg" href="./guide/index.html" icon="book-open">
+          <LuButton variant="primary" size="lg" :href="href('/guide/')" icon="book-open">
             快速上手
           </LuButton>
-          <LuButton variant="default" size="lg" href="./components/index.html" icon="layout-grid">
+          <LuButton variant="default" size="lg" :href="href('/components/')" icon="layout-grid">
             浏览全部 {{ COMPONENTS_CATALOG.length }} 个组件
           </LuButton>
         </LuSpace>
@@ -77,7 +77,7 @@ const previewTabs = [
                 <LuDivider spacing="sm" />
                 <LuSpace size="sm" align="center">
                   <LuButton variant="primary" size="sm" icon="zap">构建产物</LuButton>
-                  <LuButton size="sm" href="./components/lu-button.html">组件文档</LuButton>
+                  <LuButton size="sm" :href="href('/components/[slug]', { slug: 'lu-button' })">组件文档</LuButton>
                 </LuSpace>
               </LuSpace>
             </template>
@@ -126,8 +126,8 @@ const previewTabs = [
       <h2 class="section-heading">快速接入与按需引入</h2>
       <p class="section-lead">
         在 Vite 中注册静态编译插件，并在页面按子路径导入单个组件 SFC；完整配置与主题说明请参阅
-        <a href="./guide/index.html">快速上手</a>、<a href="./guide/on-demand.html">按需加载原理</a> 与
-        <a href="./guide/custom-theme.html">定制主题</a>。
+        <a :href="href('/guide/')">快速上手</a>、<a :href="href('/guide/[slug]', { slug: 'on-demand' })">按需加载原理</a> 与
+        <a :href="href('/guide/[slug]', { slug: 'custom-theme' })">定制主题</a>。
       </p>
       <LuGrid :cols="2" :sm-cols="1" gap="lg" align="stretch">
         <div class="quickstart-col">

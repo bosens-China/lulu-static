@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '@/styles/prose.css'
+import { href } from 'vite-plugin-vue-static'
 import LuDemoBlock from '@vue-static-template/lulu/LuDemoBlock.vue'
 import LuToc from '@vue-static-template/lulu/LuToc.vue'
 import LuPager from '@vue-static-template/lulu/LuPager.vue'
@@ -25,8 +26,12 @@ const { doc, sections, toc = [], prevSlug, prevName, nextSlug, nextName } = defi
   nextName: string
 }>()
 
-const prevLink: LuPagerLink | null = prevSlug ? { title: prevName, href: `./${prevSlug}.html` } : null
-const nextLink: LuPagerLink | null = nextSlug ? { title: nextName, href: `./${nextSlug}.html` } : null
+const prevLink: LuPagerLink | null = prevSlug
+  ? { title: prevName, href: href('/components/[slug]', { slug: prevSlug }) }
+  : null
+const nextLink: LuPagerLink | null = nextSlug
+  ? { title: nextName, href: href('/components/[slug]', { slug: nextSlug }) }
+  : null
 </script>
 
 <template>
