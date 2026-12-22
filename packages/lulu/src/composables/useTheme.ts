@@ -279,6 +279,10 @@ function createThemeStore() {
     mode.value = cycleThemeMode(mode.value)
   }
 
+  function toggleDark() {
+    mode.value = isDark.value ? 'light' : 'dark'
+  }
+
   function selectPreset(id: string) {
     presetId.value = id
   }
@@ -320,6 +324,7 @@ function createThemeStore() {
     presets: LU_THEME_PRESETS,
     setMode,
     toggleMode,
+    toggleDark,
     selectPreset,
     setRadius,
     setComponentHeight,
