@@ -1,4 +1,4 @@
-# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.15.0`）
+# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.16.0`）
 
 > 验证环境：`vite-plugin-vue-static@0.4.3` + `@vue-static-template/core@0.4.3` + Vite 8 + Rolldown（零原子化 CSS 框架，39 个 LuLu Edge 组件全部按文件夹组织并由 `index.md` 驱动文档自举，外加 6 篇独立使用指南，共 50 个静态 HTML 页面）。
 
@@ -192,3 +192,16 @@
    - 在 `vite.config.ts` 开启 `strictStatic: ['minimal-button']` 时，`pnpm exec vue-static check --full` 报告 0 错误通过，但 `vite build` 会因 `index.html` `<head>` 中的主题防闪烁内联 `<script>` 抛出 `[STRICT_STATIC_VIOLATION]`（即便 `minimal-button.html` 实际为 `0 B` 编译 JS 与零共享运行时）。建议后续允许 `strictStatic` 区分「组件/页面编译出的客户端 JS」与「`index.html` 壳层手写内联脚本」，并让 `check --full` 与 `vite build` 行为保持一致。
 2. **动态 keyed `v-for` 的 `__reconcileKeyed` 辅助函数按文件内联体积较大**：
    - 为 `LuPagination` 与 `LuTable` 的动态页码按钮补上 `:key="item.key"` 后，每个组件产物都内联了约 140 行 LIS 键值复用器，使 `lu-pagination.js` 从 `5.17 KB` 涨至 `11.55 KB`（并触发 `Large client-side inline data` 重复变体提示）。对于不含输入态的非可编辑按钮列表，保持无 `:key` 体积优势显著；若上游未来将 `__reconcileKeyed` 抽离为按需共享的轻量 helper chunk，多组件使用 keyed `v-for` 时的总包体会更理想。
+
+---
+
+## 八、`vite-plugin-vue-static@0.16.0` 闭环复测结论（全部修复）
+
+> 验证环境：`vite-plugin-vue-static@0.16.0` + `@vue-static-template/core@0.16.0` + `@vue-static-template/eslint-plugin@0.16.0` + Vite `8.4.4`（Rolldown），全站 67 个静态 HTML 页面。
+
+| 编号 / 观察项 | `0.16.0` 状态 | 验证证据 |
+| :--- | :--- | :--- |
+| `strictStatic` 忽略 `index.html` 壳层内联脚本并与 `check --full` 口径一致 | **已修复** | 已在 `vite.config.ts` 正式开启 `strictStatic: ['minimal-button']`，`pnpm run check` 与 `pnpm run build` 均 0 报错通过，反向测试 `minimal-pagination` 准确报 `STRICT_STATIC_VIOLATION` |
+| keyed `v-for` 抽离共享 runtime 并修复 `<template v-for :key>` 根 `v-if/v-else` 代码生成 | **已修复** | 在 `LuPagination.vue` / `LuTable.vue` 开启 `:key="item.key"` 实测通过：产物抽离共享 `assets/js/vendor/dom-[hash].js`（`2.51 KB` raw / `1.26 KB` gzip），无重复初始化创建，全站 `dist/assets/js/**/*.js` `no-undef` 扫描 **0 错误**，真实浏览器跨省略号连点翻页 **0 报错 / 0 重影**；因页码按钮无输入状态，且为保持 `peerDependencies: >=0.7.0 <1.0.0` 向后兼容与 `minimal-pagination` 极致体积（`5.17 KB`，不引入 `dom.js`），组件源码最终保持无 `:key` |
+| `vue-static inspect` 必填 Props 纯静态组件误判与 `[UNSAFE_REF_USAGE]` 缺失定位 | **已修复** | `inspect` 汇总为 `170 components (132 static / 15 erased / 23 runtime, unknownComponents: 0)`，`LuCompare.vue` 正确归为 `static`，`src/pages/(site)/components/index.vue:75` 精准输出行号与变量名 `activeCategory` |
+| `@vue/reactivity` `peerDependencies` 对齐 | **已修复** | 线上 `0.16.0` 安装后 `pnpm run lint`（`eslint . && vue-tsc --noEmit`）0 报错通过 |

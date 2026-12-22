@@ -8,7 +8,7 @@
 
 - **定位**：面向 [`vite-plugin-vue-static`](https://www.npmjs.com/package/vite-plugin-vue-static)（Vue Static Template）的官方示范组件库，基于腾讯阅文 **LuLu UI (Edge)** 视觉与交互语义重构，共 54 个零 VDOM 现代组件，分为 8 大分类：`基础`、`布局`、`导航`、`表单`、`内容与文档`、`数据与营销`、`浮层`、`反馈`（MIT License · © 2026 **yliu**）。
 - **核心目标**：以真实中大型组件库与自举文档站，验证并展示 `vite-plugin-vue-static` 的核心能力——标准 Vue 3.5 SFC 书写体验，静态组件编译为 **0 B JS**，交互组件编译为细粒度原生 DOM 绑定。
-- **核心依赖**：`vite-plugin-vue-static`（当前 `0.15.0`）、`@vue-static-template/eslint-plugin`（`0.15.0`）、Vite 8（`>= 8.4.0` / Rolldown）、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11（开发期预览，通过 `viteFinal` 正则将框架包映射至 `vue`）、`node:test` + `tsx`。
+- **核心依赖**：`vite-plugin-vue-static`（当前 `0.16.0`）、`@vue-static-template/eslint-plugin`（`0.16.0`）、Vite 8（`>= 8.4.0` / Rolldown）、原生 CSS（**零原子化 CSS 框架**，严禁引入 Tailwind / UnoCSS / Sass / Less）、Markdown-it + gray-matter + Shiki（构建期双主题代码与 API 表格高亮，0 B 运行时 JS）、Storybook 11（开发期预览，通过 `viteFinal` 正则将框架包映射至 `vue`）、`node:test` + `tsx`。
 
 ---
 
