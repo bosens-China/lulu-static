@@ -16,6 +16,7 @@ import { hideLightTip, showLightTip } from './light-tip'
 import { useLightTip } from '../composables/useLightTip'
 import { buildConfigTokenVars } from './config'
 import { getLuIconElements, LU_ICON_NAMES } from './icons'
+import { getAvatarFontSize, getAvatarInitials, getAvatarMaxChars } from './display'
 
 test('pagination computes clamped pages and ellipsis slots cleanly', () => {
   assert.equal(clampPage(0, 10), 1)
@@ -382,4 +383,13 @@ test('showLightTip / hideLightTip & useLightTip use popover="manual" with ARIA r
   } finally {
     g.document = prevDoc
   }
+})
+
+test('avatar helpers collapse xs (24px) initials to one glyph while keeping two for sm and above', () => {
+  assert.equal(getAvatarInitials('清岚', getAvatarMaxChars(24)), '岚')
+  assert.equal(getAvatarInitials('Alice Chen', getAvatarMaxChars(24)), 'A')
+  assert.equal(getAvatarInitials('清岚', getAvatarMaxChars(30)), '清岚')
+  assert.equal(getAvatarInitials('Alice Chen', getAvatarMaxChars(30)), 'AC')
+  assert.equal(getAvatarFontSize(24), 12)
+  assert.equal(getAvatarFontSize(58), 21)
 })

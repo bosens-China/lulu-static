@@ -246,20 +246,10 @@
 
   & .api-badge-list { display: inline-flex; flex-wrap: wrap; gap: 5px; }
   & td code.api-badge { display: inline-block; font-weight: 600; white-space: nowrap; }
-  & td code.api-badge--prop {
-    border-color: color-mix(in srgb, var(--ui-blue, #2a80eb) 28%, transparent);
-    background-color: color-mix(in srgb, var(--ui-blue, #2a80eb) 12%, transparent);
-    color: var(--ui-blue, #2a80eb);
-  }
-  & td code.api-badge--event {
-    border-color: color-mix(in srgb, var(--ui-orange, #f59b00) 32%, transparent);
-    background-color: color-mix(in srgb, var(--ui-orange, #f59b00) 13%, transparent);
-    color: var(--ui-orange, #f59b00);
-  }
-  & td code.api-badge--slot {
-    border-color: color-mix(in srgb, var(--ui-green, #1cad70) 30%, transparent);
-    background-color: color-mix(in srgb, var(--ui-green, #1cad70) 12%, transparent);
-    color: var(--ui-green, #1cad70);
+  & td code:is(.api-badge--prop, .api-badge--event, .api-badge--slot) {
+    border-color: color-mix(in srgb, var(--ui-blue, #2a80eb) 26%, transparent);
+    background-color: color-mix(in srgb, var(--ui-blue, #2a80eb) 10%, transparent);
+    color: color-mix(in srgb, var(--ui-blue, #2a80eb) 72%, var(--ui-heading, #1e2433));
   }
   & td code.api-badge--token {
     border-color: var(--ui-border, #d0d0d5);

@@ -109,6 +109,7 @@ defineSlots<{
 <style scoped>
 .lu-config-provider {
   display: block;
+  font-family: var(--ui-font-sans, system-ui, -apple-system, sans-serif);
 }
 
 .lu-config-provider--surface {

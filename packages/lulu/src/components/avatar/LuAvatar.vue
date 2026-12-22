@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../../dist/utils/icons.js'
-import { getAvatarInitials } from '../../../dist/utils/display.js'
+import { getAvatarFontSize, getAvatarInitials, getAvatarMaxChars } from '../../../dist/utils/display.js'
 
 const {
   src = '',
@@ -47,7 +47,7 @@ const STATUS_LABEL_MAP: Record<'online' | 'busy' | 'away' | 'offline', string> =
   <span
     class="lu-avatar"
     :class="[`lu-avatar--${shape}`, `lu-avatar--${variant}`]"
-    :style="`--_avatar-size: ${typeof size === 'number' ? size : SIZE_MAP[size]}px; --_avatar-font: ${Math.max(11, Math.round((typeof size === 'number' ? size : SIZE_MAP[size]) * 0.36))}px`"
+    :style="`--_avatar-size: ${typeof size === 'number' ? size : SIZE_MAP[size]}px; --_avatar-font: ${getAvatarFontSize(typeof size === 'number' ? size : SIZE_MAP[size])}px`"
     :role="src ? undefined : 'img'"
     :aria-label="src ? undefined : (status ? `${alt || name || '用户头像'}（${STATUS_LABEL_MAP[status]}）` : (alt || name || '用户头像'))"
   >
@@ -61,7 +61,7 @@ const STATUS_LABEL_MAP: Record<'online' | 'busy' | 'away' | 'offline', string> =
     <span v-else class="lu-avatar-fallback">
       <slot>
         <LuIcon v-if="icon" :name="icon" :size="Math.max(12, Math.round((typeof size === 'number' ? size : SIZE_MAP[size]) * 0.48))" />
-        <span v-else-if="getAvatarInitials(name)" class="lu-avatar-initials">{{ getAvatarInitials(name) }}</span>
+        <span v-else-if="getAvatarInitials(name)" class="lu-avatar-initials" :class="getAvatarMaxChars(typeof size === 'number' ? size : SIZE_MAP[size]) === 1 ? 'lu-avatar-initials--compact' : undefined">{{ getAvatarInitials(name, getAvatarMaxChars(typeof size === 'number' ? size : SIZE_MAP[size])) }}</span>
         <LuIcon v-else name="user" :size="Math.max(12, Math.round((typeof size === 'number' ? size : SIZE_MAP[size]) * 0.48))" />
       </slot>
     </span>
@@ -142,7 +142,14 @@ const STATUS_LABEL_MAP: Record<'online' | 'busy' | 'away' | 'offline', string> =
 }
 
 .lu-avatar-initials {
+  max-width: 100%;
+  white-space: nowrap;
   letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.lu-avatar-initials--compact {
+  letter-spacing: 0;
 }
 
 .lu-avatar-status {
