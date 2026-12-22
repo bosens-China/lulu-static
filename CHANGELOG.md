@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.0](https://github.com/bosens-China/lulu-static/compare/v0.5.0...v0.6.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **lulu:** Removed label, hint, error, luType, matchField, matchMessage, and patternMessage props from LuInput, LuSelect, and LuTextarea in favor of pure atomic controls with the new invalid prop wrapped inside LuFormItem and validated via LuForm :rules or :schema.
+
+### Features
+
+* **lulu:** add wheel zoom to LuImagePreview and toggleDark() to useTheme ([abcb962](https://github.com/bosens-China/lulu-static/commit/abcb9621a94bed6ac34054283d02e2ff05fe1767))
+* **lulu:** adopt async-validator rules, Standard Schema, and form cascade on LuForm ([34d4587](https://github.com/bosens-China/lulu-static/commit/34d45871e97099610f241eb03754f40e84788ddd))
+
+
+### Bug Fixes
+
+* **lulu:** use system font stacks, fix xs avatar clipping, and unify API badge palette ([05020ce](https://github.com/bosens-China/lulu-static/commit/05020ce48ff548b6ac558be159bf880621c00b76))
+
 ## [0.5.0](https://github.com/bosens-China/lulu-static/compare/v0.4.1...v0.5.0) (2026-12-22)
 
 
