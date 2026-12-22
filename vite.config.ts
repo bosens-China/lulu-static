@@ -14,6 +14,7 @@ export default defineConfig(() => {
       vueStatic({
         cleanUrls: false,
         hash: 'external',
+        strictStatic: ['minimal-button'],
       }),
     ],
     server: {
