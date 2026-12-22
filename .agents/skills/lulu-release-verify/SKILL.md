@@ -21,12 +21,13 @@ If upgrading to a freshly published `vite-plugin-vue-static` / `@vue-static-temp
 
 ## 2. Standard Verification Suite
 
-Run and require exit code 0 for all four checks:
+Run and require exit code 0 for all five checks:
 
-1. `pnpm run lint` (`eslint . && vue-tsc --noEmit`)
-2. `pnpm test`
-3. `pnpm run build` (verify all 67 static HTML pages build cleanly)
-4. `pnpm pack --dry-run` (verify 0 demos/stories/tests/component-md leaked and every `package.json#exports` target exists)
+1. `pnpm run check` (`vue-static check --full`, also generates `.vue-static/routes.d.ts`)
+2. `pnpm run lint` (`eslint . && vue-tsc --noEmit`, including `@vue-static-template/eslint-plugin`)
+3. `pnpm test`
+4. `pnpm run build` (verify all 67 static HTML pages build cleanly)
+5. `pnpm pack --dry-run` (verify 0 demos/stories/tests/component-md leaked and every `package.json#exports` target exists)
 
 ## 3. Automated `dist/` 8-Point Artifact Audit
 

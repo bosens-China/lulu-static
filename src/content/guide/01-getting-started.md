@@ -17,7 +17,7 @@ summary: 了解 LuLu Static（@vue-static-template/lulu）的定位与安装方�
 ## 环境要求
 
 - Node.js `>= 20`（推荐 `22+`）
-- Vite `>= 8.4.0`、`vite-plugin-vue-static@0.7.0+`（推荐 `0.11.0+`）
+- Vite `>= 8.4.0`、`vite-plugin-vue-static@0.7.0+`（推荐 `0.15.0+`）
 - 无需安装 `vue` 包：在 `src/env.d.ts` 中添加 `/// <reference types="vite-plugin-vue-static/client" />`，并在 `.vue` 中从 `vite-plugin-vue-static` 导入响应式原语与编译期宏
 
 ## 安装

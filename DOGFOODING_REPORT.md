@@ -1,4 +1,4 @@
-# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.11.0`）
+# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.15.0`）
 
 > 验证环境：`vite-plugin-vue-static@0.4.3` + `@vue-static-template/core@0.4.3` + Vite 8 + Rolldown（零原子化 CSS 框架，39 个 LuLu Edge 组件全部按文件夹组织并由 `index.md` 驱动文档自举，外加 6 篇独立使用指南，共 50 个静态 HTML 页面）。
 
@@ -168,3 +168,27 @@
 | Vendor 与裸副作用检测 | **0 告警**，仅 1 份 `reactivity-BcIh489p.js` | 无构建期依赖（`shiki` / `markdown-it`）泄漏进客户端 |
 | 链接、锚点与 CSS 卫生 | **全部为 0** | 0 断链、0 坏锚点、0 孤立资源、0 残留 `:deep(`、0 未解析 `@import` |
 | 视觉抽检（桌面 1440px / H5 520px） | **通过** | 首页、`LuTable` 与 H5 `LuButton` 样式及属性卡片渲染完整，无横向溢出 |
+
+---
+
+## 七、`vite-plugin-vue-static@0.15.0` 升级验证与新观察
+
+> 验证环境：`vite-plugin-vue-static@0.15.0` + `@vue-static-template/core@0.15.0` + `@vue-static-template/eslint-plugin@0.15.0` + Vite `8.4.4`（Rolldown），全站 67 个静态 HTML 页面（54 个组件文档 + 8 篇指南 + 总览/首页/404 与 2 个最小基准页）。
+
+### 1. 升级验证结论
+
+| 核验维度 | `0.15.0` 实测结果 | 说明 |
+| :--- | :--- | :--- |
+| 构建耗时 | **`3.83s`**（`buildStart: 3.4s`） | 67 页全量构建较 `0.11.0`（51 页 `6.66s`）再提速约 42% |
+| 多布局公共 CSS 分组 | 自动产出 `common-e15ef2d4.css` + `common-2-6dfce838.css` | 独立无布局基准页不再截断主站点布局的公共 CSS 前缀 |
+| 官方检查与体检 CLI | `vue-static check --full` **0 Error / 0 Warning** | 276 文件、67 路由全部通过；`vue-static inspect` 报告 170 个组件实例分布为 `131 static / 15 erased / 23 runtime` |
+| 官方 ESLint 插件接入 | `@vue-static-template/eslint-plugin@0.15.0` **0 告警** | 与 `eslint-plugin-vue` 协同工作，启用 `vue-static/valid-sfc` 与 `vue-static/no-external-compile-macro` |
+| 路由与目录生态对齐 | **已落地** | 文档站布局与页面迁移至 `usePage()` / `href()` / `definePaths()` 与 `.vue-static/**/*.d.ts`；`LuToc` 原生兼容 `usePage().headings`（`PageHeading`）及 `minDepth` / `maxDepth` |
+| 8 维 `dist/` 审计 + 浏览器回归 | **全部通过** | `dist/minimal-button.html` 外部 `<script>` 为 `0`、0 重复文件、0 孤立资源、0 断链、0 残留 `:deep(`；桌面 `1440×900` 与移动 `390×844` 均 0 控制台报错、0 横向溢出 |
+
+### 2. 上游实测观察（供上游持续演进参考）
+
+1. **`strictStatic` 对 `index.html` 壳层内联脚本的判定与 `check --full` 不一致**：
+   - 在 `vite.config.ts` 开启 `strictStatic: ['minimal-button']` 时，`pnpm exec vue-static check --full` 报告 0 错误通过，但 `vite build` 会因 `index.html` `<head>` 中的主题防闪烁内联 `<script>` 抛出 `[STRICT_STATIC_VIOLATION]`（即便 `minimal-button.html` 实际为 `0 B` 编译 JS 与零共享运行时）。建议后续允许 `strictStatic` 区分「组件/页面编译出的客户端 JS」与「`index.html` 壳层手写内联脚本」，并让 `check --full` 与 `vite build` 行为保持一致。
+2. **动态 keyed `v-for` 的 `__reconcileKeyed` 辅助函数按文件内联体积较大**：
+   - 为 `LuPagination` 与 `LuTable` 的动态页码按钮补上 `:key="item.key"` 后，每个组件产物都内联了约 140 行 LIS 键值复用器，使 `lu-pagination.js` 从 `5.17 KB` 涨至 `11.55 KB`（并触发 `Large client-side inline data` 重复变体提示）。对于不含输入态的非可编辑按钮列表，保持无 `:key` 体积优势显著；若上游未来将 `__reconcileKeyed` 抽离为按需共享的轻量 helper chunk，多组件使用 keyed `v-for` 时的总包体会更理想。

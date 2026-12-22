@@ -72,7 +72,7 @@ import LuBackTop from '@vue-static-template/lulu/LuBackTop.vue'
 ```
 
 - `LuMenu` 与 `LuPager` 为纯静态 **0 B JS**，`LuPager` 的下一篇卡片默认挂载 `data-prerender="eager"`；
-- `LuToc` 在桌面端吸顶并随滚动高亮（Scroll Spy），在窄屏下自动折叠为原生 `<details>` 目录栏；
+- `LuToc` 在桌面端吸顶并随滚动高亮（Scroll Spy），在窄屏下自动折叠为原生 `<details>` 目录栏；同时原生兼容 `vite-plugin-vue-static@0.15.0+` 的 `usePage().headings`（`{ id, text, depth }`），可直接写 `<LuToc :items="page.headings" />` 并通过 `minDepth` / `maxDepth` 控制收录层级；
 - `LuBackTop` 遵循 `prefers-reduced-motion`，在滚动超过阈值后浮现。
 
 ## 5. 官网版心、网格与营销模块

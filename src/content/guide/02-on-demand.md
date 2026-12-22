@@ -30,8 +30,8 @@ import LuDivider from '@vue-static-template/lulu/LuDivider.vue'
 
 | 层次 | 代表组件 | 编译产物特征 |
 | :--- | :--- | :--- |
-| **纯静态组件（0 B JS）** | `LuButton`、`LuIcon`、`LuTag`、`LuKbd`、`LuAvatar`、`LuBadge`、`LuDivider`、`LuCard`、`LuSpace`、`LuLayout`、`LuScrollbar`、`LuConfigProvider`、`LuFormItem`、`LuCollapse`、`LuRadio`、`LuCheckbox` | 无外部 `<script>`，仅输出语义化 HTML 与作用域 CSS；折叠面板与单多选优先使用原生 `<details name>` 和 `<input>` |
-| **轻量交互组件** | `LuPagination`、`LuTab`、`LuDialog`、`LuDrawer`、`LuPopover`、`LuSegmented`、`LuDrop`、`LuSwitch`、`LuTable`、`LuForm`、`LuCommand` | 编译为细粒度 DOM 绑定函数，仅在用到 `ref` / `watch` 时共享 `reactivity` 模块，不引入 VDOM 渲染器 |
+| **纯静态组件（0 B JS）** | `LuButton`、`LuIcon`、`LuTag`、`LuKbd`、`LuAvatar`、`LuBadge`、`LuDivider`、`LuCard`、`LuSpace`、`LuLayout`、`LuScrollbar`、`LuConfigProvider`、`LuFormItem`、`LuCollapse`、`LuRadio`、`LuCheckbox` | 无外部 `<script>`，仅输出语义化 HTML 与作用域 CSS；折叠面板与单多选优先使用原生 `<details name>` 和 `<input>`；其中 31 个纯无状态组件在 `0.12.0+` 起可直接放进动态 `v-if` / `v-for` 内联展开 |
+| **轻量交互组件** | `LuPagination`、`LuTab`、`LuDialog`、`LuDrawer`、`LuPopover`、`LuSegmented`、`LuDrop`、`LuSwitch`、`LuTable`、`LuForm`、`LuCommand` | 编译为细粒度 DOM 绑定函数，仅在用到 `watch` / 复杂对象 `ref` / 外部 `useXxx` 时共享轻信号内核（可用 `pnpm exec vue-static inspect` 查看每个组件的真实档位），不引入 VDOM 渲染器 |
 
 ## 实测产物体积对照（`vite-plugin-vue-static@0.6.2`）
 

@@ -23,7 +23,7 @@
 | 维度 | 说明 |
 | :--- | :--- |
 | 按需静态编译 | 54 个组件均提供独立子路径导出（`@vue-static-template/lulu/Lu*.vue`），纯展示组件严格产出 0 B JS |
-| 文档与建站开箱即用 | 内置 `@vue-static-template/lulu/prose.css`、`LuProse`、`LuImage`、`LuDemoBlock`、`LuToc`、`LuPager`、`LuMenu`、`LuContainer`、`LuGrid`、`LuBackTop` 等全套内容站与官网组件 |
+| 文档与建站开箱即用 | 内置 `@vue-static-template/lulu/prose.css`、`LuProse`、`LuImage`、`LuDemoBlock`、`LuToc`（原生兼容 `usePage().headings`）、`LuPager`、`LuMenu`、`LuContainer`、`LuGrid`、`LuBackTop` 等全套内容站与官网组件 |
 | 原生 CSS 令牌 | 基于 `--ui-*` 与 `--lu-*` 三层 CSS 变量，不依赖 Tailwind / UnoCSS / 预处理器，支持 `<LuConfigProvider>` 零 JS 局部覆写 |
 | 默认 `auto` 三态主题 | 内置 `useTheme()` 与首屏防闪烁脚本 `buildThemeInitScript()`，支持跟随系统 / 浅色 / 现代纯黑暗黑实时切换 |
 | AI 友好 | 仓库内置 Agent Skill（`skills/lulu-static/SKILL.md`），文档站同步提供 `llms.txt`、`llms-full.txt` 与单篇 Markdown 端点 |
@@ -32,7 +32,7 @@
 
 ### 1. 安装
 
-需要 `vite >= 8.4.0` 与 `vite-plugin-vue-static >= 0.7.0`（推荐 `0.11.0+`，无需额外安装 `vue` 包）：
+需要 `vite >= 8.4.0` 与 `vite-plugin-vue-static >= 0.7.0`（推荐 `0.15.0+`，无需额外安装 `vue` 包）：
 
 ```bash
 pnpm add @vue-static-template/lulu
