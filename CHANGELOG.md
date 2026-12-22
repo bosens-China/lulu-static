@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/bosens-China/lulu-static/compare/v0.4.1...v0.5.0) (2026-12-22)
+
+
+### Features
+
+* **lulu:** support usePage().headings in LuToc and document dual-flush theme watch guard ([b31c975](https://github.com/bosens-China/lulu-static/commit/b31c975770440d12f3d8cef6a695bcc24a1c8962))
+
 ## [0.4.1](https://github.com/bosens-China/lulu-static/compare/v0.4.0...v0.4.1) (2026-12-21)
 
 
