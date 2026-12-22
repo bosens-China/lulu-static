@@ -10,6 +10,8 @@ const meta: Meta<typeof LuToc> = {
     collapsibleOnMobile: { control: 'boolean' },
     syncHash: { control: 'boolean' },
     activeOffset: { control: 'number' },
+    minDepth: { control: 'number' },
+    maxDepth: { control: 'number' },
   },
   args: {
     title: '本页目录',
@@ -17,6 +19,8 @@ const meta: Meta<typeof LuToc> = {
     collapsibleOnMobile: true,
     syncHash: false,
     activeOffset: 100,
+    minDepth: 2,
+    maxDepth: 3,
     items: [
       { id: 'overview', title: '概览', level: 2 },
       { id: 'usage', title: '快速上手', level: 2 },

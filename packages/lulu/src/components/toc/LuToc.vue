@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { useTemplateRef, watchEffect } from 'vite-plugin-vue-static'
 import LuIcon from '../icon/LuIcon.vue'
-import { bindLuTocScrollSpy, type LuTocItem } from '../../../dist/utils/toc.js'
+import {
+  bindLuTocScrollSpy,
+  normalizeTocItems,
+  type LuTocInputItem,
+} from '../../../dist/utils/toc.js'
 
 const {
   items = [],
@@ -10,13 +14,17 @@ const {
   sticky = true,
   collapsibleOnMobile = true,
   syncHash = true,
+  minDepth = 2,
+  maxDepth = 3,
 } = defineProps<{
-  items?: readonly LuTocItem[]
+  items?: readonly LuTocInputItem[]
   title?: string
   activeOffset?: number
   sticky?: boolean
   collapsibleOnMobile?: boolean
   syncHash?: boolean
+  minDepth?: number
+  maxDepth?: number
 }>()
 
 const tocRoot = useTemplateRef<HTMLElement>('tocRoot')
@@ -36,7 +44,7 @@ watchEffect((onCleanup) => {
 
 <template>
   <aside
-    v-if="items.length > 0"
+    v-if="normalizeTocItems(items, { minDepth, maxDepth }).length > 0"
     ref="tocRoot"
     class="lu-toc"
     :class="[
@@ -56,7 +64,7 @@ watchEffect((onCleanup) => {
       </summary>
       <nav :aria-label="title">
         <ul class="lu-toc-list lu-toc-list--mobile">
-          <li v-for="(item, idx) in items" class="lu-toc-item">
+          <li v-for="(item, idx) in normalizeTocItems(items, { minDepth, maxDepth })" class="lu-toc-item">
             <a
               :href="`#${item.id}`"
               :data-lu-toc-id="item.id"
@@ -77,7 +85,7 @@ watchEffect((onCleanup) => {
     <nav class="lu-toc-desktop lu-toc-scroll" :aria-label="title">
       <div class="lu-toc-title">{{ title }}</div>
       <ul class="lu-toc-list">
-        <li v-for="(item, idx) in items" class="lu-toc-item">
+        <li v-for="(item, idx) in normalizeTocItems(items, { minDepth, maxDepth })" class="lu-toc-item">
           <a
             :href="`#${item.id}`"
             :data-lu-toc-id="item.id"

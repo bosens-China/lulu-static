@@ -263,6 +263,8 @@ function createThemeStore() {
     })
   }
 
+  // `syncingFromExternal` guards synchronous watch runtimes (<= 0.12), while
+  // `lastAppliedSignature` deduplicates post-flush microtask batches (>= 0.13).
   watch([mode, presetId, radius, componentHeight, fontSize], () => {
     if (!syncingFromExternal && getStateSignature() !== lastAppliedSignature) {
       applyToDocument(true, true)

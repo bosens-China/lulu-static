@@ -23,8 +23,10 @@ description: 支持 2/3 级标题缩进展示，桌面端吸顶展示，移动�
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `items` | `readonly LuTocItem[]` | `[]` | 目录条目数组（`{ id, title, level?: 2 \| 3 }`） |
+| `items` | `readonly LuTocInputItem[]` | `[]` | 目录条目数组，同时支持 `{ id, title, level?: 2 \| 3 }` 与 `usePage().headings` 的 `{ id, text, depth }` |
 | `title` | `string` | `'本页目录'` | 目录标题及无障碍 `aria-label` |
+| `minDepth` | `number` | `2` | 纳入目录的最小标题层级（默认跳过 `h1`） |
+| `maxDepth` | `number` | `3` | 纳入目录的最大标题层级 |
 | `activeOffset` | `number` | `100` | 触发章节激活的视口顶部偏移阈值（px） |
 | `sticky` | `boolean` | `true` | 是否在桌面端启用 `position: sticky` 吸顶 |
 | `collapsibleOnMobile` | `boolean` | `true` | 是否在 `<= 1024px` 下切换为原生 `<details>` 折叠态 |

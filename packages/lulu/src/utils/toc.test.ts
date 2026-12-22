@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   decodeTocHashId,
+  normalizeTocItems,
   resolveActiveTocId,
   resolveScrollContainerDelta,
 } from './toc'
@@ -79,4 +80,39 @@ test('resolveScrollContainerDelta computes minimal scroll adjustment', () => {
   assert.equal(resolveScrollContainerDelta(100, 400, 370, 410, 20), 30)
   // Clamps excessive padding to 25% of container height
   assert.equal(resolveScrollContainerDelta(0, 100, 20, 40, 60), -5)
+})
+
+test('normalizeTocItems accepts both LuTocItem and upstream PageHeading shapes', () => {
+  const fromClassic = normalizeTocItems([
+    { id: 'intro', title: '简介' },
+    { id: 'usage', title: '用法', level: 3 },
+  ])
+  assert.deepEqual(fromClassic, [
+    { id: 'intro', title: '简介', level: 2 },
+    { id: 'usage', title: '用法', level: 3 },
+  ])
+
+  const fromPageHeadings = normalizeTocItems([
+    { id: 'page-title', text: '页面主标题', depth: 1 },
+    { id: 'install', text: '安装', depth: 2 },
+    { id: 'configure', text: '配置细节', depth: 3 },
+    { id: 'deep-note', text: '四级标题', depth: 4 },
+    { id: '', text: '空 ID 跳过', depth: 2 },
+  ])
+  assert.deepEqual(fromPageHeadings, [
+    { id: 'install', title: '安装', level: 2 },
+    { id: 'configure', title: '配置细节', level: 3 },
+  ])
+
+  const customDepth = normalizeTocItems(
+    [
+      { id: 'h2', text: '二级', depth: 2 },
+      { id: 'h4', text: '四级', depth: 4 },
+    ],
+    { minDepth: 2, maxDepth: 4 },
+  )
+  assert.deepEqual(customDepth, [
+    { id: 'h2', title: '二级', level: 2 },
+    { id: 'h4', title: '四级', level: 3 },
+  ])
 })

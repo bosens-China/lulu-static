@@ -36,8 +36,11 @@ export type {
 export type { LightTipType, LuLightTipVariant } from './utils/light-tip.js'
 export type { UseClipboardOptions } from './composables/useClipboard.js'
 export type {
+  LuTocHeading,
   LuTocHeadingPosition,
+  LuTocInputItem,
   LuTocItem,
+  LuTocNormalizeOptions,
   LuTocResolveContext,
   LuTocScrollSpyOptions,
 } from './utils/toc.js'

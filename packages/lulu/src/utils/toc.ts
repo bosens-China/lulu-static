@@ -4,6 +4,65 @@ export interface LuTocItem {
   level?: 2 | 3
 }
 
+/** Heading shape emitted by `usePage().headings` / `@vue-static-template/markdown`. */
+export interface LuTocHeading {
+  readonly id: string
+  readonly text: string
+  readonly depth: number
+}
+
+export type LuTocInputItem = LuTocItem | LuTocHeading
+
+export interface LuTocNormalizeOptions {
+  /** Minimum heading depth to include (default: 2, skips h1). */
+  minDepth?: number
+  /** Maximum heading depth to include (default: 3). */
+  maxDepth?: number
+}
+
+/**
+ * Normalize either classic `LuTocItem` (`{ id, title, level }`) or upstream
+ * `PageHeading` (`{ id, text, depth }`) entries into `LuTocItem[]`.
+ */
+export function normalizeTocItems(
+  items: readonly LuTocInputItem[],
+  options: LuTocNormalizeOptions = {},
+): LuTocItem[] {
+  const minDepth =
+    options.minDepth !== undefined && Number.isFinite(options.minDepth) ? options.minDepth : 2
+  const maxDepth =
+    options.maxDepth !== undefined && Number.isFinite(options.maxDepth) ? options.maxDepth : 3
+
+  const result: LuTocItem[] = []
+  for (const item of items) {
+    if (!item || !item.id) {
+      continue
+    }
+    if ('text' in item) {
+      const depth = Number.isFinite(item.depth) ? item.depth : 2
+      if (!item.text || depth < minDepth || depth > maxDepth) {
+        continue
+      }
+      result.push({
+        id: item.id,
+        title: item.text,
+        level: depth >= 3 ? 3 : 2,
+      })
+      continue
+    }
+    const level = item.level ?? 2
+    if (!item.title || level < minDepth || level > maxDepth) {
+      continue
+    }
+    result.push({
+      id: item.id,
+      title: item.title,
+      level: level >= 3 ? 3 : 2,
+    })
+  }
+  return result
+}
+
 export interface LuTocHeadingPosition {
   id: string
   top: number
