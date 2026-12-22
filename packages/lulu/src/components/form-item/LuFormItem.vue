@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const {
+  name = '',
   label = '',
   forId = '',
   required = false,
@@ -8,6 +9,7 @@ const {
   layout = 'vertical',
   labelWidth = '',
 } = defineProps<{
+  name?: string
   label?: string
   forId?: string
   required?: boolean
@@ -28,6 +30,9 @@ defineSlots<{
   <div
     class="lu-form-item"
     :class="[`lu-form-item--${layout}`, error ? 'lu-form-item--error' : '']"
+    :data-lu-field="name || undefined"
+    :data-lu-label="label || undefined"
+    :data-lu-required="required ? 'true' : undefined"
     :style="layout === 'horizontal' && labelWidth ? `--lu-form-item-label-width: ${labelWidth}` : undefined"
   >
     <div class="lu-form-item-head">
@@ -110,8 +115,17 @@ defineSlots<{
 
 .lu-form-item--error :deep(.lu-input-box),
 .lu-form-item--error :deep(.lu-textarea),
-.lu-form-item--error :deep(.lu-select) {
+.lu-form-item--error :deep(.lu-select),
+.lu-form-item[data-lu-invalid='true'] :deep(.lu-input-box),
+.lu-form-item[data-lu-invalid='true'] :deep(.lu-textarea),
+.lu-form-item[data-lu-invalid='true'] :deep(.lu-select),
+.lu-form-item[data-lu-invalid='true'] :deep(.lu-checkbox-group .lu-checkbox-input),
+.lu-form-item[data-lu-invalid='true'] :deep(.lu-radio-group .lu-radio-input) {
   border-color: var(--ui-red, #eb4646);
+}
+
+.lu-form-item[data-lu-invalid='true'] > .lu-form-item-control > .lu-form-item-msg {
+  display: none;
 }
 
 .lu-form-item--horizontal {

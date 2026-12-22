@@ -6,7 +6,6 @@ export type { LuSelectOption }
 
 const {
   id = '',
-  label = '',
   name = '',
   size = 'md',
   options = [],
@@ -15,14 +14,12 @@ const {
   placeholder = '',
   disabled = false,
   required = false,
+  invalid = false,
   block = false,
   width = '',
-  error = '',
-  hint = '',
   ariaLabel = '',
 } = defineProps<{
   id?: string
-  label?: string
   name?: string
   size?: LuSize
   options?: readonly LuSelectOption[]
@@ -31,10 +28,9 @@ const {
   placeholder?: string
   disabled?: boolean
   required?: boolean
+  invalid?: boolean
   block?: boolean
   width?: string
-  error?: string
-  hint?: string
   ariaLabel?: string
 }>()
 
@@ -44,7 +40,6 @@ const emit = defineEmits<{
 }>()
 
 const fallbackId = useId()
-const descId = useId()
 const selectEl = useTemplateRef<HTMLSelectElement>('selectEl')
 const initialValue = modelValue ?? value
 
@@ -77,13 +72,9 @@ function handleChange(event: Event) {
     :class="block ? 'lu-select-field--block' : undefined"
     :style="width ? `width: ${width}` : undefined"
   >
-    <label v-if="label" :for="id || fallbackId" class="lu-select-label">
-      <span>{{ label }}</span>
-      <span v-if="required" class="lu-select-required" aria-hidden="true">*</span>
-    </label>
     <div
       class="lu-select-wrap"
-      :class="[`lu-select-wrap--${size}`, error ? 'lu-select-wrap--error' : '']"
+      :class="[`lu-select-wrap--${size}`, invalid ? 'lu-select-wrap--error' : '']"
     >
       <select
         ref="selectEl"
@@ -92,10 +83,9 @@ function handleChange(event: Event) {
         :name="name || undefined"
         :disabled="disabled"
         :required="required"
-        :aria-label="ariaLabel || (!label ? placeholder || name || undefined : undefined)"
-        :data-lu-label="label || ariaLabel || name || undefined"
-        :aria-invalid="error ? 'true' : undefined"
-        :aria-describedby="error || hint ? descId : undefined"
+        :aria-label="ariaLabel || placeholder || name || undefined"
+        :data-lu-label="ariaLabel || name || undefined"
+        :aria-invalid="invalid ? 'true' : undefined"
         @change="handleChange"
       >
         <option v-if="placeholder" value="" :selected="initialValue === ''">{{ placeholder }}</option>
@@ -110,8 +100,6 @@ function handleChange(event: Event) {
       </select>
       <span class="lu-select-arrow" aria-hidden="true"></span>
     </div>
-    <p v-if="error" :id="descId" class="lu-select-error" role="alert">{{ error }}</p>
-    <p v-else-if="hint" :id="descId" class="lu-select-hint">{{ hint }}</p>
   </div>
 </template>
 
@@ -126,19 +114,6 @@ function handleChange(event: Event) {
 .lu-select-field--block {
   display: flex;
   width: 100%;
-}
-
-.lu-select-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ui-dark, #4c5161);
-}
-
-.lu-select-required {
-  color: var(--ui-red, #eb4646);
 }
 
 .lu-select-wrap {
@@ -235,17 +210,5 @@ function handleChange(event: Event) {
   border-bottom: 1.75px solid var(--ui-gray, #767f90);
   transform: translateY(-2px) rotate(45deg);
   pointer-events: none;
-}
-
-.lu-select-hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ui-gray, #767f90);
-}
-
-.lu-select-error {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ui-red, #eb4646);
 }
 </style>

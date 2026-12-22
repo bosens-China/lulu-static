@@ -1,15 +1,38 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vite-plugin-vue-static'
+import { computed, ref, useTemplateRef } from 'vite-plugin-vue-static'
 import LuButton from '../button/LuButton.vue'
+import { serializeConfigStyle } from '../../../dist/utils/config.js'
 import {
-  validateFieldValue,
-  type FieldValidationResult,
-  type FieldValidationRule,
-  type FormFieldValue,
-} from '../../../dist/utils/validate.js'
+  buildNativeRule,
+  clearFormErrors,
+  collectFormValues,
+  findControlByName,
+  isFormControl,
+  listFormControls,
+  renderFieldError,
+  resolveFieldLabel,
+  type FormControl,
+} from '../../../dist/utils/form-dom.js'
+import {
+  findMatchDependents,
+  hasRuleTrigger,
+  normalizeRules,
+  pickRulesForTrigger,
+  validateFieldWithRules,
+  type LuFormRuleTrigger,
+} from '../../../dist/utils/form-rules.js'
+import { validateWithStandardSchema } from '../../../dist/utils/standard-schema.js'
+import { validateFieldValue, type FieldValidationResult, type FormFieldValue } from '../../../dist/utils/validate.js'
+import type { LuFormRules, LuSize, LuStandardSchema } from '../../../dist/types.js'
 
 const {
   validateOn = 'blur',
+  rules,
+  schema,
+  size,
+  layout = 'vertical',
+  labelWidth = '',
+  disabled = false,
   submitText = '提交表单',
   resetText = '重置',
   showReset = true,
@@ -17,6 +40,12 @@ const {
   showSummary = true,
 } = defineProps<{
   validateOn?: 'blur' | 'input' | 'submit'
+  rules?: LuFormRules
+  schema?: LuStandardSchema
+  size?: LuSize
+  layout?: 'vertical' | 'horizontal'
+  labelWidth?: string
+  disabled?: boolean
   submitText?: string
   resetText?: string
   showReset?: boolean
@@ -38,227 +67,159 @@ defineSlots<{
 const formEl = useTemplateRef<HTMLFormElement>('formEl')
 const errorTip = ref('')
 const dirtyFields = new Set<string>()
-const CONTROL_SELECTOR =
-  'input[name]:not(:disabled), textarea[name]:not(:disabled), select[name]:not(:disabled)'
+const latestRun = new Map<string, number>()
+let runCounter = 0
+let submitToken = 0
+const formStyle = computed(() =>
+  serializeConfigStyle({
+    size,
+    tokens: labelWidth ? { '--lu-form-item-label-width': labelWidth } : undefined,
+  }),
+)
 
-type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-
-function isFormControl(el: EventTarget | null): el is FormControl {
-  return (
-    el instanceof HTMLInputElement ||
-    el instanceof HTMLTextAreaElement ||
-    el instanceof HTMLSelectElement
-  )
-}
-
-function collectValues(form: HTMLFormElement): Record<string, FormFieldValue> {
-  const values: Record<string, FormFieldValue> = {}
-  const checkboxCountByName = new Map<string, number>()
-  const controls = Array.from(form.querySelectorAll<FormControl>(CONTROL_SELECTOR))
-
-  for (const el of controls) {
-    if (el instanceof HTMLInputElement && el.type === 'checkbox') {
-      checkboxCountByName.set(el.name, (checkboxCountByName.get(el.name) ?? 0) + 1)
-    }
-  }
-
-  for (const el of controls) {
-    if (el instanceof HTMLInputElement && el.type === 'checkbox') {
-      const isGroup =
-        (checkboxCountByName.get(el.name) ?? 1) > 1 || Boolean(el.closest('.lu-checkbox-group'))
-      if (isGroup) {
-        const list = Array.isArray(values[el.name]) ? [...(values[el.name] as string[])] : []
-        if (el.checked) {
-          list.push(el.value)
-        }
-        values[el.name] = list
-      } else {
-        values[el.name] = el.checked
-      }
-    } else if (el instanceof HTMLInputElement && el.type === 'radio') {
-      if (el.checked) {
-        values[el.name] = el.value
-      } else if (!(el.name in values)) {
-        values[el.name] = ''
-      }
-    } else if (
-      el instanceof HTMLTextAreaElement ||
-      (el instanceof HTMLInputElement && el.type === 'password')
-    ) {
-      values[el.name] = el.value
-    } else {
-      values[el.name] = el.value.trim()
-    }
-  }
-  return values
-}
-
-function renderControlInlineError(control: FormControl, message: string) {
-  const host =
-    control.closest(
-      '.lu-field, .lu-textarea-field, .lu-select-field, .lu-switch-field, .lu-checkbox-group, .lu-radio-group, .lu-form-item-control, .lu-form-item',
-    ) ?? control.parentElement
-  if (!host) {
-    return
-  }
-  const isGroupInput =
-    control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')
-  const targets: HTMLElement[] =
-    isGroupInput && control.name && formEl.value
-      ? Array.from(
-          formEl.value.querySelectorAll<HTMLInputElement>(`input[type="${control.type}"]`),
-        ).filter((el) => el.name === control.name)
-      : [control]
-  const switchBtn = control.classList.contains('lu-switch-native')
-    ? control.closest('.lu-switch-wrap')?.querySelector<HTMLElement>('[role="switch"]')
-    : null
-  if (switchBtn) {
-    targets.push(switchBtn)
-  }
-
-  if (message) {
-    for (const target of targets) {
-      target.setAttribute('aria-invalid', 'true')
-    }
-  } else {
-    for (const target of targets) {
-      target.removeAttribute('aria-invalid')
-    }
-  }
-
-  let msgEl = host.querySelector<HTMLParagraphElement>(':scope > .lu-form-inline-err')
-  if (!message) {
-    msgEl?.remove()
-    return
-  }
-  if (!msgEl) {
-    msgEl = document.createElement('p')
-    msgEl.className = 'lu-form-inline-err'
-    msgEl.setAttribute('role', 'alert')
-    host.appendChild(msgEl)
-  }
-  msgEl.textContent = message
-}
-
-function buildRuleForControl(control: FormControl): FieldValidationRule {
-  const label = control.dataset.luLabel || control.name || '当前项'
-  const luType = control.dataset.luType as FieldValidationRule['type'] | undefined
-  const inferredType =
-    luType ||
-    (control instanceof HTMLInputElement &&
-    (control.type === 'email' || control.type === 'url' || control.type === 'number')
-      ? control.type
-      : undefined)
-  const minLenAttr = control.getAttribute('minlength')
-  const maxLenAttr = control.getAttribute('maxlength')
-  const minAttr = control.getAttribute('min')
-  const maxAttr = control.getAttribute('max')
-  const groupHost = control.closest<HTMLElement>(
-    '[data-lu-min-checked], [data-lu-required], .lu-checkbox-group, .lu-radio-group',
-  )
-  const minCheckedAttr = groupHost?.dataset.luMinChecked
-
-  return {
-    name: control.name,
-    label: groupHost?.dataset.luLabel || label,
-    required: control.required || Boolean(groupHost?.hasAttribute('data-lu-required')),
-    minLength: minLenAttr ? Number(minLenAttr) : undefined,
-    maxLength: maxLenAttr ? Number(maxLenAttr) : undefined,
-    type: inferredType,
-    min: minAttr ? Number(minAttr) : undefined,
-    max: maxAttr ? Number(maxAttr) : undefined,
-    pattern: control.getAttribute('pattern') || undefined,
-    patternMessage: control.dataset.luPatternMsg || undefined,
-    matchField: control.dataset.luMatch || undefined,
-    matchMessage: control.dataset.luMatchMsg || undefined,
-    minChecked: minCheckedAttr ? Number(minCheckedAttr) : undefined,
-    preserveWhitespace:
-      control instanceof HTMLTextAreaElement ||
-      (control instanceof HTMLInputElement && control.type === 'password'),
-  }
-}
-
-function validateControl(
+async function evaluateField(
   control: FormControl,
   values: Record<string, FormFieldValue>,
-): FieldValidationResult {
-  const rule = buildRuleForControl(control)
-  const res = validateFieldValue(values[control.name] ?? '', rule, values)
-  renderControlInlineError(control, res.valid ? '' : res.message)
+  trigger: LuFormRuleTrigger,
+  schemaErrors?: Record<string, string>,
+): Promise<FieldValidationResult> {
+  const name = control.name
+  const fieldRules = normalizeRules(rules, name)
+  let res: FieldValidationResult
+  if (fieldRules) {
+    res = await validateFieldWithRules({
+      name,
+      label: resolveFieldLabel(control),
+      value: values[name] ?? '',
+      rules: pickRulesForTrigger(fieldRules, trigger),
+      allValues: values,
+    })
+  } else {
+    res = validateFieldValue(values[name] ?? '', buildNativeRule(control), values)
+  }
+  if (res.valid && schema) {
+    const errors = schemaErrors ?? (await validateWithStandardSchema(schema, values)).errors
+    if (errors[name]) {
+      res = { valid: false, message: errors[name] }
+    }
+  }
+  return res
+}
+
+/** Validate one control and render its error unless a newer run (or reset) superseded this one. */
+async function validateAndRender(
+  form: HTMLFormElement,
+  control: FormControl,
+  values: Record<string, FormFieldValue>,
+  trigger: LuFormRuleTrigger,
+  schemaErrors?: Record<string, string>,
+): Promise<FieldValidationResult> {
+  const runId = ++runCounter
+  latestRun.set(control.name, runId)
+  const res = await evaluateField(control, values, trigger, schemaErrors)
+  if (latestRun.get(control.name) === runId) {
+    renderFieldError(form, control, res.valid ? '' : res.message)
+  }
   return res
 }
 
 function handleFieldBlur(event: Event) {
-  if (validateOn === 'submit') {
-    return
-  }
   const form = formEl.value
-  if (!form || !isFormControl(event.target) || !event.target.name || event.target.disabled) {
+  if (disabled || !form || !isFormControl(event.target) || !event.target.name || event.target.disabled) {
     return
   }
-  dirtyFields.add(event.target.name)
-  validateControl(event.target, collectValues(form))
+  const name = event.target.name
+  if (validateOn === 'submit' && !hasRuleTrigger(normalizeRules(rules, name), 'blur')) {
+    return
+  }
+  dirtyFields.add(name)
+  validateAndRender(form, event.target, collectFormValues(form), 'blur')
 }
 
 function handleFieldInput(event: Event) {
   const form = formEl.value
-  if (!form || !isFormControl(event.target) || !event.target.name || event.target.disabled) {
+  if (disabled || !form || !isFormControl(event.target) || !event.target.name || event.target.disabled) {
     return
   }
-  if (validateOn === 'input' || dirtyFields.has(event.target.name)) {
-    const values = collectValues(form)
-    const targetName = event.target.name
-    validateControl(event.target, values)
-    form.querySelectorAll<HTMLElement>('[data-lu-match]').forEach((dep) => {
-      if (
-        isFormControl(dep) &&
-        !dep.disabled &&
-        dep.dataset.luMatch === targetName &&
-        dep.name &&
-        dirtyFields.has(dep.name)
-      ) {
-        validateControl(dep, values)
-      }
-    })
+  const name = event.target.name
+  if (validateOn !== 'input' && !dirtyFields.has(name) && !hasRuleTrigger(normalizeRules(rules, name), 'input')) {
+    return
+  }
+  const values = collectFormValues(form)
+  validateAndRender(form, event.target, values, 'input')
+  const dependents = new Set(findMatchDependents(rules, name))
+  form.querySelectorAll<HTMLElement>('[data-lu-match]').forEach((dep) => {
+    if (isFormControl(dep) && dep.dataset.luMatch === name) {
+      dependents.add(dep.name)
+    }
+  })
+  for (const depName of dependents) {
+    const dep = findControlByName(form, depName)
+    if (dep && !dep.disabled && dirtyFields.has(depName)) {
+      validateAndRender(form, dep, values, 'input')
+    }
   }
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   const form = formEl.value
-  if (!form) {
+  if (!form || disabled) {
     return
   }
-  const controls = Array.from(form.querySelectorAll<FormControl>(CONTROL_SELECTOR))
-  const values = collectValues(form)
-  const seenNames = new Set<string>()
-  const errors: Record<string, string> = {}
-  let firstInvalidControl: HTMLElement | null = null
-  let firstErrorMsg = ''
-
-  for (const control of controls) {
-    if (seenNames.has(control.name)) {
-      continue
+  const token = ++submitToken
+  const values = collectFormValues(form)
+  const seen = new Set<string>()
+  const controls: FormControl[] = []
+  for (const control of listFormControls(form)) {
+    if (!seen.has(control.name)) {
+      seen.add(control.name)
+      controls.push(control)
     }
-    seenNames.add(control.name)
-    dirtyFields.add(control.name)
+  }
+  const schemaResult = schema ? await validateWithStandardSchema(schema, values) : null
+  if (token !== submitToken) {
+    return
+  }
+  const results = await Promise.all(
+    controls.map((control) => {
+      dirtyFields.add(control.name)
+      return validateAndRender(form, control, values, 'submit', schemaResult?.errors ?? {})
+    }),
+  )
+  if (token !== submitToken) {
+    return
+  }
 
-    const res = validateControl(control, values)
+  const errors: Record<string, string> = {}
+  let firstInvalidControl: FormControl | null = null
+  let firstErrorMsg = ''
+  for (const [index, res] of results.entries()) {
     if (!res.valid) {
-      errors[control.name] = res.message
+      errors[controls[index].name] = res.message
       if (!firstInvalidControl) {
-        firstInvalidControl = control
+        firstInvalidControl = controls[index]
         firstErrorMsg = res.message
       }
     }
+  }
+  for (const [key, msg] of Object.entries(schemaResult?.errors ?? {})) {
+    if (!(key in errors) && msg) {
+      errors[key] = msg
+      firstErrorMsg ||= msg
+    }
+  }
+  if (schemaResult?.rootMessage) {
+    errors._form = schemaResult.rootMessage
+    firstErrorMsg ||= schemaResult.rootMessage
   }
 
   const totalErrors = Object.keys(errors).length
   if (totalErrors > 0) {
     errorTip.value = totalErrors > 1 ? `${firstErrorMsg}（共 ${totalErrors} 项需修正）` : firstErrorMsg
-    const focusTarget = firstInvalidControl?.classList.contains('lu-switch-native')
-      ? firstInvalidControl.closest('.lu-switch-wrap')?.querySelector<HTMLElement>('[role="switch"]') ??
-        firstInvalidControl
-      : firstInvalidControl
+    const switchBtn = firstInvalidControl?.classList.contains('lu-switch-native')
+      ? firstInvalidControl.closest('.lu-switch-wrap')?.querySelector<HTMLElement>('[role="switch"]')
+      : null
+    const focusTarget = switchBtn ?? firstInvalidControl
     focusTarget?.focus()
     emit('invalidSubmit', firstErrorMsg, errors)
     return
@@ -271,10 +232,11 @@ function handleSubmit() {
 function handleReset() {
   const form = formEl.value
   if (form) {
-    form.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'))
-    form.querySelectorAll('.lu-form-inline-err').forEach((el) => el.remove())
+    clearFormErrors(form)
   }
   dirtyFields.clear()
+  latestRun.clear()
+  submitToken += 1
   errorTip.value = ''
   emit('reset')
 }
@@ -284,6 +246,8 @@ function handleReset() {
   <form
     ref="formEl"
     class="lu-form"
+    :class="[size ? `lu-form--${size}` : '', layout === 'horizontal' ? 'lu-form--horizontal' : '']"
+    :style="formStyle"
     novalidate
     @submit.prevent="handleSubmit"
     @reset="handleReset"
@@ -296,31 +260,68 @@ function handleReset() {
       <span>{{ errorTip }}</span>
     </div>
 
-    <div class="lu-form-fields">
+    <fieldset class="lu-form-fields" :disabled="disabled || undefined">
       <slot />
-    </div>
+    </fieldset>
 
     <div v-if="showActions" class="lu-form-actions">
       <slot name="actions">
-        <LuButton variant="primary" native-type="submit">{{ submitText }}</LuButton>
-        <LuButton v-if="showReset" variant="default" native-type="reset">{{ resetText }}</LuButton>
+        <LuButton variant="primary" native-type="submit" :disabled="disabled">{{ submitText }}</LuButton>
+        <LuButton v-if="showReset" variant="default" native-type="reset" :disabled="disabled">{{ resetText }}</LuButton>
       </slot>
     </div>
   </form>
 </template>
 
 <style scoped>
-.lu-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lu-form-gap, 18px);
-  width: 100%;
+.lu-form { display: flex; flex-direction: column; gap: var(--lu-form-gap, 18px); width: 100%; }
+
+.lu-form--sm {
+  --lu-form-gap: 12px; --lu-input-padding-x: 9px; --lu-button-padding-x: 12px; --lu-textarea-padding: 7px 10px;
+  --lu-checkbox-size: 15px; --lu-radio-size: 15px; --lu-switch-width: 36px; --lu-switch-height: 20px;
+}
+
+.lu-form--md {
+  --lu-form-gap: 16px; --lu-input-padding-x: 11px; --lu-button-padding-x: 16px; --lu-textarea-padding: 10px 12px;
+  --lu-checkbox-size: 18px; --lu-radio-size: 18px; --lu-switch-width: 44px; --lu-switch-height: 24px;
+}
+
+.lu-form--lg {
+  --lu-form-gap: 20px; --lu-input-padding-x: 14px; --lu-button-padding-x: 22px; --lu-textarea-padding: 12px 14px;
+  --lu-checkbox-size: 21px; --lu-radio-size: 21px; --lu-switch-width: 52px; --lu-switch-height: 28px;
 }
 
 .lu-form-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lu-form-gap, 16px);
+  display: flex; flex-direction: column; gap: var(--lu-form-gap, 16px);
+  min-width: 0; margin: 0; padding: 0; border: 0;
+}
+
+.lu-form--horizontal :deep(.lu-form-item) {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.lu-form--horizontal :deep(.lu-form-item > .lu-form-item-head) {
+  flex: 0 0 var(--lu-form-item-label-width, 112px);
+  width: var(--lu-form-item-label-width, 112px);
+  justify-content: flex-end;
+  padding-top: calc((var(--ui-component-height, 40px) - 20px) / 2);
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .lu-form--horizontal :deep(.lu-form-item) {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lu-form--horizontal :deep(.lu-form-item > .lu-form-item-head) {
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-start;
+    padding-top: 0;
+    text-align: left;
+  }
 }
 
 .lu-form-error-tip {

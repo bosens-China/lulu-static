@@ -6,7 +6,6 @@ import type { LuSize } from '../../../dist/types.js'
 
 const {
   id = '',
-  label = '',
   name = '',
   type = 'text',
   size = 'md',
@@ -17,26 +16,20 @@ const {
   disabled = false,
   readonly = false,
   required = false,
+  invalid = false,
   minlength,
   maxlength,
   min,
   max,
   pattern,
-  patternMessage = '',
-  luType = '',
-  matchField = '',
-  matchMessage = '',
   prefixIcon,
   suffixIcon,
-  error = '',
-  hint = '',
   width = '',
   ariaLabel = '',
   autocomplete = '',
   inputmode,
 } = defineProps<{
   id?: string
-  label?: string
   name?: string
   type?: 'text' | 'email' | 'password' | 'search' | 'url' | 'number' | 'tel'
   size?: LuSize
@@ -47,19 +40,14 @@ const {
   disabled?: boolean
   readonly?: boolean
   required?: boolean
+  invalid?: boolean
   minlength?: number
   maxlength?: number
   min?: number
   max?: number
   pattern?: string
-  patternMessage?: string
-  luType?: string
-  matchField?: string
-  matchMessage?: string
   prefixIcon?: LuIconName
   suffixIcon?: LuIconName
-  error?: string
-  hint?: string
   width?: string
   ariaLabel?: string
   autocomplete?: string
@@ -79,7 +67,6 @@ defineSlots<{
 }>()
 
 const fallbackId = useId()
-const descId = useId()
 const inputEl = useTemplateRef<HTMLInputElement>('inputEl')
 const initialValue = modelValue ?? value
 const currentValue = ref(initialValue)
@@ -171,15 +158,11 @@ function handleClear() {
 
 <template>
   <div class="lu-field" :style="width ? `width: ${width}` : undefined">
-    <label v-if="label" :for="id || fallbackId" class="lu-field-label">
-      <span>{{ label }}</span>
-      <span v-if="required" class="lu-field-required" aria-hidden="true">*</span>
-    </label>
     <div
       class="lu-input-box"
       :class="[
         `lu-input-box--${size}`,
-        error ? 'lu-input-box--error' : '',
+        invalid ? 'lu-input-box--error' : '',
         disabled ? 'lu-input-box--disabled' : '',
       ]"
     >
@@ -206,14 +189,9 @@ function handleClear() {
         :pattern="pattern"
         :autocomplete="autocomplete || undefined"
         :inputmode="inputmode"
-        :aria-label="ariaLabel || (!label ? placeholder || name || undefined : undefined)"
-        :data-lu-label="label || ariaLabel || name || undefined"
-        :data-lu-type="luType || undefined"
-        :data-lu-pattern-msg="patternMessage || undefined"
-        :data-lu-match="matchField || undefined"
-        :data-lu-match-msg="matchMessage || undefined"
-        :aria-invalid="error ? 'true' : undefined"
-        :aria-describedby="error || hint ? descId : undefined"
+        :aria-label="ariaLabel || placeholder || name || undefined"
+        :data-lu-label="ariaLabel || name || undefined"
+        :aria-invalid="invalid ? 'true' : undefined"
         @input="handleInput"
         @change="handleChange"
       />
@@ -232,8 +210,6 @@ function handleClear() {
         <LuIcon :name="suffixIcon" :size="16" />
       </span>
     </div>
-    <p v-if="error" :id="descId" class="lu-field-error" role="alert">{{ error }}</p>
-    <p v-else-if="hint" :id="descId" class="lu-field-hint">{{ hint }}</p>
   </div>
 </template>
 
@@ -243,19 +219,6 @@ function handleClear() {
   flex-direction: column;
   gap: 6px;
   width: 100%;
-}
-
-.lu-field-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ui-dark, #4c5161);
-}
-
-.lu-field-required {
-  color: var(--ui-red, #eb4646);
 }
 
 .lu-input-box {
@@ -271,11 +234,11 @@ function handleClear() {
     border-color var(--ui-animate-time, 0.2s) ease,
     box-shadow var(--ui-animate-time, 0.2s) ease;
 
-  &:hover:not(.lu-input-box--disabled) {
+  &:hover:not(.lu-input-box--disabled):not(:has(.lu-input:disabled)) {
     border-color: var(--ui-dark-border, #ababaf);
   }
 
-  &:focus-within:not(.lu-input-box--disabled) {
+  &:focus-within:not(.lu-input-box--disabled):not(:has(.lu-input:disabled)) {
     border-color: var(--ui-blue, #2a80eb);
     box-shadow: 0 0 0 3px var(--ui-focus-ring, rgba(42, 128, 235, 0.16));
   }
@@ -294,17 +257,18 @@ function handleClear() {
 .lu-input-box--error {
   border-color: var(--ui-red, #eb4646);
 
-  &:hover:not(.lu-input-box--disabled) {
+  &:hover:not(.lu-input-box--disabled):not(:has(.lu-input:disabled)) {
     border-color: var(--ui-red, #eb4646);
   }
 
-  &:focus-within:not(.lu-input-box--disabled) {
+  &:focus-within:not(.lu-input-box--disabled):not(:has(.lu-input:disabled)) {
     border-color: var(--ui-red, #eb4646);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-red, #eb4646) 20%, transparent);
   }
 }
 
-.lu-input-box--disabled {
+.lu-input-box--disabled,
+.lu-input-box:has(.lu-input:disabled) {
   background-color: var(--ui-disabled-bg, #f5f7fa);
   border-color: var(--ui-light-border, #ededef);
   cursor: not-allowed;
@@ -382,17 +346,5 @@ function handleClear() {
   &:empty {
     display: none;
   }
-}
-
-.lu-field-hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ui-gray, #767f90);
-}
-
-.lu-field-error {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ui-red, #eb4646);
 }
 </style>

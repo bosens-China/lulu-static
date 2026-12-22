@@ -160,6 +160,14 @@
       "types": "./packages/lulu/dist/utils/validate.d.ts",
       "default": "./packages/lulu/dist/utils/validate.js"
     },
+    "./utils/form-rules": {
+      "types": "./packages/lulu/dist/utils/form-rules.d.ts",
+      "default": "./packages/lulu/dist/utils/form-rules.js"
+    },
+    "./utils/standard-schema": {
+      "types": "./packages/lulu/dist/utils/standard-schema.d.ts",
+      "default": "./packages/lulu/dist/utils/standard-schema.js"
+    },
     "./utils/range": {
       "types": "./packages/lulu/dist/utils/range.d.ts",
       "default": "./packages/lulu/dist/utils/range.js"
@@ -212,5 +220,8 @@
     "vite-plugin-vue-static": "^0.16.0",
     "vue": "^3.5.48",
     "vue-tsc": "^3.4.3"
+  },
+  "dependencies": {
+    "async-validator": "^4.2.5"
   }
 }

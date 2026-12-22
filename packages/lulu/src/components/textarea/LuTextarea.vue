@@ -5,7 +5,6 @@ import type { LuSize } from '../../../dist/types.js'
 
 const {
   id = '',
-  label = '',
   name = '',
   size = 'md',
   placeholder = '',
@@ -17,13 +16,11 @@ const {
   disabled = false,
   readonly = false,
   required = false,
-  error = '',
-  hint = '',
+  invalid = false,
   width = '',
   ariaLabel = '',
 } = defineProps<{
   id?: string
-  label?: string
   name?: string
   size?: LuSize
   placeholder?: string
@@ -35,8 +32,7 @@ const {
   disabled?: boolean
   readonly?: boolean
   required?: boolean
-  error?: string
-  hint?: string
+  invalid?: boolean
   width?: string
   ariaLabel?: string
 }>()
@@ -49,7 +45,6 @@ const emit = defineEmits<{
 }>()
 
 const fallbackId = useId()
-const descId = useId()
 const textareaEl = useTemplateRef<HTMLTextAreaElement>('textareaEl')
 const initialValue = modelValue ?? value
 const currentValue = ref(initialValue)
@@ -141,12 +136,8 @@ function handleClear() {
 
 <template>
   <div class="lu-textarea-field" :style="width ? `width: ${width}` : undefined">
-    <div v-if="label || maxlength" class="lu-textarea-top">
-      <label v-if="label" :for="id || fallbackId" class="lu-textarea-label">
-        <span>{{ label }}</span>
-        <span v-if="required" class="lu-textarea-required" aria-hidden="true">*</span>
-      </label>
-      <span v-if="maxlength" class="lu-textarea-limit">上限 {{ maxlength }} 字</span>
+    <div v-if="maxlength" class="lu-textarea-top">
+      <span class="lu-textarea-limit">上限 {{ maxlength }} 字</span>
     </div>
     <div class="lu-textarea-wrap">
       <textarea
@@ -155,7 +146,7 @@ function handleClear() {
         class="lu-textarea"
         :class="[
           `lu-textarea--${size}`,
-          error ? 'lu-textarea--error' : '',
+          invalid ? 'lu-textarea--error' : '',
           clearable ? 'lu-textarea--clearable' : '',
         ]"
         :name="name || undefined"
@@ -165,10 +156,9 @@ function handleClear() {
         :disabled="disabled"
         :readonly="readonly"
         :required="required"
-        :aria-label="ariaLabel || (!label ? placeholder || name || undefined : undefined)"
-        :data-lu-label="label || ariaLabel || name || undefined"
-        :aria-invalid="error ? 'true' : undefined"
-        :aria-describedby="error || hint ? descId : undefined"
+        :aria-label="ariaLabel || placeholder || name || undefined"
+        :data-lu-label="ariaLabel || name || undefined"
+        :aria-invalid="invalid ? 'true' : undefined"
         @input="handleInput"
         @change="handleChange"
         >{{ initialValue }}</textarea
@@ -184,8 +174,6 @@ function handleClear() {
         <LuIcon name="x" :size="14" />
       </button>
     </div>
-    <p v-if="error" :id="descId" class="lu-textarea-error" role="alert">{{ error }}</p>
-    <p v-else-if="hint" :id="descId" class="lu-textarea-hint">{{ hint }}</p>
   </div>
 </template>
 
@@ -202,19 +190,6 @@ function handleClear() {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.lu-textarea-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ui-dark, #4c5161);
-}
-
-.lu-textarea-required {
-  color: var(--ui-red, #eb4646);
 }
 
 .lu-textarea-limit {
@@ -323,17 +298,5 @@ function handleClear() {
     outline: 2px solid var(--ui-blue, #2a80eb);
     outline-offset: 1px;
   }
-}
-
-.lu-textarea-hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ui-gray, #767f90);
-}
-
-.lu-textarea-error {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ui-red, #eb4646);
 }
 </style>
