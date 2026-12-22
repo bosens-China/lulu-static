@@ -48,6 +48,10 @@ description: 无需引入全量图标包，可按需定义独立图标对象、�
 | :--- | :--- |
 | `#default` | 自定义 SVG 内部图形元素（如 `<path>`、`<circle>`、`<rect>`），传入时覆盖 `name` / `icon` / `paths` |
 
+## 运行时切换图标
+
+`name` 适合**静态**图标。需要在运行时切换图标（明暗主题、复制成功、播放 / 暂停）时，请并排放置多个静态 `<LuIcon>` 并用 `v-show` 切换（放入 `LuButton` 时使用 `#icon` 插槽），不要把响应式 `computed` 传给 `LuButton` 的 `:icon`——`vite-plugin-vue-static@0.16.0` 存在 `resolveIconMeta` 未导入的上游问题，详见「按钮」组件文档。
+
 ## TypeScript 自定义图标类型扩展
 
 通过模块扩充 `LuCustomIconRegistry`，可为自定义图标名提供完整的编辑器自动补全与类型检查：

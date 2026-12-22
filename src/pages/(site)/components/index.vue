@@ -10,12 +10,11 @@ import { CATEGORY_ORDER, COMPONENTS_CATALOG } from '@/data/components-catalog'
 
 definePageMeta({
   title: '组件总览 — LuLu Static',
-  description: '浏览全部 54 个 LuLu Static 零 VDOM 组件，按 8 个分类快速定位组件演示与 API 文档。',
+  description: '浏览全部 51 篇组件文档（54 个零 VDOM 导出组件），按 8 个分类快速定位组件演示与 API 文档。',
   lang: 'zh-CN',
 })
 
 const NEW_THUMB_SLUGS = new Set([
-  'lu-container',
   'lu-grid',
   'lu-menu',
   'lu-toc',

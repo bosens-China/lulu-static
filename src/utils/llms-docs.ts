@@ -148,11 +148,11 @@ export function extractComponentApiSummary(markdown: string): ComponentApiSummar
 
   for (const rawLine of normalizeLineEndings(markdown).split('\n')) {
     const line = rawLine.trim()
-    if (/^##\s+Props\b/i.test(line)) {
+    if (/^##\s+(?:Lu\w+\s+)?Props\b/i.test(line)) {
       section = 'props'
       continue
     }
-    if (/^##\s+Events\b/i.test(line)) {
+    if (/^##\s+(?:Lu\w+\s+)?Events\b/i.test(line)) {
       section = 'events'
       continue
     }
@@ -170,9 +170,9 @@ export function extractComponentApiSummary(markdown: string): ComponentApiSummar
     }
     const name = codeMatch[1].trim()
     if (section === 'props') {
-      props.push(name)
+      if (!props.includes(name)) props.push(name)
     } else if (section === 'events') {
-      events.push(name)
+      if (!events.includes(name)) events.push(name)
     }
   }
 
@@ -189,13 +189,13 @@ export function generateLlmsIndex(
   const lines: string[] = [
     '# LuLu Static (`@vue-static-template/lulu`)',
     '',
-    `> 面向 \`vite-plugin-vue-static\`（Vue Static Template）打造的零 VDOM Vue 3.5 SFC 组件库，提供 ${components.length} 个按需编译组件、原生 CSS 变量亮暗双色主题与 0 B JS 静态基线。`,
+    `> 面向 \`vite-plugin-vue-static\`（Vue Static Template）打造的零 VDOM Vue 3.5 SFC 组件库，提供 ${components.length} 篇组件文档（54 个按需导出组件）、原生 CSS 变量亮暗双色主题与 0 B JS 静态基线。`,
     '',
     '## 快速导航',
     '',
     `- [文档站首页](${DOCS_SITE_ORIGIN}/): 组件库概览与实时交互预览`,
-    `- [组件总览](${DOCS_SITE_ORIGIN}/components/index.html): 浏览全部 ${components.length} 个组件目录`,
-    `- [全站完整文档（llms-full.txt）](${DOCS_SITE_ORIGIN}/llms-full.txt): 包含全部使用指南与 ${components.length} 个组件的完整 Markdown、示例源码与 API 表`,
+    `- [组件总览](${DOCS_SITE_ORIGIN}/components/index.html): 浏览全部 ${components.length} 篇组件文档目录`,
+    `- [全站完整文档（llms-full.txt）](${DOCS_SITE_ORIGIN}/llms-full.txt): 包含全部使用指南与 ${components.length} 篇组件文档的完整 Markdown、示例源码与 API 表`,
     `- [GitHub 仓库](https://github.com/bosens-China/lulu-static): 源码、Issue 与内置 Agent Skill（\`skills/lulu-static/SKILL.md\`）`,
     '',
     '## 非组件子路径与零 VDOM 约束',
@@ -203,7 +203,7 @@ export function generateLlmsIndex(
     '- 样式令牌：`@vue-static-template/lulu/tokens.css`（三层 `--ui-*` / `--lu-*` 原生 CSS 变量，在根布局引入一次）；可选文档排版样式：`@vue-static-template/lulu/prose.css`',
     '- 纯类型入口：`@vue-static-template/lulu/types`（零运行时且不引用 `.vue`，可直接供独立 `tsc --noEmit` 消费）',
     '- 预编译 Composable（`.js` + `.d.ts`）：`@vue-static-template/lulu/composables/useTheme`、`@vue-static-template/lulu/composables/useLightTip`、`@vue-static-template/lulu/composables/useClipboard`',
-    '- 预编译工具（`.js` + `.d.ts`，支持 Node 22+ `vite.config.ts` 直接导入）：`@vue-static-template/lulu/utils/theme`（`buildThemeInitScript`）、`utils/config`、`utils/icons`、`utils/layout`、`utils/light-tip`、`utils/clipboard`、`utils/prose`、`utils/toc`、`utils/pagination`、`utils/table`、`utils/validate`、`utils/range`、`utils/display`、`utils/command`',
+    '- 预编译工具（`.js` + `.d.ts`，支持 Node 22+ `vite.config.ts` 直接导入）：`@vue-static-template/lulu/utils/theme`（`buildThemeInitScript`）、`utils/config`、`utils/icons`、`utils/layout`、`utils/light-tip`、`utils/clipboard`、`utils/prose`、`utils/toc`、`utils/pagination`、`utils/table`、`utils/validate`、`utils/form-rules`、`utils/standard-schema`、`utils/range`、`utils/display`、`utils/command`',
     '- 动静与编译约束：仅使用 `<script setup lang="ts">` 与 Vue 3.5 短写指令（`:attr` / `@event` / `#slot` / `v-model`）；禁用 `withDefaults`、Options API、`reactive`、`onMounted`、`<Teleport>`/`<Transition>`/`<KeepAlive>`/`<component :is>` 及 CSS 预处理器；标注「纯静态 · 0 B JS」的组件编译期产出 0 字节客户端脚本，标注「细粒度交互 JS」的组件按需产出原生 DOM 绑定脚本。',
     '',
     '## 使用指南',

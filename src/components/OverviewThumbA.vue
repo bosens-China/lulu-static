@@ -99,11 +99,6 @@ const { slug } = defineProps<{ slug: string }>()
     <span>输入关键词...</span>
   </div>
 
-  <div v-else-if="slug === 'lu-textarea'" class="m-textarea">
-    <span class="m-bar m-bar--lg"></span>
-    <span class="m-bar m-bar--md"></span>
-  </div>
-
   <div v-else-if="slug === 'lu-checkbox'" class="m-col">
     <div class="m-check-row"><span class="m-box m-box--on">✓</span><span class="m-txt">暗色主题</span></div>
     <div class="m-check-row"><span class="m-box m-box--mid">−</span><span class="m-txt">部分全选</span></div>
@@ -132,11 +127,6 @@ const { slug } = defineProps<{ slug: string }>()
   <div v-else-if="slug === 'lu-form'" class="m-col m-full">
     <div class="m-input m-input--err"><span>invalid@</span></div>
     <span class="m-err-txt">邮箱格式不正确</span>
-  </div>
-
-  <div v-else-if="slug === 'lu-form-item'" class="m-col m-full">
-    <span class="m-txt"><strong>*</strong> 应用名称</span>
-    <div class="m-input"><span>lulu-docs</span></div>
   </div>
 
   <div v-else-if="slug === 'lu-segmented'" class="m-seg">
@@ -195,11 +185,6 @@ const { slug } = defineProps<{ slug: string }>()
 .m-between { justify-content: space-between; color: var(--ui-heading, #1e2433); }
 .m-input--err { border-color: var(--ui-red, #eb4646); color: var(--ui-heading, #1e2433); }
 .m-err-txt { font-size: 10.5px; color: var(--ui-red, #eb4646); }
-.m-textarea {
-  width: 162px; height: 46px; padding: 8px; border: 1px solid var(--ui-border, #d0d0d5);
-  border-radius: var(--ui-radius, 4px); background: var(--ui-white, #ffffff);
-  display: flex; flex-direction: column; gap: 6px;
-}
 .m-check-row { display: inline-flex; align-items: center; gap: 6px; }
 .m-box {
   width: 15px; height: 15px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center;

@@ -5,14 +5,7 @@ const { slug } = defineProps<{ slug: string }>()
 </script>
 
 <template>
-  <div v-if="slug === 'lu-container'" class="mc-box mc-center">
-    <div class="mc-container-frame">
-      <span class="mc-bar mc-bar--md"></span>
-      <span class="mc-bar mc-bar--lg"></span>
-    </div>
-  </div>
-
-  <div v-else-if="slug === 'lu-grid'" class="mc-grid-3">
+  <div v-if="slug === 'lu-grid'" class="mc-grid-3">
     <span class="mc-cell"></span>
     <span class="mc-cell mc-cell--blue"></span>
     <span class="mc-cell"></span>
@@ -102,10 +95,6 @@ const { slug } = defineProps<{ slug: string }>()
 .mc-bar--md { width: 62%; background: var(--ui-heading, #1e2433); opacity: 0.25; }
 .mc-bar--sm { width: 70%; }
 .mc-muted { font-size: 9.5px; color: var(--ui-gray, #767f90); }
-.mc-container-frame {
-  width: 78%; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
-  border: 1px dashed var(--ui-blue, #2a80eb); border-radius: 4px; background: var(--ui-white, #fff);
-}
 .mc-grid-3 { width: 88%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .mc-cell { height: 22px; border-radius: 3px; background: var(--ui-border, #d0d0d5); opacity: 0.55; }
 .mc-cell--blue { background: var(--ui-blue, #2a80eb); opacity: 0.7; }

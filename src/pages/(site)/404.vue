@@ -16,7 +16,7 @@ definePageMeta({
     <p class="not-found-desc">当前路径未命中任何静态页面或组件文档，你可以返回首页或继续浏览组件目录。</p>
     <div class="not-found-actions">
       <LuButton variant="primary" :href="href('/')">返回概览首页</LuButton>
-      <LuButton :href="href('/components/')">浏览 54 个组件</LuButton>
+      <LuButton :href="href('/components/')">浏览组件目录</LuButton>
     </div>
   </div>
 </template>

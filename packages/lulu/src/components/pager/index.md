@@ -10,7 +10,7 @@ usageCode: "<LuPager :prev=\"{ title: '快速开始', href: '/guide/' }\" :next=
 summary: "零 JS「上一篇 / 下一篇」双栏翻页卡片，桌面双栏手机单栏，默认给下一篇挂载 data-prerender=\"eager\" 适配预渲染。"
 ---
 
-用于文档站与博客文章底部的连续阅读导航，支持双栏卡片、单侧缺省对齐与 `vite-plugin-vue-static` 的 `data-prerender="eager"` 预渲染标记（0 B JS）。
+用于文档站与博客文章底部的连续阅读导航，支持双栏卡片、单侧缺省对齐与 `vite-plugin-vue-static` 的 `data-prerender="eager"` 预渲染标记（0 B JS；若需要带页码跳转的列表分页，请使用 [LuPagination](./lu-pagination.html)）。
 
 ## 代码演示
 

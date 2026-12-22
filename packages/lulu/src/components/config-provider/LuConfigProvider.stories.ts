@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuConfigProvider from './LuConfigProvider.vue'
 import LuButton from '../button/LuButton.vue'
+import LuFormItem from '../form-item/LuFormItem.vue'
 import LuInput from '../input/LuInput.vue'
 
 const meta: Meta<typeof LuConfigProvider> = {
@@ -27,12 +28,14 @@ type Story = StoryObj<typeof LuConfigProvider>
 
 export const ScopedOverride: Story = {
   render: (args) => ({
-    components: { LuConfigProvider, LuButton, LuInput },
+    components: { LuConfigProvider, LuButton, LuFormItem, LuInput },
     setup: () => ({ args }),
     template: `
       <LuConfigProvider v-bind="args" style="padding:20px;border-radius:10px;max-width:440px;">
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <LuInput label="局部作用域输入框" placeholder="继承 ConfigProvider 的主题与圆角" />
+          <LuFormItem label="局部作用域输入框">
+            <LuInput placeholder="继承 ConfigProvider 的主题与圆角" />
+          </LuFormItem>
           <div style="display:flex;gap:8px;">
             <LuButton variant="primary">继承主色</LuButton>
             <LuButton variant="primary" style="--ui-blue:#d97706;--ui-radius:999px;">子组件单独覆盖</LuButton>

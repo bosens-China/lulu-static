@@ -1,25 +1,35 @@
 ---
 name: LuLayout
 slug: lu-layout
-title: 页面布局
+title: 页面与版心布局
 category: 布局
 order: 8
 tier: 纯静态 · 0 B JS
 importPath: "@vue-static-template/lulu/LuLayout.vue"
 usageCode: "<LuLayout sider-width=\"260px\"><template #sider>侧边栏</template><main>主内容区</main></LuLayout>"
-summary: "零 JS 经典顶部/侧边栏/主体/底栏页面骨架容器，未传入的插槽区域自动折叠隐藏，窄屏自动响应堆叠。"
+summary: "零 JS 页面骨架（LuLayout）与居中限宽版心容器（LuContainer）：未传入插槽自动折叠、窄屏响应堆叠，并提供五档版心预设与语义标签切换。"
 ---
 
-经典的 Header + Sider + Main + Footer 四区域页面骨架容器。通过 CSS `:empty` 自动隐藏未传入的插槽区域，并支持移动端响应式折叠（0 B JS）。
+`LuLayout` 提供经典的 Header + Sider + Main + Footer 四区域页面骨架（通过 CSS `:empty` 自动隐藏未传入的插槽区域）；`LuContainer`（独立导出 `@vue-static-template/lulu/LuContainer.vue`）用于约束正文、专题页或官网区块的最大宽度并保持水平居中，移动端自动收敛左右安全内边距（均默认 **0 B JS**）。
 
 ## 代码演示
 
 :::demo layout-shell
-title: 经典顶部 + 侧边栏 + 主体 + 底栏布局
+title: 经典顶部 + 侧边栏 + 主体 + 底栏布局（LuLayout）
 description: 配合 LuScrollbar 在侧边栏内提供独立细滚动条，支持左/右侧栏切换与发丝分割线。
 :::
 
-## Props
+:::demo container-sizes
+title: 五档版心宽度预设（LuContainer）
+description: 提供 sm (680px)、md (960px)、lg (1200px)、xl (1440px) 与 full (100%) 五档预设，适配文章阅读与宽屏展示。
+:::
+
+:::demo container-padding
+title: 内边距规格与语义标签（LuContainer）
+description: 通过 padding 控制左右留白，通过 as 渲染为 div、section、main 或 article 语义元素。
+:::
+
+## LuLayout Props
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -36,7 +46,7 @@ description: 配合 LuScrollbar 在侧边栏内提供独立细滚动条，支持
 | `siderPersistKey` | `string` | `''` | 侧边栏跨页滚动记忆键名（非空时输出同步首帧前恢复脚本并固定侧栏 View Transition，为空时严格 0 B JS） |
 | `headerTransitionName` | `string` | `''` | 顶栏自定义 `view-transition-name` 标识（非空时在多页跳转期间固定吸顶顶栏避免交叉淡入闪烁） |
 
-## Slots
+## LuLayout Slots
 
 | 插槽名 | 说明 |
 | :--- | :--- |
@@ -45,3 +55,27 @@ description: 配合 LuScrollbar 在侧边栏内提供独立细滚动条，支持
 | `#sider` | 左侧或右侧边栏主体滚动区（默认内置 `LuScrollbar` 细滚动条；与 `#sider-header` 均为空时整列自动隐藏） |
 | `#default` | 主体内容区域 |
 | `#footer` | 底部页脚区域（不传时自动隐藏） |
+
+## LuContainer Props
+
+> 独立子路径导出：`@vue-static-template/lulu/LuContainer.vue`。
+
+| 名称 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | `'lg'` | 版心最大宽度档位 |
+| `padding` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | 水平内边距规格 |
+| `as` | `'div' \| 'section' \| 'main' \| 'article'` | `'div'` | 渲染的语义化 HTML 标签 |
+
+## LuContainer Slots
+
+| 插槽名 | 说明 |
+| :--- | :--- |
+| `#default` | 居中限宽容器内的主体内容 |
+
+## CSS Tokens
+
+| Token | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `--lu-container-max-width` | `1200px` | 覆盖 `LuContainer` 最大宽度 |
+| `--lu-container-padding` | `24px` | 覆盖桌面端水平内边距（`sm`: `16px`，`lg`: `32px`） |
+| `--lu-container-padding-mobile` | `16px` | 移动端（`<= 640px`）安全水平内边距 |

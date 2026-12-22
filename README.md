@@ -38,6 +38,8 @@
 pnpm add @vue-static-template/lulu
 ```
 
+> **pnpm 10+ / 12+ 安装提示**：若遇到 `ERR_PNPM_IGNORED_BUILDS`（来自传递依赖 `esbuild`），可运行 `pnpm approve-builds`，或在 `pnpm-workspace.yaml` 中配置 `allowBuilds: { esbuild: true }`（pnpm 12+）/ `onlyBuiltDependencies: [esbuild]`（pnpm 10–11）。pnpm 12+ 若提示 `Packages awaiting approval: @vue-static-template/lulu (skills)`，按提示确认放行内置 Agent Skill 即可。
+
 ### 2. 引入令牌与组件
 
 在入口布局引入一次设计令牌 `tokens.css`，页面内按子路径导入所需组件：

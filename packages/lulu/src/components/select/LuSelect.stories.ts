@@ -10,7 +10,7 @@ const meta: Meta<typeof LuSelect> = {
     disabled: { control: 'boolean' },
   },
   args: {
-    label: '部署区域',
+    ariaLabel: '部署区域',
     name: 'region',
     size: 'md',
     placeholder: '请选择目标区域',
@@ -35,9 +35,9 @@ export const Sizes: Story = {
     setup: () => ({ options: args.options }),
     template: `
       <div style="display:flex;flex-direction:column;gap:14px;max-width:420px;">
-        <LuSelect size="sm" label="紧凑 (sm)" name="r1" :options="options" value="shanghai" />
-        <LuSelect size="md" label="默认 (md)" name="r2" :options="options" value="beijing" />
-        <LuSelect size="lg" label="大号 (lg)" name="r3" :options="options" value="shenzhen" />
+        <LuSelect size="sm" aria-label="紧凑 (sm)" name="r1" :options="options" value="shanghai" />
+        <LuSelect size="md" aria-label="默认 (md)" name="r2" :options="options" value="beijing" />
+        <LuSelect size="lg" aria-label="大号 (lg)" name="r3" :options="options" value="shenzhen" />
       </div>
     `,
   }),

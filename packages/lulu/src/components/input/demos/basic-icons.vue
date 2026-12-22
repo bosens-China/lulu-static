@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vite-plugin-vue-static'
+import LuFormItem from '@vue-static-template/lulu/LuFormItem.vue'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 
 const keyword = ref('')
@@ -7,23 +8,27 @@ const keyword = ref('')
 
 <template>
   <div class="demo-stack demo-narrow">
-    <LuInput
-      v-model="keyword"
-      label="实时检索（v-model + clearable）"
-      name="demoQ"
-      type="search"
-      inputmode="search"
-      prefix-icon="search"
-      :clearable="true"
-      placeholder="输入关键词试试实时响应与一键清空..."
-      :hint="keyword ? '' : '支持 v-model 双向绑定与 @input / @clear 事件'"
-    />
+    <LuFormItem label="实时检索（v-model + clearable）" hint="支持 v-model 双向绑定与 @input / @clear 事件">
+      <LuInput
+        v-model="keyword"
+        name="demoQ"
+        type="search"
+        inputmode="search"
+        prefix-icon="search"
+        :clearable="true"
+        placeholder="输入关键词试试实时响应与一键清空..."
+      />
+    </LuFormItem>
     <p v-show="keyword" class="demo-search-echo">当前搜索词：<code>{{ keyword }}</code></p>
-    <LuInput label="联系邮箱" name="demoEmail" type="email" autocomplete="email" inputmode="email" placeholder="dev@lulu.ui" />
-    <LuInput label="项目仓库域名" name="demoDomain" inputmode="url" placeholder="docs.example.com">
-      <template #prefix>https://</template>
-      <template #suffix>.io</template>
-    </LuInput>
+    <LuFormItem label="联系邮箱">
+      <LuInput name="demoEmail" type="email" autocomplete="email" inputmode="email" placeholder="dev@lulu.ui" />
+    </LuFormItem>
+    <LuFormItem label="项目仓库域名">
+      <LuInput name="demoDomain" inputmode="url" placeholder="docs.example.com">
+        <template #prefix>https://</template>
+        <template #suffix>.io</template>
+      </LuInput>
+    </LuFormItem>
   </div>
 </template>
 

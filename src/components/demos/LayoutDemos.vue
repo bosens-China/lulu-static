@@ -2,8 +2,8 @@
 import CardBasicDemo from '@lulu/components/card/demos/card-basic.vue'
 import CardHoverableBorderlessDemo from '@lulu/components/card/demos/hoverable-borderless.vue'
 import CardCoverLinkDemo from '@lulu/components/card/demos/card-cover-link.vue'
-import ContainerSizesDemo from '@lulu/components/container/demos/container-sizes.vue'
-import ContainerPaddingDemo from '@lulu/components/container/demos/container-padding.vue'
+import ContainerSizesDemo from '@lulu/components/layout/demos/container-sizes.vue'
+import ContainerPaddingDemo from '@lulu/components/layout/demos/container-padding.vue'
 import GridResponsiveDemo from '@lulu/components/grid/demos/grid-responsive.vue'
 import GridAutofitDemo from '@lulu/components/grid/demos/grid-autofit.vue'
 import DividerBasicDemo from '@lulu/components/divider/demos/divider-basic.vue'
@@ -21,8 +21,8 @@ const { slug, demoId } = defineProps<{
 
 <template>
   <div class="demo-host">
-    <ContainerSizesDemo v-if="slug === 'lu-container' && demoId === 'container-sizes'" />
-    <ContainerPaddingDemo v-else-if="slug === 'lu-container' && demoId === 'container-padding'" />
+    <ContainerSizesDemo v-if="slug === 'lu-layout' && demoId === 'container-sizes'" />
+    <ContainerPaddingDemo v-else-if="slug === 'lu-layout' && demoId === 'container-padding'" />
     <GridResponsiveDemo v-else-if="slug === 'lu-grid' && demoId === 'grid-responsive'" />
     <GridAutofitDemo v-else-if="slug === 'lu-grid' && demoId === 'grid-autofit'" />
     <CardBasicDemo v-else-if="slug === 'lu-card' && demoId === 'card-basic'" />

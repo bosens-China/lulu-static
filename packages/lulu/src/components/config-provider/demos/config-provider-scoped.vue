@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LuConfigProvider from '@vue-static-template/lulu/LuConfigProvider.vue'
 import LuButton from '@vue-static-template/lulu/LuButton.vue'
+import LuFormItem from '@vue-static-template/lulu/LuFormItem.vue'
 import LuInput from '@vue-static-template/lulu/LuInput.vue'
 import LuSwitch from '@vue-static-template/lulu/LuSwitch.vue'
 </script>
@@ -10,7 +11,9 @@ import LuSwitch from '@vue-static-template/lulu/LuSwitch.vue'
     <LuConfigProvider theme="light" primary-color="#109966" :radius="8" class="cfg-island">
       <div class="cfg-head">局部浅色 + 翡翠绿 + 8px 圆角</div>
       <div class="cfg-body">
-        <LuInput label="项目名称" placeholder="继承局部 ConfigProvider" />
+        <LuFormItem label="项目名称">
+          <LuInput placeholder="继承局部 ConfigProvider" />
+        </LuFormItem>
         <LuSwitch label="启用静态按需编译" :checked="true" />
         <div class="cfg-actions">
           <LuButton variant="primary">继承全局配置</LuButton>
@@ -24,7 +27,9 @@ import LuSwitch from '@vue-static-template/lulu/LuSwitch.vue'
     <LuConfigProvider theme="dark" primary-color="#3b82f6" :radius="6" class="cfg-island">
       <div class="cfg-head">局部现代纯黑（#09090b）独立预览区</div>
       <div class="cfg-body">
-        <LuInput label="API Endpoint" placeholder="https://api.example.com" />
+        <LuFormItem label="API Endpoint">
+          <LuInput placeholder="https://api.example.com" />
+        </LuFormItem>
         <LuSwitch label="暗色局部隔离作用域" :checked="true" />
         <div class="cfg-actions">
           <LuButton variant="primary">发布部署</LuButton>

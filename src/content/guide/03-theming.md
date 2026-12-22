@@ -47,7 +47,7 @@ LuLu Static 内置 `useTheme()` 组合式函数，默认使用 **`auto`（跟随
 import { useTheme } from '@vue-static-template/lulu/composables/useTheme'
 import type { LuThemeMode } from '@vue-static-template/lulu/types'
 
-const { mode, isDark, setMode, toggleMode, selectPreset, setRadius, resetTheme } = useTheme()
+const { mode, isDark, setMode, toggleDark, toggleMode, selectPreset, setRadius, resetTheme } = useTheme()
 
 function switchMode(next: LuThemeMode) {
   setMode(next)
@@ -55,6 +55,9 @@ function switchMode(next: LuThemeMode) {
 </script>
 
 <template>
+  <!-- 单按钮日/月图标切换：即使当前处于 auto，首击也立即翻转亮暗 -->
+  <button type="button" @click="toggleDark">切换亮暗（当前：{{ isDark ? '深色' : '浅色' }}）</button>
+  <!-- 三态按钮或设置面板：按 auto → light → dark 循环 -->
   <button type="button" @click="toggleMode">当前模式：{{ mode }}</button>
   <button type="button" @click="switchMode('auto')">跟随系统</button>
 </template>
@@ -67,7 +70,8 @@ function switchMode(next: LuThemeMode) {
 | `mode` | `Ref<LuThemeMode>` | 当前主题模式（`'auto' \| 'light' \| 'dark'`） |
 | `isDark` | `ComputedRef<boolean>` | 当前实际生效是否为暗黑模式 |
 | `setMode` | `(next: LuThemeMode) => void` | 切换至指定主题模式 |
-| `toggleMode` | `() => void` | 按 `auto → light → dark` 循环切换 |
+| `toggleDark` | `() => void` | 按当前视觉状态立即翻转 `light ↔ dark`（即使初始为 `auto`，首次点击也能立刻切换；适合单个太阳/月亮图标按钮） |
+| `toggleMode` | `() => void` | 按 `auto → light → dark` 三态循环切换（适合带跟随系统/浅色/深色图标的三态按钮或设置抽屉） |
 | `selectPreset` | `(presetId: string) => void` | 应用内置品牌色预设 |
 | `setRadius` | `(px: number) => void` | 动态调整全局圆角 `--ui-radius` |
 | `resetTheme` | `() => void` | 清除自定义覆盖并恢复默认 `auto` 模式 |

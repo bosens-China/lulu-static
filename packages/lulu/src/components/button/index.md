@@ -29,13 +29,24 @@ title: 加载态、禁用态与原生链接
 description: loading 使用纯 CSS 旋转弧线实现（0 B JS）；传入 href 后自动渲染原生 <a> 元素。
 :::
 
+> **运行时动态切换图标**（明暗主题切换、复制成功反馈、播放 / 暂停等）请使用 `#icon` 插槽放入多个静态 `<LuIcon>`，再用 `v-show` 切换，保持细粒度更新且不额外加载 `LuButton` 脚本；不要把响应式 `computed` 传给 `:icon`（如 `:icon="iconName"`）。原因：`vite-plugin-vue-static@0.16.0` 会为响应式 `icon` 生成 `lu-button.js`，其中调用的 `resolveIconMeta` 未被导入，运行时报 `resolveIconMeta is not defined`；待上游修复前请使用下方写法。
+
+```vue
+<LuButton icon-only aria-label="切换主题" @click="toggleDark">
+  <template #icon>
+    <LuIcon v-show="!isDark" name="sun" />
+    <LuIcon v-show="isDark" name="moon" />
+  </template>
+</LuButton>
+```
+
 ## Props
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'ghost' \| 'text'` | `'default'` | 按钮语义视觉风格 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 按钮高度与图标尺寸，跟随 `--ui-component-height` 与 `--ui-font` |
-| `icon` | `LuIconName` | `undefined` | 内置静态 SVG 图标名称 |
+| `icon` | `LuIconName` | `undefined` | 内置静态 SVG 图标名称（仅用于**静态**图标；运行时动态切换请使用 `#icon` 插槽，见下方提示） |
 | `iconOnly` | `boolean` | `false` | 纯图标正方形 / 圆形模式，需配合 `ariaLabel` 使用 |
 | `circle` | `boolean` | `false` | 全圆角胶囊 / 正圆外观 |
 | `href` | `string` | `''` | 传入后自动渲染为原生 `<a>` 链接 |
@@ -57,7 +68,7 @@ description: loading 使用纯 CSS 旋转弧线实现（0 B JS）；传入 href 
 | 插槽名 | 说明 |
 | :--- | :--- |
 | `#default` | 按钮文本内容 |
-| `#icon` | 自定义前缀图标 |
+| `#icon` | 自定义前缀图标；需要运行时切换图标时放入多个 `<LuIcon>` 并配合 `v-show` |
 
 ## CSS Tokens
 

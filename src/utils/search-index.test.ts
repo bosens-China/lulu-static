@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { resolveCommandHref } from '../../packages/lulu/src/utils/command'
 import { buildSiteCommandIndex, generateSiteCommandIndexJson } from './search-index'
 
-test('buildSiteCommandIndex produces 63 entries whose relative hrefs resolve cleanly from root and nested routes', () => {
+test('buildSiteCommandIndex produces 60 entries whose relative hrefs resolve cleanly from root and nested routes', () => {
   const items = buildSiteCommandIndex()
-  assert.equal(items.length, 8 + 1 + 54)
+  assert.equal(items.length, 8 + 1 + 51)
   assert.equal(items[0].id, 'guide-getting-started')
   assert.equal(items[0].href, './guide/index.html')
 
@@ -28,5 +28,5 @@ test('buildSiteCommandIndex produces 63 entries whose relative hrefs resolve cle
   }
 
   const parsed = JSON.parse(generateSiteCommandIndexJson()) as unknown[]
-  assert.equal(parsed.length, 63)
+  assert.equal(parsed.length, 60)
 })

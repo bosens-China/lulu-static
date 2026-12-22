@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import LuLayout from './LuLayout.vue'
+import LuContainer from '../container/LuContainer.vue'
 
 const meta: Meta<typeof LuLayout> = {
   title: '布局/LuLayout',
@@ -41,6 +42,22 @@ export const AppShell: Story = {
             <div style="padding:10px 18px;font-size:12.5px;color:var(--ui-gray,#767f90);">底部信息栏（Footer）</div>
           </template>
         </LuLayout>
+      </div>
+    `,
+  }),
+}
+
+export const ContainerSizes: Story = {
+  render: () => ({
+    components: { LuContainer },
+    template: `
+      <div style="background:var(--ui-light,#f7f9fa);padding:16px 0;display:flex;flex-direction:column;gap:12px;">
+        <LuContainer size="sm" padding="md">
+          <div style="padding:12px;border:1px dashed var(--ui-border,#d0d0d5);border-radius:6px;background:var(--ui-white,#fff);text-align:center;">sm (680px)</div>
+        </LuContainer>
+        <LuContainer size="md" padding="md">
+          <div style="padding:12px;border:1px dashed var(--ui-border,#d0d0d5);border-radius:6px;background:var(--ui-white,#fff);text-align:center;">md (960px)</div>
+        </LuContainer>
       </div>
     `,
   }),

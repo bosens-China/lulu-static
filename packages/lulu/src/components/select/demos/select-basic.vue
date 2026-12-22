@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LuFormItem from '@vue-static-template/lulu/LuFormItem.vue'
 import LuSelect from '@vue-static-template/lulu/LuSelect.vue'
 
 const envOptions = [
@@ -15,9 +16,15 @@ const envOptions = [
       <LuSelect size="sm" name="demoFilterEnv" aria-label="环境筛选" :options="envOptions" value="prod" />
       <LuSelect size="sm" name="demoFilterSize" aria-label="定宽筛选" :options="envOptions" value="staging" width="180px" />
     </div>
-    <LuSelect size="sm" label="紧凑尺寸 (sm)" name="demoEnvSm" :options="envOptions" value="preview" :block="true" />
-    <LuSelect label="目标部署环境 (md)" name="demoEnv" :options="envOptions" value="prod" hint="默认仅构建变更页面" :block="true" />
-    <LuSelect size="lg" label="大号尺寸 (lg)" name="demoEnvLg" :options="envOptions" value="staging" :block="true" />
+    <LuFormItem label="紧凑尺寸 (sm)">
+      <LuSelect size="sm" name="demoEnvSm" :options="envOptions" value="preview" :block="true" />
+    </LuFormItem>
+    <LuFormItem label="目标部署环境 (md)" hint="默认仅构建变更页面">
+      <LuSelect name="demoEnv" :options="envOptions" value="prod" :block="true" />
+    </LuFormItem>
+    <LuFormItem label="大号尺寸 (lg)">
+      <LuSelect size="lg" name="demoEnvLg" :options="envOptions" value="staging" :block="true" />
+    </LuFormItem>
   </div>
 </template>
 

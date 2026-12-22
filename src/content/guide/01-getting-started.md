@@ -27,6 +27,20 @@ pnpm add -D vite vite-plugin-vue-static
 pnpm add @vue-static-template/lulu
 ```
 
+> **pnpm 10+ / 12+ 安装提示**：若遇到 `ERR_PNPM_IGNORED_BUILDS`（来自传递依赖 `esbuild`），可运行 `pnpm approve-builds`，或在项目根目录 `pnpm-workspace.yaml` 中显式放行：
+>
+> ```yaml
+> # pnpm 12+
+> allowBuilds:
+>   esbuild: true
+>
+> # pnpm 10–11
+> onlyBuiltDependencies:
+>   - esbuild
+> ```
+>
+> pnpm 12+ 若提示 `Packages awaiting approval: @vue-static-template/lulu (skills)`，这是包内随附的 Agent Skill 需确认安装，按终端交互提示允许即可（不影响组件库构建）。
+
 > 若从仓库源码直接体验，可使用 `pnpm` workspace 或 Git 依赖方式引入。
 
 ## 配置 `vite.config.ts`

@@ -73,13 +73,12 @@ test('parseComponentFrontmatter extracts metadata and body cleanly', () => {
 
 test('loadAllComponentMetas orders components strictly by CATEGORY_ORDER then order', () => {
   const metas = loadAllComponentMetas()
-  assert.equal(metas.length, 54)
+  assert.equal(metas.length, 51)
   assert.ok(CATEGORY_ORDER.includes('浮层'))
 
   const layoutNames = metas.filter((m) => m.category === '布局').map((m) => m.name)
   assert.deepEqual(layoutNames, [
     'LuLayout',
-    'LuContainer',
     'LuGrid',
     'LuSpace',
     'LuCard',
@@ -115,9 +114,9 @@ test('loadAllComponentMetas orders components strictly by CATEGORY_ORDER then or
   }
 })
 
-test('all 54 component folders have valid index.md, SFC, stories, runnable demos, and unique TOC ids', async () => {
+test('all 51 component doc folders have valid index.md, SFC, stories, runnable demos, and unique TOC ids', async () => {
   const metas = loadAllComponentMetas()
-  assert.equal(metas.length, 54)
+  assert.equal(metas.length, 51)
 
   const compRoot = path.resolve(import.meta.dirname, '../../packages/lulu/src/components')
   for (const meta of metas) {
