@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/bosens-China/lulu-static/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **lulu:** add plain editorial appearance variants to LuStatistic, LuSteps, and LuTimeline ([db93522](https://github.com/bosens-China/lulu-static/commit/db935227e274fddbb45bd883fdb33e8f4d5834d9))
+
 ## [0.6.0](https://github.com/bosens-China/lulu-static/compare/v0.5.0...v0.6.0) (2026-12-22)
 
 
