@@ -9,10 +9,12 @@ import DemoBlockBasicDemo from '@lulu/components/demo-block/demos/basic.vue'
 import DemoBlockCustomCodeDemo from '@lulu/components/demo-block/demos/custom-code.vue'
 import StepsBasicDemo from '@lulu/components/steps/demos/steps-basic.vue'
 import StepsHorizontalDemo from '@lulu/components/steps/demos/steps-horizontal.vue'
+import StepsPlainDemo from '@lulu/components/steps/demos/steps-plain.vue'
 import CompareBasicDemo from '@lulu/components/compare/demos/compare-basic.vue'
 import CompareSlotsDemo from '@lulu/components/compare/demos/compare-slots.vue'
 import TimelineBasicDemo from '@lulu/components/timeline/demos/timeline-basic.vue'
 import TimelineCompactDemo from '@lulu/components/timeline/demos/timeline-compact.vue'
+import TimelinePlainDemo from '@lulu/components/timeline/demos/timeline-plain.vue'
 import CollapseVariantsDemo from '@lulu/components/collapse/demos/collapse-variants.vue'
 
 const { slug, demoId, code = '', highlightedHtml = '' } = defineProps<{
@@ -43,10 +45,12 @@ const { slug, demoId, code = '', highlightedHtml = '' } = defineProps<{
     <DemoBlockCustomCodeDemo v-else-if="slug === 'lu-demo-block' && demoId === 'custom-code'" />
     <StepsBasicDemo v-else-if="slug === 'lu-steps' && demoId === 'steps-basic'" />
     <StepsHorizontalDemo v-else-if="slug === 'lu-steps' && demoId === 'steps-horizontal'" />
+    <StepsPlainDemo v-else-if="slug === 'lu-steps' && demoId === 'steps-plain'" />
     <CompareBasicDemo v-else-if="slug === 'lu-compare' && demoId === 'compare-basic'" />
     <CompareSlotsDemo v-else-if="slug === 'lu-compare' && demoId === 'compare-slots'" />
     <TimelineBasicDemo v-else-if="slug === 'lu-timeline' && demoId === 'timeline-basic'" />
     <TimelineCompactDemo v-else-if="slug === 'lu-timeline' && demoId === 'timeline-compact'" />
+    <TimelinePlainDemo v-else-if="slug === 'lu-timeline' && demoId === 'timeline-plain'" />
     <CollapseVariantsDemo v-else-if="slug === 'lu-collapse' && demoId === 'collapse-variants'" />
   </div>
 </template>

@@ -13,12 +13,15 @@ const meta: Meta<typeof LuSteps> = {
   tags: ['autodocs'],
   argTypes: {
     direction: { control: 'select', options: ['vertical', 'horizontal'] },
+    variant: { control: 'select', options: ['default', 'plain'] },
+    badgeAppearance: { control: 'select', options: [undefined, 'subtle', 'plain'] },
     current: { control: 'number' },
     numbered: { control: 'boolean' },
   },
   args: {
     items: sampleItems,
     direction: 'vertical',
+    variant: 'default',
     current: 1,
     numbered: true,
   },
@@ -41,5 +44,12 @@ export const BulletStyle: Story = {
     direction: 'horizontal',
     numbered: false,
     current: 2,
+  },
+}
+
+export const PlainEditorial: Story = {
+  args: {
+    variant: 'plain',
+    current: 1,
   },
 }

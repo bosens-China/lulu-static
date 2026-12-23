@@ -24,6 +24,11 @@ title: 语义配色、居中与无边框样式
 description: 通过 variant 突出强调指标，支持 align="center" 与 :bordered="false" 适配不同视觉层次。
 :::
 
+:::demo statistic-plain
+title: 极简出版排版与纯文字趋势
+description: 设置 appearance="plain" 去除卡片背景、边框与趋势胶囊底色；也可保留卡片容器并单独通过 trend-appearance="plain" 将趋势改为纯文字。
+:::
+
 ## Props
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -36,7 +41,9 @@ description: 通过 variant 突出强调指标，支持 align="center" 与 :bord
 | `trendText` | `string` | `''` | 趋势变化文案（如 `+12.4%`） |
 | `description` | `string` | `''` | 趋势旁的补充描述 |
 | `variant` | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'default'` | 数值语义强调色 |
-| `bordered` | `boolean` | `true` | 是否显示外边框 |
+| `appearance` | `'card' \| 'subtle' \| 'plain'` | `undefined` | 容器表面风格；未传时按 `bordered` 推导（`true` 为 `card`，`false` 为 `subtle`），显式传入时优先于 `bordered` |
+| `trendAppearance` | `'subtle' \| 'plain'` | `undefined` | 趋势标签形态；未传时跟随 `appearance`（`plain` 时默认纯文字，其余为柔色胶囊），可单独覆写 |
+| `bordered` | `boolean` | `true` | 是否显示外边框（兼容快捷开关，仅在未传 `appearance` 时生效） |
 | `align` | `'left' \| 'center'` | `'left'` | 内容对齐方式 |
 
 ## Slots

@@ -24,12 +24,19 @@ title: 紧凑归档模式
 description: 开启 compact 适合博客文章年份归档与精简事件流。
 :::
 
+:::demo timeline-plain
+title: 极简出版排印风
+description: 设置 appearance="plain" 去除圆点外光晕与角标胶囊底色，适合专栏期刊、读书笔记与文档更新记录；也可通过 badge-appearance="plain" 仅简化角标。
+:::
+
 ## Props
 
 | 名称 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `items` | `readonly LuTimelineItem[]` | `[]` | 节点列表（`time`、`title`、`description`、`badge`、`variant`、`href`） |
 | `compact` | `boolean` | `false` | 紧凑间距与小号圆点模式 |
+| `appearance` | `'default' \| 'plain'` | `'default'` | 整体视觉风格；`plain` 去除圆点外光晕，并默认启用纯文字角标 |
+| `badgeAppearance` | `'subtle' \| 'plain'` | `undefined` | 角标形态；未传时跟随 `appearance`（`plain` 时默认纯文字，其余为柔色胶囊），可单独覆写 |
 | `ariaLabel` | `string` | `'时间线'` | `<ol>` 元素的无障碍标签 |
 
 ## CSS Tokens
