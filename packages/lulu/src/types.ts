@@ -172,6 +172,8 @@ export interface LuPagerLink {
 }
 
 export type LuStepStatus = 'wait' | 'process' | 'finish' | 'error'
+export type LuStepsVariant = 'default' | 'plain'
+export type LuStepsBadgeAppearance = 'subtle' | 'plain'
 
 export interface LuStepItem {
   readonly title: string
@@ -191,6 +193,8 @@ export interface LuCompareColumn {
 }
 
 export type LuTimelineVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+export type LuTimelineAppearance = 'default' | 'plain'
+export type LuTimelineBadgeAppearance = 'subtle' | 'plain'
 
 export interface LuTimelineItem {
   readonly time?: string
@@ -203,6 +207,8 @@ export interface LuTimelineItem {
 
 export type LuStatisticVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
 export type LuStatisticTrend = 'up' | 'down' | 'neutral'
+export type LuStatisticAppearance = 'card' | 'subtle' | 'plain'
+export type LuStatisticTrendAppearance = 'subtle' | 'plain'
 
 export interface LuCarouselSlide {
   readonly title?: string

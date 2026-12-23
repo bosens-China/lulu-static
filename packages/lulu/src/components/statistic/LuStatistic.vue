@@ -3,6 +3,8 @@ import LuIcon from '../icon/LuIcon.vue'
 
 export type LuStatisticVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
 export type LuStatisticTrend = 'up' | 'down' | 'neutral'
+export type LuStatisticAppearance = 'card' | 'subtle' | 'plain'
+export type LuStatisticTrendAppearance = 'subtle' | 'plain'
 
 const {
   label = '',
@@ -13,6 +15,8 @@ const {
   trendText = '',
   description = '',
   variant = 'default',
+  appearance,
+  trendAppearance,
   bordered = true,
   align = 'left',
 } = defineProps<{
@@ -24,6 +28,8 @@ const {
   trendText?: string
   description?: string
   variant?: LuStatisticVariant
+  appearance?: LuStatisticAppearance
+  trendAppearance?: LuStatisticTrendAppearance
   bordered?: boolean
   align?: 'left' | 'center'
 }>()
@@ -41,7 +47,12 @@ defineSlots<{
     :class="[
       `lu-stat--${variant}`,
       `lu-stat--align-${align}`,
-      bordered ? 'lu-stat--bordered' : 'lu-stat--borderless',
+      `lu-stat--${appearance ?? (bordered ? 'card' : 'subtle')}`,
+      (appearance ?? (bordered ? 'card' : 'subtle')) === 'card'
+        ? 'lu-stat--bordered'
+        : (appearance ?? (bordered ? 'card' : 'subtle')) === 'subtle'
+          ? 'lu-stat--borderless'
+          : '',
     ]"
   >
     <div v-if="label" class="lu-stat-label">{{ label }}</div>
@@ -56,7 +67,10 @@ defineSlots<{
       <span
         v-if="trendText"
         class="lu-stat-trend"
-        :class="`lu-stat-trend--${trend ?? 'neutral'}`"
+        :class="[
+          `lu-stat-trend--${trend ?? 'neutral'}`,
+          `lu-stat-trend--${trendAppearance ?? ((appearance ?? (bordered ? 'card' : 'subtle')) === 'plain' ? 'plain' : 'subtle')}`,
+        ]"
       >
         <LuIcon
           v-if="trend === 'up'"
@@ -93,13 +107,22 @@ defineSlots<{
   color: var(--ui-dark, #4c5161);
 }
 
+.lu-stat--card,
 .lu-stat--bordered {
   border: 1px solid var(--ui-border, #d0d0d5);
 }
 
+.lu-stat--subtle,
 .lu-stat--borderless {
   border: 0;
   background-color: var(--ui-light, #f7f9fa);
+}
+
+.lu-stat--plain {
+  border: 0;
+  border-radius: 0;
+  padding: var(--lu-stat-padding, 0);
+  background-color: transparent;
 }
 
 .lu-stat--align-center {
@@ -197,6 +220,13 @@ defineSlots<{
 .lu-stat-trend--down {
   color: #9f1239;
   background-color: color-mix(in srgb, var(--ui-red, #eb4646) 12%, transparent);
+}
+
+.lu-stat-trend.lu-stat-trend--plain {
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  font-weight: 500;
 }
 
 :global(html.dark) .lu-stat-trend--up,

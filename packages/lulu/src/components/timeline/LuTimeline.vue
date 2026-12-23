@@ -1,5 +1,7 @@
 <script setup lang="ts">
 export type LuTimelineVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger'
+export type LuTimelineAppearance = 'default' | 'plain'
+export type LuTimelineBadgeAppearance = 'subtle' | 'plain'
 
 export interface LuTimelineItem {
   readonly time?: string
@@ -13,10 +15,14 @@ export interface LuTimelineItem {
 const {
   items = [],
   compact = false,
+  appearance = 'default',
+  badgeAppearance,
   ariaLabel = '时间线',
 } = defineProps<{
   items?: readonly LuTimelineItem[]
   compact?: boolean
+  appearance?: LuTimelineAppearance
+  badgeAppearance?: LuTimelineBadgeAppearance
   ariaLabel?: string
 }>()
 </script>
@@ -24,7 +30,11 @@ const {
 <template>
   <ol
     class="lu-timeline"
-    :class="compact ? 'lu-timeline--compact' : ''"
+    :class="[
+      compact ? 'lu-timeline--compact' : '',
+      `lu-timeline--${appearance}`,
+      `lu-timeline--badge-${badgeAppearance ?? (appearance === 'plain' ? 'plain' : 'subtle')}`,
+    ]"
     :aria-label="ariaLabel"
   >
     <li
@@ -125,6 +135,10 @@ const {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--_tl-color) 16%, transparent);
 }
 
+.lu-timeline--plain .lu-timeline-dot {
+  box-shadow: none;
+}
+
 .lu-timeline-line {
   width: 1.5px;
   flex: 1 1 auto;
@@ -198,6 +212,19 @@ const {
   color: #9f1239;
   background-color: color-mix(in srgb, var(--ui-red, #eb4646) 12%, transparent);
   border-color: color-mix(in srgb, var(--ui-red, #eb4646) 28%, transparent);
+}
+
+.lu-timeline--badge-plain .lu-timeline-badge,
+.lu-timeline--badge-plain .lu-timeline-item--primary .lu-timeline-badge,
+.lu-timeline--badge-plain .lu-timeline-item--success .lu-timeline-badge,
+.lu-timeline--badge-plain .lu-timeline-item--warning .lu-timeline-badge,
+.lu-timeline--badge-plain .lu-timeline-item--danger .lu-timeline-badge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 :global(html.dark) .lu-timeline-item--success .lu-timeline-badge,

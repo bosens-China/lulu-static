@@ -3,6 +3,8 @@ import LuIcon from '../icon/LuIcon.vue'
 import type { LuIconName } from '../../../dist/utils/icons.js'
 
 export type LuStepStatus = 'wait' | 'process' | 'finish' | 'error'
+export type LuStepsVariant = 'default' | 'plain'
+export type LuStepsBadgeAppearance = 'subtle' | 'plain'
 
 export interface LuStepItem {
   readonly title: string
@@ -15,12 +17,16 @@ export interface LuStepItem {
 const {
   items = [],
   direction = 'vertical',
+  variant = 'default',
+  badgeAppearance,
   current,
   numbered = true,
   ariaLabel = '步骤流程',
 } = defineProps<{
   items?: readonly LuStepItem[]
   direction?: 'vertical' | 'horizontal'
+  variant?: LuStepsVariant
+  badgeAppearance?: LuStepsBadgeAppearance
   current?: number
   numbered?: boolean
   ariaLabel?: string
@@ -30,7 +36,11 @@ const {
 <template>
   <ol
     class="lu-steps"
-    :class="`lu-steps--${direction}`"
+    :class="[
+      `lu-steps--${direction}`,
+      `lu-steps--${variant}`,
+      `lu-steps--badge-${badgeAppearance ?? (variant === 'plain' ? 'plain' : 'subtle')}`,
+    ]"
     :aria-label="ariaLabel"
   >
     <li
@@ -208,6 +218,30 @@ const {
   --_dot-border: var(--_step-error);
 }
 
+.lu-steps--plain .lu-step {
+  --_dot-bg: transparent;
+}
+
+.lu-steps--plain .lu-step--finish {
+  --_dot-bg: transparent;
+}
+
+.lu-steps--plain .lu-step--process {
+  --_dot-color: var(--_step-accent);
+  --_dot-bg: transparent;
+  --_dot-border: var(--_step-accent);
+}
+
+.lu-steps--plain .lu-step--process .lu-step-dot {
+  box-shadow: none;
+}
+
+.lu-steps--plain .lu-step--error {
+  --_dot-color: var(--_step-error);
+  --_dot-bg: transparent;
+  --_dot-border: var(--_step-error);
+}
+
 .lu-step-body {
   min-width: 0;
   padding-top: 4px;
@@ -269,6 +303,18 @@ const {
   color: var(--_step-error);
   background-color: color-mix(in srgb, var(--_step-error) 12%, transparent);
   border-color: color-mix(in srgb, var(--_step-error) 28%, transparent);
+}
+
+.lu-steps--badge-plain .lu-step-badge,
+.lu-steps--badge-plain .lu-step--process .lu-step-badge,
+.lu-steps--badge-plain .lu-step--finish .lu-step-badge,
+.lu-steps--badge-plain .lu-step--error .lu-step-badge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .lu-step-desc {
