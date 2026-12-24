@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/bosens-China/lulu-static/compare/v0.7.0...v0.7.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** upgrade vite-plugin-vue-static to 0.20.0 with TS 7.1 Content Mapper and Oxlint ([1a88722](https://github.com/bosens-China/lulu-static/commit/1a887227349e6c678a6fc6595e237a966cf1ab66))
+
 ## [0.7.0](https://github.com/bosens-China/lulu-static/compare/v0.6.0...v0.7.0) (2026-12-23)
 
 
