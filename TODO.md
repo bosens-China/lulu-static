@@ -2,16 +2,13 @@
 
 ## 待完成（未完成）
 
-- [ ] **发布 `@vue-static-template/lulu`（LuLu Static）至 npm Registry**
-  - 已完成 npm 组织 Scope 迁移（`publishConfig.access = "public"`），发布前可通过 `pnpm pack --dry-run` 复核产物清单。
-  - 已完成 `package.json` 的 `exports`、`files`、`license: "MIT"` 与 `author: "yliu"` 配置。
-  - 发布前核对项：
-    1. ~~将文档/工具专用依赖迁移至 `devDependencies`，确保仅保留组件库必要的 `peerDependencies`（`vite-plugin-vue-static` / `vue`）。~~（已完成）
-    2. ~~补充打包发版校验（`pnpm pack --dry-run` 检查产物清单）。~~（已完成）
-    3. 配置 npm provenance / Release Tag 自动化发布工作流并执行首次 `pnpm publish`。
+- 暂无阻塞项（后续演进按上游 `vite-plugin-vue-static` 新版本与组件需求持续迭代）。
 
 ## 已完成
 
+- [x] **发布 `@vue-static-template/lulu`（LuLu Static）至 npm Registry（`v0.7.0`+）**
+  - 已完成 npm 组织 Scope 配置（`publishConfig.access = "public"`）、`exports` / `files` 精简、`peerDependencies` 清理及 GitHub Actions OIDC Trusted Publishing 自动发版流水线并完成线上发布。
+- [x] 升级至 `vite-plugin-vue-static@0.20.0` + `@vue-static-template/core@0.20.0`，迁移至 TypeScript 7.1 Content Mapper（`tsc --noEmit --runExternalCode`，零 `vue-tsc`）与 Oxlint（含 `vite-plugin-vue-static/oxlint` 外部宏规则），验证 `0.16.0` 的 `LuButton` 响应式 `:icon` 缺导 `resolveIconMeta` 缺陷已在 `0.20.0` 闭环修复
 - [x] 升级至 `vite-plugin-vue-static@0.11.0`，同步 `peerDependencies`（`^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.11.0`）与 `vite >= 8.4.0`，验证生产 CSS 合并（每页 2 个 `<link>`）、确定性可读命名、全站 6.66s 构建与 8 维产物审计通过
 - [x] 上游 `[V043-01]` / `[V043-02]` / `[V043-03]` 与 `[V061-01]` 历史问题全部在 `0.6.1`–`0.11.0` 完成闭环验证
 - [x] 升级至 `vite-plugin-vue-static@0.4.3`，回归验证 `[V042-01]`（恢复 `LuSegmented` `'update:modelValue'` 事件）与 `[V041-05]`（静态 `LuTable` 剪枝至 0 B JS）全部通过

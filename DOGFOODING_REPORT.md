@@ -1,4 +1,4 @@
-# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.16.0`）
+# LuLu Static（`@vue-static-template/lulu`）自举与 `vite-plugin-vue-static` 产物审查报告（`0.4.3` → `0.20.0`）
 
 > 验证环境：`vite-plugin-vue-static@0.4.3` + `@vue-static-template/core@0.4.3` + Vite 8 + Rolldown（零原子化 CSS 框架，39 个 LuLu Edge 组件全部按文件夹组织并由 `index.md` 驱动文档自举，外加 6 篇独立使用指南，共 50 个静态 HTML 页面）。
 
@@ -205,3 +205,16 @@
 | keyed `v-for` 抽离共享 runtime 并修复 `<template v-for :key>` 根 `v-if/v-else` 代码生成 | **已修复** | 在 `LuPagination.vue` / `LuTable.vue` 开启 `:key="item.key"` 实测通过：产物抽离共享 `assets/js/vendor/dom-[hash].js`（`2.51 KB` raw / `1.26 KB` gzip），无重复初始化创建，全站 `dist/assets/js/**/*.js` `no-undef` 扫描 **0 错误**，真实浏览器跨省略号连点翻页 **0 报错 / 0 重影**；因页码按钮无输入状态，且为保持 `peerDependencies: >=0.7.0 <1.0.0` 向后兼容与 `minimal-pagination` 极致体积（`5.17 KB`，不引入 `dom.js`），组件源码最终保持无 `:key` |
 | `vue-static inspect` 必填 Props 纯静态组件误判与 `[UNSAFE_REF_USAGE]` 缺失定位 | **已修复** | `inspect` 汇总为 `170 components (132 static / 15 erased / 23 runtime, unknownComponents: 0)`，`LuCompare.vue` 正确归为 `static`，`src/pages/(site)/components/index.vue:75` 精准输出行号与变量名 `activeCategory` |
 | `@vue/reactivity` `peerDependencies` 对齐 | **已修复** | 线上 `0.16.0` 安装后 `pnpm run lint`（`eslint . && vue-tsc --noEmit`）0 报错通过 |
+
+---
+
+## 九、`vite-plugin-vue-static@0.20.0` 升级与工程链切换验证
+
+> 验证环境：`vite-plugin-vue-static@0.20.0` + `@vue-static-template/core@0.20.0` + TypeScript `7.1.2` + Oxlint `1.99+` + Vite `8.4.4`（Rolldown），`@vue-static-template/lulu` 已正式发布至 npm（`v0.7.0`+）。
+
+| 核验项 | `0.20.0` 状态 | 验证证据 |
+| :--- | :--- | :--- |
+| `0.16.0` `LuButton` 响应式 `:icon` 漏导入 `resolveIconMeta` 缺陷 | **已修复** | `packages/lulu/src/components/button/LuButton.test.ts` 已解除 `{ todo }` 标记并实测通过，动态 `:icon` 编译产物正确导入 `resolveIconMeta`，静态 `:icon` 保持 `0 B JS` |
+| TypeScript 7.1 Content Mapper 类型检查 | **已切换** | 移除 `vue-tsc`，`tsconfig.json` 配置 `contentMappers: [{ "package": "vite-plugin-vue-static" }]`；冷启动清空 `.vue-static` 后运行 `tsc --noEmit --runExternalCode` 达成 **0 错误** |
+| Oxlint + `vite-plugin-vue-static/oxlint` 替换 ESLint | **已切换** | 移除 ESLint 及 `@vue-static-template/eslint-plugin`，启用 `.oxlintrc.json` 与 `vue-static/no-external-compile-macro` 规则；`oxlint .` 全量 284 文件 **0 Warning / 0 Error** |
+| 全站校验与构建门禁 | **全部通过** | `vue-static check --full`（282 文件、64 路由）**0 Error**；`pnpm test` 74/74 全绿；`vite build` 耗时 `~4.2s`，`dist/minimal-button.html` 保持 **0 个外部 `<script>` 标签** |

@@ -2,9 +2,10 @@
 name: lulu-release-verify
 description: >-
   Run full pre-release, post-refactor, or post-compiler-upgrade verification for
-  LuLu Static (@vue-static-template/lulu): pnpm 12 lockfile updates, lint, tests, 67-page build,
-  8-point dist/ asset audit, pnpm pack dry-run, and headless Edge/Chrome CLI
-  visual screenshot inspection when interactive Chrome remote debugging is unavailable.
+  LuLu Static (@vue-static-template/lulu): pnpm 12 lockfile updates, verify
+  (check, TS 7.1 typecheck, Oxlint, tests, 64-page build), 8-point dist/ asset
+  audit, pnpm pack dry-run, and headless Edge/Chrome CLI visual screenshot
+  inspection when interactive Chrome remote debugging is unavailable.
 ---
 
 # LuLu Release & Upgrade Verification
@@ -21,13 +22,14 @@ If upgrading to a freshly published `vite-plugin-vue-static` / `@vue-static-temp
 
 ## 2. Standard Verification Suite
 
-Run and require exit code 0 for all five checks:
+Run `pnpm run verify` (and `pnpm pack --dry-run`) and require exit code 0 for every check:
 
 1. `pnpm run check` (`vue-static check --full`, also generates `.vue-static/routes.d.ts`)
-2. `pnpm run lint` (`eslint . && vue-tsc --noEmit`, including `@vue-static-template/eslint-plugin`)
-3. `pnpm test`
-4. `pnpm run build` (verify all 67 static HTML pages build cleanly)
-5. `pnpm pack --dry-run` (verify 0 demos/stories/tests/component-md leaked and every `package.json#exports` target exists)
+2. `pnpm run typecheck` (TS 7.1 Content Mapper: `tsc --noEmit --runExternalCode`, zero `vue-tsc`)
+3. `pnpm run lint` (`oxlint .`, including `vite-plugin-vue-static/oxlint` external macro rules)
+4. `pnpm test`
+5. `pnpm run build` (verify all 64 static HTML pages build cleanly)
+6. `pnpm pack --dry-run` (verify 0 demos/stories/tests/component-md leaked and every `package.json#exports` target exists)
 
 ## 3. Automated `dist/` 8-Point Artifact Audit
 

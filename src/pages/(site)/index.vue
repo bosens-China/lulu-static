@@ -36,7 +36,7 @@ const previewTabs = [
       <div class="hero-copy">
         <div class="hero-brand-row">
           <BrandLogo :size="36" />
-          <span class="hero-meta">vite-plugin-vue-static 0.16.0 · Vue 3.5 SFC</span>
+          <span class="hero-meta">vite-plugin-vue-static 0.20.0 · Vue 3.5 SFC</span>
         </div>
 
         <h1 class="hero-title">

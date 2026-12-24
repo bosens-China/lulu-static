@@ -9,7 +9,7 @@ import LuButton from '@vue-static-template/lulu/LuButton.vue'
       支持本地工具模块自动输出、export interface 零代码及相对 CSS @import。
     </LuAlert>
     <LuAlert variant="success" title="构建校验通过">
-      所有组件均已通过 ESLint、vue-tsc 与 Storybook 11 构建验证。
+      所有组件均已通过 Oxlint、TypeScript 7.1 与 Storybook 11 构建验证。
     </LuAlert>
     <LuAlert variant="warning" title="嵌套动态循环提示">
       动态 v-for 内部再嵌套动态 v-for 时建议使用静态骨架行或静态展开。

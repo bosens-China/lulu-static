@@ -37,12 +37,15 @@ packages/lulu/src/
 仓库通过以下脚本与 GitHub Actions 工作流保障每次变更的质量：
 
 ```bash
-pnpm run lint   # ESLint（短写指令与类型规则）+ vue-tsc --noEmit
-pnpm test       # node:test 单元测试 + 全部组件与指南文档完整性校验
-pnpm run build  # 全站静态构建 + 0 B JS 基准页面断言
+pnpm run check      # vue-static check --full：路由类型生成 + 全站 SFC/链接/必填 Props 校验
+pnpm run typecheck  # TS 7.1 Content Mapper 原生类型检查（tsc --noEmit --runExternalCode）
+pnpm run lint       # Oxlint（含 vite-plugin-vue-static/oxlint 外部宏校验）
+pnpm test           # node:test 单元测试 + 全部组件与指南文档完整性校验
+pnpm run build      # 全站静态构建 + 0 B JS 基准页面断言
+pnpm run verify     # 一键串联执行 check -> typecheck -> lint -> test -> build
 ```
 
-- **代码检查（`ci.yml`）**：Push 与 PR 自动执行 `lint`、`test` 与 `build`，并校验 `minimal-button.html` 不引入任何外部 JS 脚本。
+- **代码检查（`ci.yml`）**：Push 与 PR 自动执行 `check`、`typecheck`、`lint`、`test` 与 `build`，并校验 `minimal-button.html` 不引入任何外部 JS 脚本。
 - **文档部署（`deploy-docs.yml`）**：主分支更新后自动构建静态产物并发布至 GitHub Pages。
 
 ## 开源协议
