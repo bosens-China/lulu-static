@@ -16,6 +16,7 @@
       "@lulu/*": ["./packages/lulu/src/*"]
     }
   },
+  "contentMappers": [{ "package": "vite-plugin-vue-static" }],
   "include": [
     ".vue-static/**/*.d.ts",
     "src/**/*.ts",
@@ -23,7 +24,7 @@
     "src/**/*.vue",
     "packages/lulu/src/**/*.ts",
     "packages/lulu/src/**/*.vue",
-    "scripts/**/*.ts",
+    "vite.config.ts",
     ".storybook/**/*.ts"
   ],
   "exclude": ["dist", "storybook-static", "node_modules"]

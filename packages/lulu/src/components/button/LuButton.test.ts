@@ -100,14 +100,10 @@ test('LuButton #icon slot + v-show switches static icons without resolveIconMeta
   assert.match(pageChunk, /style\.display/)
 })
 
-test(
-  'LuButton reactive :icon forwards resolveIconMeta into the compiled chunk (upstream vite-plugin-vue-static 0.16.0 bug)',
-  { todo: 'vite-plugin-vue-static@0.16.0 emits resolveIconMeta(...) in lu-button.js without importing it; use the #icon slot + v-show until fixed upstream' },
-  async () => {
-    const { chunks } = await compilePage(DYNAMIC_PROP_PAGE)
-    assert.deepEqual(findUnboundHelper(chunks, 'resolveIconMeta'), [])
-  },
-)
+test('LuButton reactive :icon imports resolveIconMeta cleanly in the compiled chunk', async () => {
+  const { chunks } = await compilePage(DYNAMIC_PROP_PAGE)
+  assert.deepEqual(findUnboundHelper(chunks, 'resolveIconMeta'), [])
+})
 
 test('LuButton static :icon keeps the button at 0 B JS', async () => {
   const { chunks } = await compilePage(

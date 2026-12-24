@@ -165,7 +165,6 @@ export const LU_ICON_PATHS = {
  *   }
  * }
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface LuCustomIconRegistry {}
 
 export type LuBuiltinIconName = keyof typeof LU_ICON_PATHS

@@ -14,7 +14,13 @@ export default defineConfig(() => {
       vueStatic({
         cleanUrls: false,
         hash: 'external',
+        site: 'https://bosens-china.github.io/lulu-static',
+        metaDefaults: {
+          lang: 'zh-CN',
+        },
+        strictProps: true,
         strictStatic: ['minimal-button'],
+        imageDimensions: true,
       }),
     ],
     server: {

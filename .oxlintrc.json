@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "vue"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/storybook-static/**",
+    "**/node_modules/**",
+    "**/.vue-static/**",
+    ".agents/**",
+    ".playwright-cli/**",
+    "coverage/**",
+    "**/*.d.ts"
+  ],
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/**/*.{ts,mts,js,mjs}",
+        "packages/lulu/src/**/*.{ts,mts,js,mjs}"
+      ],
+      "jsPlugins": [
+        {
+          "name": "vue-static",
+          "specifier": "vite-plugin-vue-static/oxlint"
+        }
+      ],
+      "rules": {
+        "vue-static/no-external-compile-macro": "error"
+      }
+    }
+  ]
+}

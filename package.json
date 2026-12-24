@@ -190,36 +190,33 @@
     "storybook": "pnpm run build:lib && storybook dev -p 6006",
     "build-storybook": "pnpm run build:lib && storybook build -o storybook-static",
     "clean": "rm -rf dist .vue-static packages/lulu/dist server.js storybook-static",
-    "typecheck": "pnpm run build:lib && vue-tsc --noEmit",
+    "typecheck": "pnpm run build:lib && tsc --noEmit --runExternalCode",
     "check": "pnpm run build:lib && vue-static check --full",
     "test": "pnpm run build:lib && tsx --test src/utils/*.test.ts packages/lulu/src/components/*/*.test.ts packages/lulu/src/utils/*.test.ts",
-    "lint": "pnpm run build:lib && eslint . && vue-tsc --noEmit"
+    "lint": "oxlint .",
+    "verify": "pnpm run check && pnpm run typecheck && pnpm run lint && pnpm test && pnpm run build"
   },
   "peerDependencies": {
     "vite-plugin-vue-static": ">=0.7.0 <1.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@storybook/addon-docs": "11.0.7",
     "@storybook/vue3-vite": "11.0.7",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-vue": "^6.1.2",
-    "@vue-static-template/eslint-plugin": "^0.16.0",
-    "eslint": "^10.17.0",
-    "eslint-plugin-vue": "^10.13.0",
-    "globals": "^17.15.0",
+    "@vue-static-template/core": "^0.20.0",
+    "@vue/reactivity": "^3.5.48",
     "gray-matter": "^4.0.3",
     "markdown-it": "^15.1.0",
+    "oxlint": "^1.99.0",
     "shiki": "^4.6.1",
     "storybook": "11.0.7",
     "tsx": "^4.21.0",
-    "typescript": "5.9.3",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-static": "^0.16.0",
-    "vue": "^3.5.48",
-    "vue-tsc": "^3.4.3"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-vue-static": "^0.20.0",
+    "vue": "^3.5.48"
   },
   "dependencies": {
     "async-validator": "^4.2.5"
