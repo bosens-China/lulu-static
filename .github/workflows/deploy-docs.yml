@@ -35,9 +35,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check, Lint & Test before publishing
+      - name: Check, Typecheck, Lint & Test before publishing
         run: |
           pnpm run check
+          pnpm run typecheck
           pnpm run lint
           pnpm test
 

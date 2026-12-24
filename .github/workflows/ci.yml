@@ -34,7 +34,10 @@ jobs:
       - name: Static route & SFC check
         run: pnpm run check
 
-      - name: Lint & Typecheck
+      - name: Typecheck (TS 7.1 Content Mapper)
+        run: pnpm run typecheck
+
+      - name: Lint (Oxlint)
         run: pnpm run lint
 
       - name: Run unit & docs tests
